@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>탄소 원자 하나의 여행 — One in Billions: The Carbon Cycle</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            forest: '#0F1412',
+            surface: '#161D1A',
+            surfaceHover: '#1D2622',
+            borderSubtle: '#26322D',
+            textMain: '#EAE6DF',
+            textMuted: '#8F9E96',
+            burgundy: '#8C1D3C',
+            burgundyHover: '#A82449',
+            amberFlow: '#D98A3C',
+            emeraldSoft: '#4A8B71',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0F1412;
+      color: #EAE6DF;
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-atmosphere {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(74, 139, 113, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(140, 29, 60, 0.09) 0%, transparent 50%);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SVG 노드 맥동 애니메이션 */
+    @keyframes nodePulse {
+      0%, 100% { transform: scale(1); opacity: 0.45; }
+      50% { transform: scale(1.38); opacity: 0.08; }
+    }
+    .pulse-ring {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: nodePulse 2.4s ease-in-out infinite;
+    }
+
+    /* 플럭스 경로 점선 흐름 */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .active-flux-line {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0F1412; }
+    ::-webkit-scrollbar-thumb { background: #26322D; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-atmosphere min-h-screen flex flex-col justify-between selection:bg-burgundy selection:text-white">
+
+  <!-- 상단 내비게이션 -->
+  <header class="w-full border-b border-borderSubtle/80 bg-forest/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <button onclick="confirmReturnToStart()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="w-2.5 h-2.5 rounded-full bg-burgundy group-hover:scale-125 transition-transform"></span>
+        <span class="font-serif font-semibold tracking-tight text-sm sm:text-base text-textMain">탄소 원자 하나의 여행</span>
+        <span class="hidden sm:inline-block font-mono text-[11px] text-textMuted border border-borderSubtle px-1.5 py-0.5 rounded">1in8b: CARBON</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openArchiveModal()" class="text-xs sm:text-sm text-textMuted hover:text-textMain border border-borderSubtle hover:border-textMuted/40 bg-surface px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-burgundy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>탄소 기록관 (<span id="archive-count" class="font-mono text-textMain">0</span>)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-6 sm:py-10">
+    <div class="w-full max-w-4xl">
+
+      <!-- ========================================================= -->
+      <!-- 1. 시작 화면 (START SCREEN) -->
+      <!-- ========================================================= -->
+      <section id="screen-start" class="max-w-2xl mx-auto fade-in space-y-7">
+        <div class="space-y-3 text-center sm:text-left">
+          <p class="font-mono text-xs tracking-widest uppercase text-amberFlow font-medium">GLOBAL CARBON CYCLE SIMULATION</p>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-textMain leading-snug">
+            탄소 원자 하나의 여행
+          </h1>
+          <p class="text-sm sm:text-base text-textMuted leading-relaxed">
+            지구상의 모든 탄소(<span class="font-mono text-textMain/90">¹²C</span> 98.9%, <span class="font-mono text-textMain/90">¹³C</span> 1.1%, 방사성 <span class="font-mono text-textMain/90">¹⁴C</span> 극미량)는<br class="hidden sm:inline" />
+            하늘과 바다, 잎사귀와 석회암 사이를 수억 년간 쉬지 않고 건너다닙니다.<br class="hidden sm:inline" />
+            어느 지질 시대에 눈을 떠 <strong class="font-medium text-textMain">2026년 현재</strong>까지 흘러가 보시겠습니까?
+          </p>
+        </div>
+
+        <!-- 설정 카드 -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-5 sm:p-6 space-y-6">
+          <!-- 1. 시작 시대 선택 -->
+          <div class="space-y-2.5">
+            <label class="block text-xs font-medium text-textMuted uppercase tracking-wider">1. 깨어날 시대 선택</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="era-grid">
+              <button type="button" data-era="carboniferous" onclick="selectEra('carboniferous')"
+                class="era-card active text-left p-3.5 rounded-xl border border-burgundy bg-burgundy/10 transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-textMain">고생대 석탄기</span>
+                  <span class="font-mono text-[11px] text-amberFlow">3억 2천만 년 전</span>
+                </div>
+                <p class="text-xs text-textMuted mt-1 leading-snug">거대 양치식물 늪지대. 석탄층에 묻혀 오랜 잠에 들 확률이 높습니다.</p>
+              </button>
+
+              <button type="button" data-era="cretaceous" onclick="selectEra('cretaceous')"
+                class="era-card text-left p-3.5 rounded-xl border border-borderSubtle bg-forest/50 hover:border-textMuted/40 transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-textMain">백악기 말기</span>
+                  <span class="font-mono text-[11px] text-textMuted">6,600만 년 전</span>
+                </div>
+                <p class="text-xs text-textMuted mt-1 leading-snug">온난한 바다와 공룡의 시대, 그리고 소행성 충돌의 격변을 지납니다.</p>
+              </button>
+
+              <button type="button" data-era="industrial" onclick="selectEra('industrial')"
+                class="era-card text-left p-3.5 rounded-xl border border-borderSubtle bg-forest/50 hover:border-textMuted/40 transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-textMain">산업혁명 직전</span>
+                  <span class="font-mono text-[11px] text-textMuted">1750년</span>
+                </div>
+                <p class="text-xs text-textMuted mt-1 leading-snug">대기 농도 280ppm의 고요한 지구에서 출발해 현대 인류세로 진입합니다.</p>
+              </button>
+
+              <button type="button" data-era="random" onclick="selectEra('random')"
+                class="era-card text-left p-3.5 rounded-xl border border-borderSubtle bg-forest/50 hover:border-textMuted/40 transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-textMain">무작위 시대 (아무 세상)</span>
+                  <span class="font-mono text-[11px] text-textMuted">RANDOM</span>
+                </div>
+                <p class="text-xs text-textMuted mt-1 leading-snug">지질학적 저장소 분포 통계에 따라 무작위 시점과 위치에서 시작합니다.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. 진행 및 개입 방식 -->
+          <div class="border-t border-borderSubtle pt-5 space-y-3">
+            <label class="block text-xs font-medium text-textMuted uppercase tracking-wider">2. 순환 개입 방식</label>
+
+            <label class="flex items-center justify-between cursor-pointer py-1">
+              <div>
+                <div class="text-sm text-textMain">중요 분기 직접 개입</div>
+                <div class="text-xs text-textMuted">켜면 매몰·채굴·호흡 같은 결정적 순간에 멈춰 경로를 고르고 한 줄 메모를 남깁니다.</div>
+              </div>
+              <input type="checkbox" id="opt-manual-choice" checked class="sr-only peer" />
+              <div class="w-11 h-6 bg-forest border border-borderSubtle rounded-full peer peer-checked:bg-burgundy peer-checked:border-burgundy relative transition-colors shrink-0 ml-3 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-textMain after:w-4 after:h-4 after:rounded-full after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 시작 버튼 -->
+        <div class="space-y-2.5">
+          <button onclick="startJourney()"
+            class="w-full py-4 px-6 rounded-xl bg-burgundy hover:bg-burgundyHover text-white font-medium text-base tracking-wide shadow-lg shadow-burgundy/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2">
+            <span>탄소 순환 여정 시작하기</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+          <p class="text-center text-xs text-textMuted">
+            IPCC 탄소 순환 저장소별 평균 체류 시간(Residence Time) 및 플럭스 통계를 기반으로 작동합니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 2. 실시간 순환 시뮬레이션 화면 (JOURNEY SCREEN) -->
+      <!-- ========================================================= -->
+      <section id="screen-journey" class="hidden fade-in space-y-5">
+
+        <!-- 상단 상태 HUD 바 -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
+            <div>
+              <span class="block text-[11px] font-mono text-textMuted uppercase">현재 시점 (TIME)</span>
+              <span id="hud-current-year" class="font-serif text-lg sm:text-xl font-bold text-textMain tabular-nums">3억 2,000만 년 전</span>
+            </div>
+            <div>
+              <span class="block text-[11px] font-mono text-textMuted uppercase">누적 여행 시간</span>
+              <span id="hud-elapsed" class="font-mono text-sm sm:text-base font-medium text-amberFlow tabular-nums">0년</span>
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <span class="block text-[11px] font-mono text-textMuted uppercase">동위원소 표지</span>
+              <span id="hud-isotope" class="font-mono text-xs sm:text-sm text-textMain">¹²C (안정 동위원소)</span>
+            </div>
+          </div>
+
+          <!-- 재생 컨트롤 (1in8b 방식) -->
+          <div class="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-3 md:pt-0 border-borderSubtle">
+            <button id="btn-pause" onclick="togglePause()"
+              class="px-3 py-1.5 rounded-lg border border-borderSubtle bg-forest hover:border-textMuted/50 text-xs font-medium text-textMain transition-colors flex items-center gap-1.5">
+              <span id="pause-icon">⏸</span>
+              <span id="pause-text">일시정지</span>
+            </button>
+
+            <button id="btn-speed" onclick="toggleSpeed()"
+              class="px-3 py-1.5 rounded-lg border border-borderSubtle bg-forest hover:border-textMuted/50 text-xs font-mono text-textMain transition-colors">
+              1x 차분히
+            </button>
+
+            <button id="btn-auto-toggle" onclick="toggleAutoDecision()"
+              class="px-3 py-1.5 rounded-lg border border-borderSubtle bg-forest text-xs text-textMuted transition-colors flex items-center gap-1.5">
+              <span id="auto-indicator" class="w-2 h-2 rounded-full bg-burgundy"></span>
+              <span id="auto-status-text">직접 개입 켜짐</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 메인 2단 그리드: 좌측 6대 저장소 시각화 / 우측 실시간 여정 로그 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+          <!-- 좌측 (7컬럼): 6대 탄소 저장소 순환 다이어그램 + 현재 저장소 상세 -->
+          <div class="lg:col-span-7 bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-xs font-mono uppercase tracking-wider text-textMuted">6-RESERVOIR CARBON CYCLE</h2>
+                <p id="current-reservoir-title" class="font-serif text-lg font-bold text-textMain mt-0.5">육상 생물권 (Terrestrial Biosphere)</p>
+              </div>
+              <span id="current-chem-form" class="font-mono text-xs px-2.5 py-1 rounded-md bg-forest border border-amberFlow/40 text-amberFlow">
+                (CH₂O)ₙ 셀룰로스
+              </span>
+            </div>
+
+            <!-- 인터랙티브 SVG 순환 다이어그램 -->
+            <div class="w-full bg-forest/80 border border-borderSubtle/80 rounded-xl p-2 relative overflow-hidden">
+              <svg id="cycle-svg" viewBox="0 0 520 320" class="w-full h-auto select-none">
+                <defs>
+                  <marker id="arrow-muted" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3A4A43" />
+                  </marker>
+                  <marker id="arrow-active" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#D98A3C" />
+                  </marker>
+                </defs>
+
+                <!-- 연결 플럭스 선 (JS에서 상태에 따라 하이라이트) -->
+                <g id="flux-lines" stroke="#2D3B35" stroke-width="1.6" fill="none">
+                  <!-- 대기 <-> 육상 생물권 -->
+                  <path id="link-atm-bio" d="M 225 66 L 125 128" marker-end="url(#arrow-muted)" marker-start="url(#arrow-muted)" />
+                  <!-- 대기 <-> 표층해 -->
+                  <path id="link-atm-surf" d="M 295 66 L 395 128" marker-end="url(#arrow-muted)" marker-start="url(#arrow-muted)" />
+                  <!-- 육상 생물권 -> 토양/화석연료 -->
+                  <path id="link-bio-soil" d="M 105 172 L 105 232" marker-end="url(#arrow-muted)" />
+                  <!-- 토양/화석연료 -> 대기 (호흡 및 화석연료 연소) -->
+                  <path id="link-soil-atm" d="M 135 235 Q 190 165 242 74" marker-end="url(#arrow-muted)" />
+                  <!-- 표층해 <-> 심해 -->
+                  <path id="link-surf-deep" d="M 415 172 L 415 232" marker-end="url(#arrow-muted)" marker-start="url(#arrow-muted)" />
+                  <!-- 심해 -> 암석권 -->
+                  <path id="link-deep-lith" d="M 375 262 L 302 275" marker-end="url(#arrow-muted)" />
+                  <!-- 토양/화석연료 -> 암석권 -->
+                  <path id="link-soil-lith" d="M 148 262 L 218 275" marker-end="url(#arrow-muted)" />
+                  <!-- 암석권 -> 대기 (화산 분출) -->
+                  <path id="link-lith-atm" d="M 260 252 L 260 76" marker-end="url(#arrow-muted)" />
+                </g>
+
+                <!-- 6대 저장소 노드 그룹 (JS로 상태 업데이트) -->
+                <!-- 1. 대기 (Atmosphere) -->
+                <g id="node-atmosphere" transform="translate(260, 48)">
+                  <circle class="node-pulse hidden pulse-ring" r="28" fill="#8C1D3C" />
+                  <rect x="-56" y="-22" width="112" height="44" rx="10" fill="#161D1A" stroke="#2D3B35" stroke-width="1.5" class="node-box" />
+                  <text y="-3" text-anchor="middle" fill="#EAE6DF" font-size="12" font-weight="600">대기</text>
+                  <text y="12" text-anchor="middle" fill="#8F9E96" font-size="9" font-family="JetBrains Mono">CO₂ · CH₄</text>
+                </g>
+
+                <!-- 2. 육상 생물권 (Biosphere) -->
+                <g id="node-biosphere" transform="translate(105, 148)">
+                  <circle class="node-pulse hidden pulse-ring" r="28" fill="#8C1D3C" />
+                  <rect x="-58" y="-22" width="116" height="44" rx="10" fill="#161D1A" stroke="#2D3B35" stroke-width="1.5" class="node-box" />
+                  <text y="-3" text-anchor="middle" fill="#EAE6DF" font-size="12" font-weight="600">육상 생물권</text>
+                  <text y="12" text-anchor="middle" fill="#8F9E96" font-size="9" font-family="JetBrains Mono">식물 · 동물</text>
+                </g>
+
+                <!-- 3. 표층해 (Surface Ocean) -->
+                <g id="node-surface_ocean" transform="translate(415, 148)">
+                  <circle class="node-pulse hidden pulse-ring" r="28" fill="#8C1D3C" />
+                  <rect x="-58" y="-22" width="116" height="44" rx="10" fill="#161D1A" stroke="#2D3B35" stroke-width="1.5" class="node-box" />
+                  <text y="-3" text-anchor="middle" fill="#EAE6DF" font-size="12" font-weight="600">표층해</text>
+                  <text y="12" text-anchor="middle" fill="#8F9E96" font-size="9" font-family="JetBrains Mono">용존 CO₂ · HCO₃⁻</text>
+                </g>
+
+                <!-- 4. 토양·화석연료 (Soil & Fossil Fuels) -->
+                <g id="node-fossil_soil" transform="translate(105, 255)">
+                  <circle class="node-pulse hidden pulse-ring" r="28" fill="#8C1D3C" />
+                  <rect x="-64" y="-22" width="128" height="44" rx="10" fill="#161D1A" stroke="#2D3B35" stroke-width="1.5" class="node-box" />
+                  <text y="-3" text-anchor="middle" fill="#EAE6DF" font-size="12" font-weight="600">토양·화석연료</text>
+                  <text y="12" text-anchor="middle" fill="#8F9E96" font-size="9" font-family="JetBrains Mono">부식토 · 석탄 · 석유</text>
+                </g>
+
+                <!-- 5. 심해 (Deep Ocean) -->
+                <g id="node-deep_ocean" transform="translate(415, 255)">
+                  <circle class="node-pulse hidden pulse-ring" r="28" fill="#8C1D3C" />
+                  <rect x="-58" y="-22" width="116" height="44" rx="10" fill="#161D1A" stroke="#2D3B35" stroke-width="1.5" class="node-box" />
+                  <text y="-3" text-anchor="middle" fill="#EAE6DF" font-size="12" font-weight="600">심해</text>
+                  <text y="12" text-anchor="middle" fill="#8F9E96" font-size="9" font-family="JetBrains Mono">심층 해수 · 탄산염</text>
+                </g>
+
+                <!-- 6. 암석권 (Lithosphere) -->
+                <g id="node-lithosphere" transform="translate(260, 276)">
+                  <circle class="node-pulse hidden pulse-ring" r="28" fill="#8C1D3C" />
+                  <rect x="-58" y="-22" width="116" height="44" rx="10" fill="#161D1A" stroke="#2D3B35" stroke-width="1.5" class="node-box" />
+                  <text y="-3" text-anchor="middle" fill="#EAE6DF" font-size="12" font-weight="600">암석권</text>
+                  <text y="12" text-anchor="middle" fill="#8F9E96" font-size="9" font-family="JetBrains Mono">석회암 CaCO₃ · 맨틀</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 현재 저장소 체류 통계 및 전이 확률 바 -->
+            <div class="bg-forest/70 border border-borderSubtle rounded-xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-textMuted">현재 저장소 평균 체류 시간: <strong id="res-residence-time" class="font-mono text-textMain">약 10~30년</strong></span>
+                <span class="text-textMuted">이번 구간 머문 시간: <strong id="res-current-stay" class="font-mono text-amberFlow">0년</strong></span>
+              </div>
+              <div id="flux-probabilities" class="flex flex-wrap gap-1.5 pt-1">
+                <!-- JS로 다음 이동 가능 경로 및 확률 뱃지 출력 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측 (5컬럼): 연대기 여정 로그 -->
+          <div class="lg:col-span-5 bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 flex flex-col h-[460px] lg:h-auto">
+            <div class="flex items-center justify-between border-b border-borderSubtle pb-3 mb-3">
+              <span class="text-xs font-mono uppercase tracking-wider text-textMuted">CHRONOLOGICAL LOG</span>
+              <span id="log-count-badge" class="font-mono text-[11px] text-textMuted">전이 0회</span>
+            </div>
+
+            <div id="narrative-log" class="flex-grow overflow-y-auto space-y-3.5 pr-1">
+              <!-- JS로 서사 카드가 시간순으로 쌓임 -->
+            </div>
+
+            <!-- 수동 가속/다음 이벤트 스킵 버튼 -->
+            <div class="pt-3 mt-3 border-t border-borderSubtle flex items-center justify-between gap-2">
+              <span class="text-[11px] text-textMuted">자연의 속도로 흐르는 중...</span>
+              <button onclick="triggerNextTransitionNow()"
+                class="text-xs px-3 py-1.5 rounded-lg bg-surfaceHover hover:bg-borderSubtle text-textMain border border-borderSubtle transition-colors">
+                다음 순환으로 건너뛰기 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 3. 결과 및 1in8b 비교 화면 (RESULT & ARCHIVE SCREEN) -->
+      <!-- ========================================================= -->
+      <section id="screen-result" class="hidden max-w-3xl mx-auto fade-in space-y-7">
+
+        <!-- 메인 도착 리포트 카드 -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-borderSubtle pb-5">
+            <div>
+              <span class="font-mono text-xs text-amberFlow uppercase tracking-wider">2026년 현재 도달 기록</span>
+              <h2 id="res-final-headline" class="font-serif text-2xl sm:text-3xl font-bold text-textMain mt-1">
+                서울 상공 426ppm의 대기 속으로
+              </h2>
+            </div>
+            <span id="res-final-isotope" class="self-start sm:self-center font-mono text-xs px-3 py-1.5 rounded-lg bg-forest border border-burgundy/50 text-textMain">
+              ¹²C · 12.000 u
+            </span>
+          </div>
+
+          <!-- 2026년 최종 안착 묘사 -->
+          <div class="bg-forest/90 border border-burgundy/40 rounded-xl p-4 sm:p-5 space-y-1.5">
+            <div class="text-xs font-mono text-burgundy">2026년의 현주소</div>
+            <p id="res-final-story" class="font-serif text-base sm:text-lg text-textMain leading-relaxed"></p>
+          </div>
+
+          <!-- 4대 핵심 통계 그리드 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-forest/60 border border-borderSubtle rounded-xl p-3.5">
+              <div class="text-[11px] font-mono text-textMuted">총 여행 시간</div>
+              <div id="stat-total-years" class="font-mono text-sm sm:text-base font-semibold text-textMain mt-1">3억 2,000만 년</div>
+            </div>
+            <div class="bg-forest/60 border border-borderSubtle rounded-xl p-3.5">
+              <div class="text-[11px] font-mono text-textMuted">저장소 전이 횟수</div>
+              <div id="stat-transitions" class="font-mono text-sm sm:text-base font-semibold text-amberFlow mt-1">14회</div>
+            </div>
+            <div class="bg-forest/60 border border-borderSubtle rounded-xl p-3.5">
+              <div class="text-[11px] font-mono text-textMuted">최장 단일 체류</div>
+              <div id="stat-longest-stay" class="font-mono text-xs sm:text-sm font-semibold text-textMain mt-1">2억 9천만 년 (화석연료)</div>
+            </div>
+            <div class="bg-forest/60 border border-borderSubtle rounded-xl p-3.5">
+              <div class="text-[11px] font-mono text-textMuted">방문한 저장소</div>
+              <div id="stat-visited-count" class="font-mono text-sm sm:text-base font-semibold text-emeraldSoft mt-1">5 / 6곳</div>
+            </div>
+          </div>
+
+          <!-- 여정 중 남긴 체크포인트 메모 목록 -->
+          <div id="res-notes-section" class="hidden space-y-2.5 border-t border-borderSubtle pt-5">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-textMuted">여정 중 남긴 관측 메모</h3>
+            <div id="res-notes-list" class="space-y-2"></div>
+          </div>
+
+          <!-- 1in8b 시그니처: "이 탄소 원자에게 마지막 한마디 남기기" -->
+          <div class="border-t border-borderSubtle pt-5 space-y-2.5">
+            <label for="final-epitaph-input" class="block font-serif text-sm font-semibold text-textMain">
+              2026년의 세상에 도착한 이 탄소 원자에게 한마디 남기기
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="final-epitaph-input" maxlength="90"
+                placeholder="예: 억겁의 어둠을 건너 오늘 내 숨결이 되어주어 고마워"
+                class="flex-grow bg-forest border border-borderSubtle focus:border-burgundy rounded-xl px-3.5 py-2.5 text-sm text-textMain placeholder:text-textMuted/60 focus:outline-none" />
+              <button onclick="saveFinalEpitaph()"
+                class="px-4 py-2.5 rounded-xl bg-surfaceHover hover:bg-borderSubtle border border-borderSubtle text-xs sm:text-sm font-medium text-textMain transition-colors shrink-0">
+                기록에 새기기
+              </button>
+            </div>
+            <p id="epitaph-saved-msg" class="hidden text-xs text-emeraldSoft font-mono">✓ 탄소 기록관에 마지막 한마디가 함께 보존되었습니다.</p>
+          </div>
+        </div>
+
+        <!-- 1in8b 핵심 비교 장치: 같은 순간 지구에 방출된 다른 탄소 원자 4개 -->
+        <div class="space-y-3">
+          <div class="px-1">
+            <h3 class="font-serif text-lg font-bold text-textMain">같은 순간 지구에 방출된 다른 탄소 원자 4개</h3>
+            <p id="siblings-subtitle" class="text-xs text-textMuted mt-0.5">
+              당신과 똑같은 시점에 여정을 시작했지만, 서로 다른 확률의 바람을 타고 2026년 전혀 다른 곳에 닿은 형제 원자들입니다.
+            </p>
+          </div>
+
+          <div id="siblings-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- JS로 4개 비교 카드 생성 -->
+          </div>
+        </div>
+
+        <!-- 하단 액션 버튼 -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
+          <button onclick="copySummaryCard()"
+            class="w-full sm:w-auto flex-1 py-3.5 px-4 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-textMain text-sm font-medium transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-textMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span>여정 요약 카드 복사하기</span>
+          </button>
+
+          <button onclick="returnToStart()"
+            class="w-full sm:w-auto flex-1 py-3.5 px-4 rounded-xl bg-burgundy hover:bg-burgundyHover text-white text-sm font-medium transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>새로운 탄소 원자로 다시 여행하기</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="w-full border-t border-borderSubtle/60 py-5 px-4 text-center space-y-1">
+    <p class="text-xs text-textMuted">
+      지구화학 탄소 순환 플럭스(GtC/yr) 및 IPCC 저장소 체류 시간 통계를 바탕으로 구성된 인터랙티브 시뮬레이션입니다.
+    </p>
+    <p class="font-mono text-[11px] text-textMuted/60">
+      Inspired by 1in8b.life · Project 02: The Carbon Cycle
+    </p>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- 감정적 체크포인트 & 분기 선택 모달 -->
+  <!-- ========================================================= -->
+  <div id="checkpoint-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-burgundy/60 rounded-2xl w-full max-w-lg p-5 sm:p-6 space-y-5 shadow-2xl fade-in">
+      <div class="flex items-center justify-between border-b border-borderSubtle pb-3">
+        <span id="cp-era-badge" class="font-mono text-xs text-amberFlow">3억 년 전 · 고생대 석탄기</span>
+        <span class="font-mono text-[11px] text-textMuted">CHECKPOINT</span>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 id="cp-title" class="font-serif text-lg sm:text-xl font-bold text-textMain leading-snug">
+          거대한 인목(鱗木) 숲이 늪지 아래로 가라앉습니다
+        </h3>
+        <p id="cp-question" class="font-serif text-sm text-textMain/90 leading-relaxed">
+          “산소가 차단된 진흙 속에서 열과 압력을 받으면 수억 년 동안 석탄으로 잠들게 됩니다. 어떤 흐름을 따르시겠습니까?”
+        </p>
+      </div>
+
+      <!-- 분기 선택지 버튼들 -->
+      <div id="cp-choices" class="space-y-2.5">
+        <!-- JS로 선택지 동적 렌더링 -->
+      </div>
+
+      <!-- 한 줄 메모 입력 -->
+      <div class="pt-1 space-y-1.5">
+        <label for="cp-memo-input" class="block text-[11px] font-mono text-textMuted">한 줄 메모 남기기 (선택 사항)</label>
+        <input type="text" id="cp-memo-input" maxlength="80"
+          placeholder="이 순간의 생각을 한 줄로 기록해 두세요..."
+          class="w-full bg-forest border border-borderSubtle focus:border-burgundy rounded-xl px-3.5 py-2.5 text-sm text-textMain placeholder:text-textMuted/50 focus:outline-none" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 탄소 기록관 모달 (localStorage 아카이브) -->
+  <!-- ========================================================= -->
+  <div id="archive-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-xl max-h-[84vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-base font-bold text-textMain">탄소 기록관 (Carbon Archive)</h3>
+          <p class="text-xs text-textMuted">브라우저 로컬에 보존된 역대 탄소 원자들의 순환 일지입니다.</p>
+        </div>
+        <button onclick="closeArchiveModal()" class="text-textMuted hover:text-textMain p-1.5 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="archive-list" class="p-5 overflow-y-auto space-y-3 flex-grow"></div>
+
+      <div class="px-5 py-3.5 border-t border-borderSubtle bg-forest/60 flex items-center justify-between">
+        <button onclick="clearAllArchives()" class="text-xs text-red-400/80 hover:text-red-400 transition-colors">
+          기록 전체 삭제
+        </button>
+        <button onclick="closeArchiveModal()" class="text-xs bg-surface border border-borderSubtle hover:border-textMuted/40 text-textMain px-4 py-1.5 rounded-lg">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-msg" class="bg-surface border border-burgundy/70 text-textMain text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-2xl">
+      알림 메시지
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 탄소 순환 시뮬레이션 엔진 & 데이터 -->
+  <!-- ========================================================= -->
+  <script>
+    const TARGET_YEAR = 2026;
+    const STORAGE_KEY = 'carbon_cycle_1in8b_archive_v1';
+
+    /**
+     * 6대 탄소 저장소 정의 (IPCC 평균 체류 시간 및 전이 확률 행렬)
+     */
+    const RESERVOIRS = {
+      atmosphere: {
+        id: 'atmosphere',
+        name: '대기',
+        enName: 'Atmosphere',
+        residenceLabel: '약 4~10년 (단기 순환)',
+        chemForms: ['이산화탄소 (CO₂)', '메탄 (CH₄)'],
+        avgStayYears: 8,
+        transitions: [
+          { to: 'biosphere', prob: 0.52, label: '육상 식물의 광합성 흡수' },
+          { to: 'surface_ocean', prob: 0.48, label: '해수면 기체 교환 용해' }
+        ]
+      },
+      biosphere: {
+        id: 'biosphere',
+        name: '육상 생물권',
+        enName: 'Terrestrial Biosphere',
+        residenceLabel: '약 10~60년',
+        chemForms: ['셀룰로스 (C₆H₁₀O₅)ₙ', '단백질·지질 유기물', '포도당 (C₆H₁₂O₆)'],
+        avgStayYears: 35,
+        transitions: [
+          { to: 'atmosphere', prob: 0.55, label: '생물 호흡 및 산불 산화' },
+          { to: 'fossil_soil', prob: 0.45, label: '낙엽·사체 퇴적 및 토양 유입' }
+        ]
+      },
+      surface_ocean: {
+        id: 'surface_ocean',
+        name: '표층해',
+        enName: 'Surface Ocean',
+        residenceLabel: '약 10~25년',
+        chemForms: ['중탄산 이온 (HCO₃⁻)', '용존 이산화탄소 (CO₂ aq)', '식물성 플랑크톤'],
+        avgStayYears: 18,
+        transitions: [
+          { to: 'atmosphere', prob: 0.58, label: '표층수 가온 및 대기 방출' },
+          { to: 'deep_ocean', prob: 0.42, label: '열염순환 침강 및 생물 펌프' }
+        ]
+      },
+      deep_ocean: {
+        id: 'deep_ocean',
+        name: '심해',
+        enName: 'Deep Ocean',
+        residenceLabel: '약 500~1,500년',
+        chemForms: ['탄산수소 이온 (HCO₃⁻)', '탄산 이온 (CO₃²⁻)', '심해 침강 유기입자'],
+        avgStayYears: 950,
+        transitions: [
+          { to: 'surface_ocean', prob: 0.78, label: '심층수 용승(Upwelling)' },
+          { to: 'lithosphere', prob: 0.22, label: '해저 탄산칼슘(CaCO₃) 침전' }
+        ]
+      },
+      fossil_soil: {
+        id: 'fossil_soil',
+        name: '토양·화석연료',
+        enName: 'Soil & Fossil Fuels',
+        residenceLabel: '토양 50년 / 화석연료 수억 년',
+        chemForms: ['부식토 유기탄소', '역청탄 (고탄소 고체)', '원유·메탄 하이드레이트'],
+        avgStayYears: 25000000, // 지질 시대 스케일
+        transitions: [
+          { to: 'atmosphere', prob: 0.65, label: '미생물 분해 또는 화석연료 채굴·연소' },
+          { to: 'lithosphere', prob: 0.35, label: '지각 변동을 통한 심부 암석화' }
+        ]
+      },
+      lithosphere: {
+        id: 'lithosphere',
+        name: '암석권',
+        enName: 'Lithosphere',
+        residenceLabel: '약 1억~3억 년 (지질학적 장기)',
+        chemForms: ['석회암 (CaCO₃)', '백운암 (CaMg(CO₃)₂)', '케로젠 (Kerogen)'],
+        avgStayYears: 120000000,
+        transitions: [
+          { to: 'atmosphere', prob: 0.85, label: '섭입대 마그마 융해 및 화산 분출' },
+          { to: 'surface_ocean', prob: 0.15, label: '탄산염 암석의 화학적 풍화' }
+        ]
+      }
+    };
+
+    /**
+     * 시대별 초기 설정
+     */
+    const ERAS = {
+      carboniferous: {
+        id: 'carboniferous',
+        name: '고생대 석탄기',
+        startYear: -320000000, // 3억 2천만 년 전
+        initialReservoir: 'biosphere',
+        introStory: '거대한 인목(鱗木)과 양치식물이 우거진 고생대 석탄기의 거대한 늪지대. 대기 중 산소 농도가 30%를 넘나드는 뜨거운 공기 속에서 광합성을 통해 거대 수목의 줄기 세포로 고정되었습니다.'
+      },
+      cretaceous: {
+        id: 'cretaceous',
+        name: '백악기 말기',
+        startYear: -66000000, // 6,600만 년 전
+        initialReservoir: 'surface_ocean',
+        introStory: '백악기 말기의 따뜻하고 얕은 테티스 해. 석회질 비늘을 가진 미세 조류(코콜리스)의 껍데기 성분이 되어 햇빛이 비치는 표층해를 떠다니고 있습니다.'
+      },
+      industrial: {
+        id: 'industrial',
+        name: '산업혁명 직전',
+        startYear: 1750,
+        initialReservoir: 'atmosphere',
+        introStory: '1750년, 산업혁명의 증기기관이 막 불을 지피기 직전의 고요한 지구. 대기 중 이산화탄소 농도는 280ppm으로 수만 년째 평형을 유지하고 있습니다.'
+      }
+    };
+
+    /**
+     * 전이 경로별 과학적 마이크로 서사 풀
+     */
+    const TRANSITION_STORIES = {
+      'atmosphere->biosphere': [
+        '엽록소의 루비스코(RuBisCO) 효소에 포획되어 대기 중 CO₂에서 유기 포도당(C₆H₁₂O₆) 사슬의 첫 고리가 되었습니다.',
+        '숲속 나무의 기공을 통과해 햇빛 에너지를 받아 단단한 목질부 셀룰로스 섬유로 엮였습니다.'
+      ],
+      'atmosphere->surface_ocean': [
+        '차가운 극지방 해수면의 파도에 휩쓸려 물 분자와 반응, 탄산(H₂CO₃)을 거쳐 중탄산 이온(HCO₃⁻)으로 녹아들었습니다.',
+        '바다 표층의 식물성 플랑크톤에 흡수되어 해양 먹이사슬의 가장 낮은 첫 번째 계단에 올랐습니다.'
+      ],
+      'biosphere->atmosphere': [
+        '초식동물의 소화와 세포 호흡(TCA 회로)을 거쳐 날숨 속 이산화탄소(CO₂)가 되어 다시 하늘로 날아올랐습니다.',
+        '건기 산불의 거센 불길 속에서 산소와 격렬히 결합하며 연기와 함께 대기권으로 솟구쳤습니다.'
+      ],
+      'biosphere->fossil_soil': [
+        '산소가 희박한 늪지 진흙 아래 파묻혀 미생물의 분해를 피한 채 두꺼운 이탄(Peat)층 아래로 가라앉았습니다.',
+        '낙엽과 뿌리가 썩어 만들어진 비옥한 토양의 부식질(Humus) 유기물 복합체 속에 단단히 묶였습니다.'
+      ],
+      'surface_ocean->atmosphere': [
+        '적도 부근의 따뜻한 용승 해류를 타고 수면 위로 올라오며 용해도가 낮아져 다시 대기로 빠져나왔습니다.'
+      ],
+      'surface_ocean->deep_ocean': [
+        '유공충과 산호의 탄산칼슘(CaCO₃) 껍데기를 이루다 생명이 다한 뒤, ‘바다 눈(Marine Snow)’이 되어 어두운 심해로 침강했습니다.',
+        '북대서양의 차갑고 염분 높은 표층수와 함께 해저 4,000m 심층 해류(열염순환) 속으로 가라앉았습니다.'
+      ],
+      'deep_ocean->surface_ocean': [
+        '약 천 년에 걸친 거대한 심해 컨베이어 벨트 순환을 마치고 남극해 부근에서 다시 햇빛 비치는 표층으로 용승했습니다.'
+      ],
+      'deep_ocean->lithosphere': [
+        '해저 퇴적층의 막대한 수압 아래 수백만 년간 다져지며 하얀 석회암(CaCO₃) 지층의 일부로 굳어졌습니다.'
+      ],
+      'fossil_soil->atmosphere': [
+        '토양 미생물의 호흡 작용으로 천천히 분해되어 다시 숲의 지표면 위로 피어올랐습니다.',
+        '인류가 땅속 깊은 탄층과 유전을 시추해 발전소 보일러에서 연소시키며 수억 년 만에 이산화탄소로 해방되었습니다.'
+      ],
+      'fossil_soil->lithosphere': [
+        '지각 판의 침강으로 더욱 깊은 지하로 밀려 내려가 고온·고압의 변성 작용을 받으며 흑연과 셰일 암석층에 편입되었습니다.'
+      ],
+      'lithosphere->atmosphere': [
+        '해양판이 대륙판 아래로 섭입하며 마그마로 녹아내린 뒤, 활화산의 분화구를 통해 수증기와 함께 대기로 분출되었습니다.'
+      ],
+      'lithosphere->surface_ocean': [
+        '빗물 속 약한 탄산에 석회암 절벽이 서서히 풍화되어 강물을 타고 바다로 흘러 들어갔습니다.'
+      ]
+    };
+
+    /**
+     * 2026년 최종 안착 시나리오 (저장소별 현대적 디테일)
+     */
+    const FINAL_2026_DESTINATIONS = {
+      atmosphere: [
+        {
+          headline: '2026년 서울 상공 426ppm의 대기 속으로',
+          story: '산업화 이전보다 50% 이상 짙어진 2026년의 지구 대기권. 당신은 지금 서울의 초겨울 맑은 하늘을 떠다니는 이산화탄소(CO₂) 분자로서, 적외선 복사열을 붙잡았다 놓아주며 지구의 온도를 조율하고 있습니다.'
+        },
+        {
+          headline: '제주 한라산 기슭의 바람결을 타고',
+          story: '동아시아 계절풍을 타고 제주도 상공을 지나는 CO₂ 분자가 되었습니다. 곧 아래쪽 곶자왈 숲의 상록수 잎사귀가 기공을 열고 당신을 맞이할 준비를 하고 있습니다.'
+        }
+      ],
+      biosphere: [
+        {
+          headline: '2026년을 살아가는 한 연구자의 세포 속에서',
+          story: '식물과 곡물을 거쳐 인체에 흡수된 당신은, 지금 이 화면을 바라보는 한 사람의 손끝 세포 속 포도당과 단백질 골격을 이루며 살아 숨 쉬는 생명의 일부가 되었습니다.'
+        },
+        {
+          headline: '강원도 깊은 숲속 소나무의 나이테 안쪽에서',
+          story: '2026년의 햇살을 받아 광합성으로 고정된 뒤, 소나무 줄기의 단단한 셀룰로스 섬유가 되어 앞으로 수십 년간 숲의 기록을 나이테에 새기게 되었습니다.'
+        }
+      ],
+      surface_ocean: [
+        {
+          headline: '동해 표층수의 중탄산 이온(HCO₃⁻)으로',
+          story: '대기에서 늘어난 이산화탄소를 묵묵히 흡수해 주는 2026년의 동해 바다. 당신은 표층수 속에서 중탄산 이온 형태로 녹아 해류를 따라 울릉도 근해를 유영하고 있습니다.'
+        }
+      ],
+      deep_ocean: [
+        {
+          headline: '태평양 수심 3,800m의 고요한 심해수 속에',
+          story: '인류 문명의 소음이 닿지 않는 차갑고 어두운 태평양 심해. 당신은 이곳에서 앞으로 약 1,000년 동안 느린 심층 해류를 따라 지구의 가장 깊은 곳을 여행할 것입니다.'
+        }
+      ],
+      fossil_soil: [
+        {
+          headline: '반도체 클린룸의 포토레지스트 고분자 속에서',
+          story: '지하 유전에서 채굴된 원유가 정밀 화학 공정을 거쳐 고순도 감광액(Photoresist) 고분자 사슬로 재탄생했습니다. 2026년 최첨단 반도체 웨이퍼 위에서 극자외선(EUV) 빛을 받아 미세 회로를 그려내는 핵심 소재가 되었습니다.'
+        },
+        {
+          headline: '경기도 어느 숲속 비옥한 부식토 아래에서',
+          story: '낙엽과 뿌리가 얽힌 2026년의 토양 유기물 속에서 지렁이와 미생물의 보금자리가 되어 다음 세대 식물들이 자라날 양분을 품고 있습니다.'
+        }
+      ],
+      lithosphere: [
+        {
+          headline: '태백산맥 고생대 석회암 지층의 결정 격자 안에',
+          story: '수억 년 전 바다에서 퇴적된 탄산칼슘(CaCO₃) 결정의 한 자리를 지킨 채, 2026년에도 변함없이 산맥의 단단한 뼈대를 이루며 침묵 속에 머물러 있습니다.'
+        }
+      ]
+    };
+
+    /**
+     * 시대별 주요 분기 및 감정적 체크포인트 정의
+     */
+    const CHECKPOINT_EVENTS = [
+      {
+        id: 'cp_coal_burial',
+        triggerCondition: (s) => s.currentYear >= -315000000 && s.currentYear <= -280000000 && (s.reservoir === 'biosphere' || s.reservoir === 'fossil_soil') && !s.triggeredCheckpoints.includes('cp_coal_burial'),
+        eraBadge: '약 3억 년 전 · 고생대 석탄기',
+        title: '거대한 양치식물 숲이 진흙 늪 아래로 가라앉습니다',
+        question: '“산소가 차단된 진흙 속에서 열과 압력을 받으면 수억 년 동안 석탄으로 잠들게 됩니다. 어떤 운명을 택하시겠습니까?”',
+        choices: [
+          {
+            label: '깊은 지층에 묻혀 석탄이 된다 (장기 매몰)',
+            desc: '빛과 공기를 떠나 수억 년의 침묵 속으로 들어갑니다.',
+            nextReservoir: 'fossil_soil',
+            yearJump: 295000000, // 20세기 직전까지 단숨에 시간 경과
+            logText: '거대한 지층의 압력 아래 석탄(역청탄)으로 변성되어 빛이 닿지 않는 지하에서 약 2억 9,500만 년의 긴 잠에 들었습니다.'
+          },
+          {
+            label: '미생물 호흡을 통해 다시 대기로 돌아간다',
+            desc: '지표면의 빠른 탄소 순환에 남아 공룡의 시대를 지켜봅니다.',
+            nextReservoir: 'atmosphere',
+            yearJump: 120000000,
+            logText: '늪지 수면 위로 분해되어 올라와 중생대 하늘의 이산화탄소가 되었습니다.'
+          }
+        ]
+      },
+      {
+        id: 'cp_kt_extinction',
+        triggerCondition: (s) => s.currentYear >= -68000000 && s.currentYear <= -60000000 && !s.triggeredCheckpoints.includes('cp_kt_extinction'),
+        eraBadge: '6,600만 년 전 · 백악기-팔레오기 대멸종',
+        title: '유카탄 반도에 거대한 소행성이 충돌했습니다',
+        question: '“하늘을 뒤덮은 먼지와 산성비로 지구 생태계의 75%가 사라지는 격변의 순간입니다. 어디로 흘러가시겠습니까?”',
+        choices: [
+          {
+            label: '격렬한 해류에 휩쓸려 차가운 심해로 피신한다',
+            desc: '어두운 심해수 속에서 지구가 다시 안정을 찾을 때까지 기다립니다.',
+            nextReservoir: 'deep_ocean',
+            yearJump: 45000000,
+            logText: '대멸종의 혼란을 피해 심해로 침강한 뒤, 포유류가 번성하는 신생대까지 느린 해저 순환을 이어갔습니다.'
+          },
+          {
+            label: '기화된 탄산염 암석과 함께 상층 대기로 솟구친다',
+            desc: '급격한 온실효과가 휘몰아치는 대기의 격랑을 직접 겪습니다.',
+            nextReservoir: 'atmosphere',
+            yearJump: 35000000,
+            logText: '소행성 충돌의 열기로 대기에 방출되어 신생대 초기의 뜨거운 온실 지구를 떠돌았습니다.'
+          }
+        ]
+      },
+      {
+        id: 'cp_industrial_era',
+        triggerCondition: (s) => s.currentYear >= 1880 && s.currentYear <= 1995 && !s.triggeredCheckpoints.includes('cp_industrial_era'),
+        eraBadge: '20세기 산업화 시대 · 인류세의 시작',
+        title: '인류가 땅속의 화석연료를 깨우기 시작했습니다',
+        question: '“수억 년간 지각에 잠들어 있던 탄소들이 굴뚝과 엔진을 통해 대기권으로 쏟아져 나옵니다. 2026년을 향한 마지막 갈림길입니다.”',
+        choices: [
+          {
+            label: '대기 중 이산화탄소(CO₂)가 되어 현대의 하늘을 떠돈다',
+            desc: '급격히 상승하는 400ppm대 대기 농도의 일부가 됩니다.',
+            nextReservoir: 'atmosphere',
+            yearJump: 2026 - 1960,
+            logText: '20세기 후반 산업화의 불길 속에서 대기 중 CO₂로 방출되어 현대 기후 변화의 한가운데로 들어섰습니다.'
+          },
+          {
+            label: '바다에 흡수되거나 숲의 나무로 스며들어 완충 역할을 한다',
+            desc: '인류가 배출한 탄소의 절반을 묵묵히 받아내는 자연 흡수원으로 들어갑니다.',
+            nextReservoir: 'biosphere',
+            yearJump: 2026 - 1960,
+            logText: '대기에서 빠르게 흡수되어 21세기 숲의 생물권 속으로 스며들며 지구의 탄소 균형을 지탱했습니다.'
+          }
+        ]
+      }
+    ];
+
+    // 전역 상태 객체
+    let sim = {
+      selectedEra: 'carboniferous',
+      manualChoice: true,
+      isPaused: false,
+      speedMultiplier: 1, // 1 or 3
+      timer: null,
+      currentYear: -320000000,
+      startYear: -320000000,
+      isotope: { symbol: '¹²C', label: '¹²C (안정 동위원소 · 98.9%)' },
+      reservoir: 'biosphere',
+      currentStayYears: 0,
+      longestStay: { years: 0, reservoirName: '' },
+      transitionsCount: 0,
+      visitedReservoirs: new Set(),
+      triggeredCheckpoints: [],
+      userNotes: [],
+      finalRecord: null,
+      siblings: []
+    };
+
+    // 초기화
+    document.addEventListener('DOMContentLoaded', () => {
+      updateArchiveCount();
+    });
+
+    // 시대 선택 UI
+    function selectEra(eraKey) {
+      sim.selectedEra = eraKey;
+      document.querySelectorAll('.era-card').forEach(card => {
+        if (card.dataset.era === eraKey) {
+          card.classList.add('border-burgundy', 'bg-burgundy/10');
+          card.classList.remove('border-borderSubtle', 'bg-forest/50');
+        } else {
+          card.classList.remove('border-burgundy', 'bg-burgundy/10');
+          card.classList.add('border-borderSubtle', 'bg-forest/50');
+        }
+      });
+    }
+
+    // 동위원소 무작위 결정 (실제 존재비 반영 + ¹⁴C 이벤트성 가중치 약간 부여)
+    function rollIsotope(startYear) {
+      const r = Math.random();
+      // 5만 년 이내 시작 시 방사성 탄소-14 체험 확률 8% 부여
+      if (startYear > -50000 && r < 0.08) {
+        return { symbol: '¹⁴C', label: '¹⁴C (방사성 동위원소 · 반감기 5,730년)' };
+      }
+      if (r < 0.025) {
+        return { symbol: '¹³C', label: '¹³C (안정 동위원소 · 1.1%)' };
+      }
+      return { symbol: '¹²C', label: '¹²C (안정 동위원소 · 98.9%)' };
+    }
+
+    // 연도 포맷팅 (지질 시대 억/만 년 전 <-> 현대 서기 연도)
+    function formatGeologicalYear(year) {
+      const rounded = Math.round(year);
+      if (rounded >= TARGET_YEAR) return '2026년 현재';
+      if (rounded > 0) return `서기 ${rounded.toLocaleString()}년`;
+      if (rounded === 0) return '서기 1년';
+
+      const absYear = Math.abs(rounded);
+      if (absYear >= 100000000) {
+        const eok = Math.floor(absYear / 100000000);
+        const man = Math.floor((absYear % 100000000) / 10000);
+        return man > 0 ? `${eok}억 ${man.toLocaleString()}만 년 전` : `${eok}억 년 전`;
+      }
+      if (absYear >= 10000) {
+        const man = Math.floor(absYear / 10000);
+        return `${man.toLocaleString()}만 년 전`;
+      }
+      return `기원전 ${absYear.toLocaleString()}년`;
+    }
+
+    // 경과 시간 포맷팅
+    function formatDuration(years) {
+      const y = Math.max(1, Math.round(years));
+      if (y >= 100000000) {
+        const eok = (y / 100000000).toFixed(2);
+        return `${eok}억 년`;
+      }
+      if (y >= 10000) {
+        const man = Math.round(y / 10000);
+        return `${man.toLocaleString()}만 년`;
+      }
+      return `${y.toLocaleString()}년`;
+    }
+
+    // 여정 시작
+    function startJourney() {
+      sim.manualChoice = document.getElementById('opt-manual-choice').checked;
+
+      let eraConfig;
+      if (sim.selectedEra === 'random') {
+        const keys = Object.keys(ERAS);
+        eraConfig = ERAS[keys[Math.floor(Math.random() * keys.length)]];
+      } else {
+        eraConfig = ERAS[sim.selectedEra];
+      }
+
+      sim.startYear = eraConfig.startYear;
+      sim.currentYear = eraConfig.startYear;
+      sim.reservoir = eraConfig.initialReservoir;
+      sim.isotope = rollIsotope(sim.startYear);
+      sim.currentStayYears = 0;
+      sim.longestStay = { years: 0, reservoirName: RESERVOIRS[sim.reservoir].name };
+      sim.transitionsCount = 0;
+      sim.visitedReservoirs = new Set([sim.reservoir]);
+      sim.triggeredCheckpoints = [];
+      sim.userNotes = [];
+      sim.isPaused = false;
+      sim.speedMultiplier = 1;
+
+      // UI 초기화
+      document.getElementById('narrative-log').innerHTML = '';
+      updateAutoToggleUI();
+      updatePlaybackButtonsUI();
+      updateHUD();
+      updateDiagramUI(null);
+
+      // 초기 탄생 로그 추가
+      appendLogCard(
+        formatGeologicalYear(sim.currentYear),
+        `[탄생] ${eraConfig.name} · ${RESERVOIRS[sim.reservoir].name}`,
+        eraConfig.introStory,
+        true
+      );
+
+      switchScreen('screen-journey');
+      startLoop();
+    }
+
+    // 메인 시뮬레이션 루프 (로그 스케일 시간 진행)
+    function startLoop() {
+      if (sim.timer) clearInterval(sim.timer);
+      sim.timer = setInterval(() => {
+        if (sim.isPaused) return;
+        stepSimulation();
+      }, 950);
+    }
+
+    function stepSimulation() {
+      // 2026년 도달 체크
+      if (sim.currentYear >= TARGET_YEAR) {
+        finishJourney();
+        return;
+      }
+
+      // 남은 시간에 비례한 동적 타임스텝 계산 (지질 시대는 빠르게, 근현대는 촘촘하게)
+      const remaining = TARGET_YEAR - sim.currentYear;
+      let stepYears = 1;
+
+      if (remaining > 100000000) stepYears = 14000000;
+      else if (remaining > 10000000) stepYears = 2500000;
+      else if (remaining > 1000000) stepYears = 320000;
+      else if (remaining > 100000) stepYears = 38000;
+      else if (remaining > 5000) stepYears = 1800;
+      else if (remaining > 300) stepYears = 65;
+      else if (remaining > 50) stepYears = 14;
+      else stepYears = 5;
+
+      stepYears *= sim.speedMultiplier;
+      if (sim.currentYear + stepYears > TARGET_YEAR) {
+        stepYears = TARGET_YEAR - sim.currentYear;
+      }
+
+      sim.currentYear += stepYears;
+      sim.currentStayYears += stepYears;
+
+      // 최장 체류 기록 갱신
+      if (sim.currentStayYears > sim.longestStay.years) {
+        sim.longestStay = {
+          years: sim.currentStayYears,
+          reservoirName: RESERVOIRS[sim.reservoir].name
+        };
+      }
+
+      // 중요 체크포인트 조건 검사
+      for (const cp of CHECKPOINT_EVENTS) {
+        if (cp.triggerCondition(sim)) {
+          sim.triggeredCheckpoints.push(cp.id);
+          if (sim.manualChoice) {
+            openCheckpointModal(cp);
+            return;
+          } else {
+            // 자동 결정 모드일 때는 첫 번째 자연 확률 선택지 자동 실행
+            applyCheckpointChoice(cp, cp.choices[0], '');
+            return;
+          }
+        }
+      }
+
+      // 저장소별 체류 시간에 따른 자연 전이 확률 판정
+      const resObj = RESERVOIRS[sim.reservoir];
+      const stayRatio = sim.currentStayYears / resObj.avgStayYears;
+      // 체류 시간이 길어질수록 전이 확률 상승 (최소 28% ~ 최대 85%)
+      const transitionChance = Math.min(0.85, 0.28 + stayRatio * 0.18);
+
+      if (Math.random() < transitionChance && sim.currentYear < TARGET_YEAR) {
+        performNaturalTransition();
+      } else {
+        updateHUD();
+      }
+    }
+
+    // 자연 확률 행렬 기반 다음 저장소 이동
+    function performNaturalTransition() {
+      const currentRes = RESERVOIRS[sim.reservoir];
+      const rand = Math.random();
+      let acc = 0;
+      let chosenTransition = currentRes.transitions[0];
+
+      for (const t of currentRes.transitions) {
+        acc += t.prob;
+        if (rand <= acc) {
+          chosenTransition = t;
+          break;
+        }
+      }
+
+      const prevResId = sim.reservoir;
+      const nextResId = chosenTransition.to;
+      const stayedText = formatDuration(sim.currentStayYears);
+
+      sim.reservoir = nextResId;
+      sim.currentStayYears = 0;
+      sim.transitionsCount += 1;
+      sim.visitedReservoirs.add(nextResId);
+
+      // 서사 텍스트 선택
+      const storyKey = `${prevResId}->${nextResId}`;
+      const storyPool = TRANSITION_STORIES[storyKey] || [chosenTransition.label];
+      const narrative = storyPool[Math.floor(Math.random() * storyPool.length)];
+
+      appendLogCard(
+        formatGeologicalYear(sim.currentYear),
+        `${currentRes.name} → ${RESERVOIRS[nextResId].name} (${stayedText} 체류 후 이동)`,
+        narrative,
+        false
+      );
+
+      updateHUD();
+      updateDiagramUI(storyKey);
+    }
+
+    // 즉시 다음 전이 강제 실행 (사용자 스킵 버튼)
+    function triggerNextTransitionNow() {
+      if (sim.currentYear >= TARGET_YEAR) {
+        finishJourney();
+        return;
+      }
+      // 시간도 약간 전진
+      const jump = Math.max(5, Math.floor((TARGET_YEAR - sim.currentYear) * 0.12));
+      sim.currentYear = Math.min(TARGET_YEAR, sim.currentYear + jump);
+      sim.currentStayYears += jump;
+
+      if (sim.currentYear >= TARGET_YEAR) {
+        finishJourney();
+      } else {
+        performNaturalTransition();
+      }
+    }
+
+    // 체크포인트 모달 열기
+    function openCheckpointModal(cp) {
+      sim.isPaused = true;
+      updatePlaybackButtonsUI();
+
+      document.getElementById('cp-era-badge').textContent = cp.eraBadge;
+      document.getElementById('cp-title').textContent = cp.title;
+      document.getElementById('cp-question').textContent = cp.question;
+      document.getElementById('cp-memo-input').value = '';
+
+      const choicesEl = document.getElementById('cp-choices');
+      choicesEl.innerHTML = '';
+
+      cp.choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left p-3.5 rounded-xl border border-borderSubtle hover:border-burgundy bg-forest/80 hover:bg-burgundy/15 transition-all space-y-1';
+        btn.innerHTML = `
+          <div class="text-sm font-medium text-textMain">${choice.label}</div>
+          <div class="text-xs text-textMuted">${choice.desc}</div>
+        `;
+        btn.onclick = () => {
+          const memo = document.getElementById('cp-memo-input').value.trim();
+          closeCheckpointModal();
+          applyCheckpointChoice(cp, choice, memo);
+        };
+        choicesEl.appendChild(btn);
+      });
+
+      document.getElementById('checkpoint-modal').classList.remove('hidden');
+    }
+
+    function closeCheckpointModal() {
+      document.getElementById('checkpoint-modal').classList.add('hidden');
+    }
+
+    // 체크포인트 선택 결과 적용
+    function applyCheckpointChoice(cp, choice, memo) {
+      if (memo) {
+        sim.userNotes.push({
+          era: cp.eraBadge,
+          text: memo
+        });
+      }
+
+      const prevResId = sim.reservoir;
+      sim.reservoir = choice.nextReservoir;
+      sim.visitedReservoirs.add(choice.nextReservoir);
+      sim.transitionsCount += 1;
+
+      if (choice.yearJump) {
+        sim.currentYear = Math.min(TARGET_YEAR, sim.currentYear + choice.yearJump);
+        if (choice.yearJump > sim.longestStay.years) {
+          sim.longestStay = {
+            years: choice.yearJump,
+            reservoirName: RESERVOIRS[choice.nextReservoir].name
+          };
+        }
+      }
+      sim.currentStayYears = 0;
+
+      appendLogCard(
+        formatGeologicalYear(sim.currentYear),
+        `[분기점] ${RESERVOIRS[choice.nextReservoir].name}으로 이동`,
+        choice.logText + (memo ? ` — 남긴 메모: “${memo}”` : ''),
+        true
+      );
+
+      updateHUD();
+      updateDiagramUI(`${prevResId}->${choice.nextReservoir}`);
+
+      if (sim.currentYear >= TARGET_YEAR) {
+        finishJourney();
+      } else {
+        sim.isPaused = false;
+        updatePlaybackButtonsUI();
+      }
+    }
+
+    // HUD & SVG 다이어그램 갱신
+    function updateHUD() {
+      document.getElementById('hud-current-year').textContent = formatGeologicalYear(sim.currentYear);
+      document.getElementById('hud-elapsed').textContent = formatDuration(sim.currentYear - sim.startYear);
+      document.getElementById('hud-isotope').textContent = sim.isotope.label;
+      document.getElementById('log-count-badge').textContent = `전이 ${sim.transitionsCount}회`;
+
+      const res = RESERVOIRS[sim.reservoir];
+      document.getElementById('current-reservoir-title').textContent = `${res.name} (${res.enName})`;
+      document.getElementById('res-residence-time').textContent = res.residenceLabel;
+      document.getElementById('res-current-stay').textContent = formatDuration(sim.currentStayYears);
+
+      // 현재 저장소의 화학 형태 랜덤 혹은 첫 번째 표시
+      const chemForm = res.chemForms[sim.transitionsCount % res.chemForms.length];
+      document.getElementById('current-chem-form').textContent = chemForm;
+
+      // 다음 전이 확률 뱃지 렌더링
+      const fluxEl = document.getElementById('flux-probabilities');
+      fluxEl.innerHTML = res.transitions.map(t => `
+        <span class="text-[11px] font-mono px-2 py-1 rounded bg-surface border border-borderSubtle text-textMuted">
+          → ${RESERVOIRS[t.to].name} <strong class="text-textMain">${Math.round(t.prob * 100)}%</strong> (${t.label})
+        </span>
+      `).join('');
+    }
+
+    function updateDiagramUI(activeLinkKey) {
+      // 모든 노드 초기화 후 현재 저장소 강조
+      Object.keys(RESERVOIRS).forEach(key => {
+        const node = document.getElementById(`node-${key}`);
+        if (!node) return;
+        const box = node.querySelector('.node-box');
+        const pulse = node.querySelector('.node-pulse');
+
+        if (key === sim.reservoir) {
+          box.setAttribute('stroke', '#D98A3C');
+          box.setAttribute('stroke-width', '2.4');
+          box.setAttribute('fill', '#23191D');
+          pulse.classList.remove('hidden');
+        } else if (sim.visitedReservoirs.has(key)) {
+          box.setAttribute('stroke', '#4A8B71');
+          box.setAttribute('stroke-width', '1.5');
+          box.setAttribute('fill', '#161D1A');
+          pulse.classList.add('hidden');
+        } else {
+          box.setAttribute('stroke', '#2D3B35');
+          box.setAttribute('stroke-width', '1.5');
+          box.setAttribute('fill', '#161D1A');
+          pulse.classList.add('hidden');
+        }
+      });
+
+      // 연결선 하이라이트
+      document.querySelectorAll('#flux-lines path').forEach(p => {
+        p.setAttribute('stroke', '#2D3B35');
+        p.setAttribute('stroke-width', '1.6');
+        p.classList.remove('active-flux-line');
+      });
+
+      if (activeLinkKey) {
+        const [a, b] = activeLinkKey.split('->');
+        const mapId = getLinkElementId(a, b);
+        const linkEl = document.getElementById(mapId);
+        if (linkEl) {
+          linkEl.setAttribute('stroke', '#D98A3C');
+          linkEl.setAttribute('stroke-width', '2.4');
+          linkEl.classList.add('active-flux-line');
+        }
+      }
+    }
+
+    function getLinkElementId(a, b) {
+      const pair = [a, b].sort().join('-');
+      const lookup = {
+        'atmosphere-biosphere': 'link-atm-bio',
+        'atmosphere-surface_ocean': 'link-atm-surf',
+        'biosphere-fossil_soil': 'link-bio-soil',
+        'atmosphere-fossil_soil': 'link-soil-atm',
+        'deep_ocean-surface_ocean': 'link-surf-deep',
+        'deep_ocean-lithosphere': 'link-deep-lith',
+        'fossil_soil-lithosphere': 'link-soil-lith',
+        'atmosphere-lithosphere': 'link-lith-atm'
+      };
+      return lookup[pair] || '';
+    }
+
+    // 서사 로그 카드 추가
+    function appendLogCard(timeStr, titleStr, bodyStr, isHighlight) {
+      const logContainer = document.getElementById('narrative-log');
+      const card = document.createElement('div');
+      card.className = `p-3.5 rounded-xl border fade-in ${
+        isHighlight
+          ? 'bg-forest border-burgundy/50'
+          : 'bg-forest/55 border-borderSubtle'
+      }`;
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-mono text-[11px] ${isHighlight ? 'text-amberFlow' : 'text-textMuted'}">${timeStr}</span>
+          <span class="text-[11px] font-medium text-textMain/90">${titleStr}</span>
+        </div>
+        <p class="font-serif text-xs sm:text-sm text-textMain/90 leading-relaxed">${bodyStr}</p>
+      `;
+
+      logContainer.appendChild(card);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    // 재생 컨트롤 UI 토글
+    function togglePause() {
+      sim.isPaused = !sim.isPaused;
+      updatePlaybackButtonsUI();
+    }
+
+    function toggleSpeed() {
+      sim.speedMultiplier = sim.speedMultiplier === 1 ? 3 : 1;
+      updatePlaybackButtonsUI();
+    }
+
+    function toggleAutoDecision() {
+      sim.manualChoice = !sim.manualChoice;
+      updateAutoToggleUI();
+    }
+
+    function updatePlaybackButtonsUI() {
+      document.getElementById('pause-icon').textContent = sim.isPaused ? '▶' : '⏸';
+      document.getElementById('pause-text').textContent = sim.isPaused ? '재개하기' : '일시정지';
+      document.getElementById('btn-speed').textContent = sim.speedMultiplier === 1 ? '1x 차분히' : '3x 빠르게';
+    }
+
+    function updateAutoToggleUI() {
+      const ind = document.getElementById('auto-indicator');
+      const txt = document.getElementById('auto-status-text');
+      if (sim.manualChoice) {
+        ind.classList.remove('bg-emeraldSoft');
+        ind.classList.add('bg-burgundy');
+        txt.textContent = '직접 개입 켜짐';
+      } else {
+        ind.classList.remove('bg-burgundy');
+        ind.classList.add('bg-emeraldSoft');
+        txt.textContent = '자동 결정 (자연법칙)';
+      }
+    }
+
+    // =========================================================
+    // 2026년 도착 & 결과 화면 렌더링
+    // =========================================================
+    function finishJourney() {
+      if (sim.timer) {
+        clearInterval(sim.timer);
+        sim.timer = null;
+      }
+
+      const finalPool = FINAL_2026_DESTINATIONS[sim.reservoir];
+      const chosenFinal = finalPool[Math.floor(Math.random() * finalPool.length)];
+      const totalElapsedStr = formatDuration(TARGET_YEAR - sim.startYear);
+      const longestStr = `${formatDuration(sim.longestStay.years)} (${sim.longestStay.reservoirName})`;
+
+      // 같은 순간 지구에 방출된 다른 탄소 원자 4개 시뮬레이션 생성
+      sim.siblings = generateSiblingCarbonAtoms();
+
+      // 저장할 레코드 객체 구성
+      sim.finalRecord = {
+        id: Date.now(),
+        startEraName: formatGeologicalYear(sim.startYear),
+        isotope: sim.isotope.symbol,
+        finalReservoir: RESERVOIRS[sim.reservoir].name,
+        headline: chosenFinal.headline,
+        story: chosenFinal.story,
+        totalElapsed: totalElapsedStr,
+        transitionsCount: sim.transitionsCount,
+        longestStay: longestStr,
+        notes: sim.userNotes,
+        epitaph: '',
+        savedAt: new Date().toLocaleDateString('ko-KR', {
+          year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        })
+      };
+
+      // 로컬 스토리지 자동 저장
+      saveRecordToArchive(sim.finalRecord);
+
+      // 결과 화면 DOM 채우기
+      document.getElementById('res-final-headline').textContent = chosenFinal.headline;
+      document.getElementById('res-final-isotope').textContent = sim.isotope.label;
+      document.getElementById('res-final-story').textContent = chosenFinal.story;
+      document.getElementById('stat-total-years').textContent = totalElapsedStr;
+      document.getElementById('stat-transitions').textContent = `${sim.transitionsCount}회`;
+      document.getElementById('stat-longest-stay').textContent = longestStr;
+      document.getElementById('stat-visited-count').textContent = `${sim.visitedReservoirs.size} / 6곳`;
+
+      // 체크포인트 메모 렌더링
+      const notesSec = document.getElementById('res-notes-section');
+      const notesList = document.getElementById('res-notes-list');
+      if (sim.userNotes.length > 0) {
+        notesSec.classList.remove('hidden');
+        notesList.innerHTML = sim.userNotes.map(n => `
+          <div class="bg-forest/70 border-l-2 border-burgundy px-3.5 py-2 rounded-r-lg">
+            <span class="font-mono text-[10px] text-textMuted block">${n.era}</span>
+            <p class="font-serif text-sm text-textMain italic mt-0.5">“${n.text}”</p>
+          </div>
+        `).join('');
+      } else {
+        notesSec.classList.add('hidden');
+      }
+
+      document.getElementById('final-epitaph-input').value = '';
+      document.getElementById('epitaph-saved-msg').classList.add('hidden');
+
+      // 형제 탄소 원자 4개 비교 카드 렌더링
+      const sibContainer = document.getElementById('siblings-container');
+      sibContainer.innerHTML = sim.siblings.map((sib, idx) => `
+        <div class="bg-surface border border-borderSubtle rounded-xl p-4 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-forest border border-borderSubtle text-amberFlow">${sib.isotope}</span>
+              <span class="text-sm font-medium text-textMain">${sib.reservoirName}</span>
+            </div>
+            <span class="font-mono text-[11px] text-textMuted">동기 #${idx + 1}</span>
+          </div>
+          <p class="font-serif text-xs sm:text-sm text-textMain/90 leading-relaxed">${sib.fate}</p>
+          <div class="font-mono text-[11px] text-textMuted border-t border-borderSubtle/70 pt-2">
+            주된 체류: ${sib.highlightStay}
+          </div>
+        </div>
+      `).join('');
+
+      switchScreen('screen-result');
+    }
+
+    // 동시 출발 형제 탄소 원자 4개 생성 (실제 지구 탄소 저장소 분포 비율 반영)
+    function generateSiblingCarbonAtoms() {
+      const siblingTemplates = [
+        {
+          reservoirName: '암석권 (석회암)',
+          isotope: '¹²C',
+          fate: '출발 직후 얕은 바다에서 산호의 탄산칼슘(CaCO₃) 껍데기가 된 뒤, 한 번도 지상으로 올라오지 못하고 2026년 현재까지 단단한 석회암 절벽 속에 잠들어 있습니다.',
+          highlightStay: '전 기간 암석권 고정'
+        },
+        {
+          reservoirName: '심해 (심층 해수)',
+          isotope: '¹²C',
+          fate: '표층해에서 중탄산 이온(HCO₃⁻)으로 녹아든 뒤 극지방에서 침강하여, 지금도 수심 4,000m 심해 컨베이어 벨트를 따라 천천히 이동 중입니다.',
+          highlightStay: '심해 순환 1,100년째'
+        },
+        {
+          reservoirName: '육상 생물권 (아마존 열대우림)',
+          isotope: '¹³C',
+          fate: '수십 차례 대기와 바다를 오간 끝에, 2026년 현재 아마존 강 유역 거대한 브라질너트 나무의 줄기 셀룰로스 섬유를 이루고 있습니다.',
+          highlightStay: '대기-생물권 단기 순환 28회'
+        },
+        {
+          reservoirName: '대기 (이산화탄소)',
+          isotope: '¹²C',
+          fate: '20세기 후반 화력발전소에서 연소되어 대기로 올라온 뒤, 2026년 오늘 북반구 중위도 상공의 제트기류를 타고 지구를 한 바퀴 돌고 있습니다.',
+          highlightStay: '화석연료 매몰 후 현대 방출'
+        },
+        {
+          reservoirName: '토양·영구동토층',
+          isotope: '¹²C',
+          fate: '시베리아 툰드라의 얼어붙은 토양 유기물 속에 수만 년간 갇혀 있다가, 2026년 여름 기온 상승과 함께 메탄(CH₄) 기체로 막 깨어나려 하고 있습니다.',
+          highlightStay: '동토층 4만 2,000년 체류'
+        }
+      ];
+
+      // 5개 템플릿 중 무작위 4개 셔플 선택
+      return siblingTemplates
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 4);
+    }
+
+    // 마지막 한마디 저장
+    function saveFinalEpitaph() {
+      const val = document.getElementById('final-epitaph-input').value.trim();
+      if (!val || !sim.finalRecord) {
+        showToast('먼저 남길 한마디를 입력해 주세요.');
+        return;
+      }
+
+      sim.finalRecord.epitaph = val;
+      const list = getArchives();
+      const idx = list.findIndex(item => item.id === sim.finalRecord.id);
+      if (idx !== -1) {
+        list[idx].epitaph = val;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+
+      document.getElementById('epitaph-saved-msg').classList.remove('hidden');
+      showToast('탄소 기록관에 한마디가 저장되었습니다.');
+    }
+
+    // 요약 카드 클립보드 복사
+    function copySummaryCard() {
+      if (!sim.finalRecord) return;
+      const r = sim.finalRecord;
+      const sibLines = sim.siblings
+        .map((s, i) => `  ${i + 1}. [${s.reservoirName}] ${s.fate}`)
+        .join('\n');
+
+      const text = [
+        `[탄소 원자 하나의 여행 · 1in8b: Carbon Cycle]`,
+        `출발 시점: ${r.startEraName} (${r.isotope})`,
+        `2026년 현재: ${r.headline}`,
+        `총 여행 시간: ${r.totalElapsed} / 저장소 전이: ${r.transitionsCount}회 / 최장 체류: ${r.longestStay}`,
+        r.epitaph ? `남긴 한마디: "${r.epitaph}"` : null,
+        ``,
+        `같은 순간 방출된 형제 탄소 원자 4개:`,
+        sibLines
+      ].filter(Boolean).join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('여정 요약 카드가 클립보드에 복사되었습니다.');
+      } catch {
+        showToast('복사에 실패했습니다.');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    // 화면 전환 및 복귀
+    function switchScreen(id) {
+      ['screen-start', 'screen-journey', 'screen-result'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmReturnToStart() {
+      returnToStart();
+    }
+
+    function returnToStart() {
+      if (sim.timer) {
+        clearInterval(sim.timer);
+        sim.timer = null;
+      }
+      switchScreen('screen-start');
+    }
+
+    // 토스트 알림
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2500);
+    }
+
+    // =========================================================
+    // 로컬 스토리지 탄소 기록관 관리
+    // =========================================================
+    function getArchives() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecordToArchive(record) {
+      const list = getArchives();
+      list.unshift(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 40)));
+      updateArchiveCount();
+    }
+
+    function updateArchiveCount() {
+      document.getElementById('archive-count').textContent = getArchives().length;
+    }
+
+    function openArchiveModal() {
+      const list = getArchives();
+      const container = document.getElementById('archive-list');
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 space-y-1.5">
+            <p class="text-sm text-textMuted">아직 기록관에 보존된 탄소 여정이 없습니다.</p>
+            <p class="text-xs text-textMuted/70">2026년까지 순환을 마치면 이곳에 자동으로 기록됩니다.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = list.map(item => `
+          <div class="bg-forest/80 border border-borderSubtle rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface border border-burgundy/40 text-amberFlow">${item.isotope}</span>
+                <span class="font-serif text-sm font-bold text-textMain">${item.headline}</span>
+              </div>
+              <span class="font-mono text-[10px] text-textMuted shrink-0">${item.savedAt}</span>
+            </div>
+            <p class="text-xs text-textMain/85 leading-relaxed">${item.story}</p>
+            <div class="flex flex-wrap gap-3 text-[11px] font-mono text-textMuted pt-1">
+              <span>출발: ${item.startEraName}</span>
+              <span>전이: ${item.transitionsCount}회</span>
+              <span>최장: ${item.longestStay}</span>
+            </div>
+            ${item.epitaph ? `<p class="font-serif text-xs italic text-textMain border-l-2 border-burgundy pl-2.5 pt-0.5">“${item.epitaph}”</p>` : ''}
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('archive-modal').classList.remove('hidden');
+    }
+
+    function closeArchiveModal() {
+      document.getElementById('archive-modal').classList.add('hidden');
+    }
+
+    function clearAllArchives() {
+      localStorage.removeItem(STORAGE_KEY);
+      updateArchiveCount();
+      openArchiveModal();
+      showToast('탄소 기록관의 모든 기록이 삭제되었습니다.');
+    }
+  </script>
+</body>
+</html>
