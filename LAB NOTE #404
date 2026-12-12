@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAB NOTE #404: 이공계 대학원생 인생 시뮬레이션 (Empirical Data Edition)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Google Fonts (JetBrains Mono, Noto Serif KR) -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            paper: '#FAF9F6',
+            card: '#FFFFFF',
+            subtleBg: '#F3F2EE',
+            ink: '#18181B',
+            inkMuted: '#52525B',
+            inkLight: '#71717A',
+            borderLine: '#D1D5DB',
+            cobalt: '#1D4ED8',
+            cobaltHover: '#1E40AF',
+            emeraldSig: '#047857',
+            crimsonSig: '#B91C1C',
+            amberSig: '#B45309',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #18181B;
+      font-family: 'Pretendard', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      /* 엔지니어링 모눈종이(Millimeter Grid) 배경 패턴 */
+      background-image:
+        linear-gradient(to right, rgba(209, 213, 219, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(209, 213, 219, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F3F2EE; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cobalt selection:text-white">
+
+  <!-- ========================================================= -->
+  <!-- 상단 전자연구노트(ELN) 메타데이터 헤더 -->
+  <!-- ========================================================= -->
+  <header class="w-full bg-card/95 backdrop-blur-sm border-b border-borderLine sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <button onclick="returnToSetup()" class="flex items-center gap-2 text-left group focus:outline-none">
+          <span class="px-2 py-0.5 bg-ink text-white font-mono text-xs font-bold rounded-sm tracking-tight group-hover:bg-cobalt transition-colors">
+            LAB NOTE #404
+          </span>
+          <span class="font-serif font-bold text-sm sm:text-base text-ink tracking-tight">
+            이공계 대학원생 인생 시뮬레이션
+          </span>
+        </button>
+        <span class="hidden lg:inline-block font-mono text-[11px] text-inkLight border-l border-borderLine pl-3">
+          EMPIRICAL EDITION · DATA: KISTEP · KEDI · NRF BK21 FOUR · NATURE PHD SURVEY
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openArchiveModal()"
+          class="text-xs font-medium text-ink hover:text-cobalt bg-paper hover:bg-subtleBg border border-borderLine px-3 py-1.5 rounded transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-cobalt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+          </svg>
+          <span>Lab Drawer (<span id="archive-count" class="font-mono font-semibold">0</span>)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <!-- ========================================================= -->
+  <main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-6 sm:py-8">
+    <div class="w-full max-w-6xl">
+
+      <!-- ======================================================= -->
+      <!-- 1. 입학 및 실험 프로토콜 초기화 화면 (SETUP SCREEN) -->
+      <!-- ======================================================= -->
+      <section id="screen-setup" class="max-w-4xl mx-auto fade-in space-y-6">
+        <!-- 논문 프리프린트 헤더 -->
+        <div class="bg-card border border-borderLine rounded-md p-6 sm:p-7 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderLine pb-2.5">
+            <span class="font-mono text-xs font-semibold text-cobalt uppercase tracking-wider">
+              PREPRINT · EMPIRICAL STEM CAREER & OPPORTUNITY COST MODEL
+            </span>
+            <span class="font-mono text-[11px] text-inkLight">arXiv:2612.0404v2 [stat.AP]</span>
+          </div>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-snug">
+            무작위 연구실 배정부터 피어 리뷰, 그리고 10년 후의 추적까지
+          </h1>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            한국연구재단(NRF) BK21 FOUR 인건비 기준, KISTEP·교육개발원(KEDI) 이공계 석·박사 진로 추적 통계, Nature PhD Survey 데이터를 반영한 실증 시뮬레이션입니다. 매 학기 실험·투고·과제·휴식을 선택하며 학위 취득과 10년 후 커리어를 추적하세요.
+          </p>
+        </div>
+
+        <!-- 설정 패널 -->
+        <div class="bg-card border border-borderLine rounded-md p-6 sm:p-7 shadow-sm space-y-6">
+          <!-- 01. 학위 과정 -->
+          <div class="space-y-2.5">
+            <label class="block font-mono text-xs font-semibold text-ink uppercase tracking-wider">
+              01. 학위 과정 트랙 선택 (DEGREE TRACK · KEDI 통계 기준)
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="degree-group">
+              <button type="button" data-val="MS" onclick="selectOption('degree', 'MS')"
+                class="opt-degree active text-left p-4 rounded border-2 border-cobalt bg-cobalt/5 transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-ink">석사 과정 (4학기 기본)</span>
+                  <span class="font-mono text-[11px] px-2 py-0.5 bg-cobalt text-white rounded-sm">국내 평균 2.1년</span>
+                </div>
+                <p class="text-xs text-inkMuted mt-1.5 leading-snug">
+                  BK21 기준 월 100만 원(+과제 참여율). 빠른 연구 역량 축적 후 기업 R&D 취업 또는 박사 진학 분기.
+                </p>
+              </button>
+
+              <button type="button" data-val="PHD" onclick="selectOption('degree', 'PHD')"
+                class="opt-degree text-left p-4 rounded border border-borderLine bg-paper hover:border-inkLight transition-all">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-ink">석·박사 통합 과정 (10학기 기본)</span>
+                  <span class="font-mono text-[11px] px-2 py-0.5 bg-subtleBg text-ink border border-borderLine rounded-sm">국내 평균 5.4년</span>
+                </div>
+                <p class="text-xs text-inkMuted mt-1.5 leading-snug">
+                  BK21 기준 월 160만 원(+과제 참여율). SCI 1저자 논문 졸업 요건 및 자격시험(Qual) 통과 필수.
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <!-- 02. 연구 전공 분야 (실증 통계 카드) -->
+          <div class="space-y-2.5 border-t border-borderLine pt-5">
+            <label class="block font-mono text-xs font-semibold text-ink uppercase tracking-wider">
+              02. 전공 분야 선택 (DOMAIN EMPIRICAL PROFILE)
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="major-group">
+              <button type="button" data-val="CHEM" onclick="selectOption('major', 'CHEM')"
+                class="opt-major active text-left p-4 rounded border-2 border-cobalt bg-cobalt/5 transition-all space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-ink">⚗️ 화학 (Chemistry)</span>
+                  <span class="font-mono text-[11px] text-cobalt font-semibold">평균 박사 5.6년</span>
+                </div>
+                <p class="text-xs text-inkMuted leading-snug">유기합성·촉매·이차전지 소재. 후드 앞 밤샘 정제와 NMR/XRD 분석.</p>
+                <div class="font-mono text-[10px] text-inkLight bg-white/80 border border-borderLine/80 rounded px-2 py-1">
+                  학계 잔류율 12.4% · 배터리/정밀화학 박사 초봉 ~7,500만 원
+                </div>
+              </button>
+
+              <button type="button" data-val="SEMI" onclick="selectOption('major', 'SEMI')"
+                class="opt-major text-left p-4 rounded border border-borderLine bg-paper hover:border-inkLight transition-all space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-ink">🔬 반도체·소자 (Semiconductor)</span>
+                  <span class="font-mono text-[11px] text-inkMuted font-semibold">평균 박사 5.2년</span>
+                </div>
+                <p class="text-xs text-inkMuted leading-snug">클린룸 팹 공정, GAA 트랜지스터, 차세대 메모리 및 패키징.</p>
+                <div class="font-mono text-[10px] text-inkLight bg-white/80 border border-borderLine/80 rounded px-2 py-1">
+                  산학과제 비율 68% · 대기업 R&D 취업률 74.2% · 초봉 ~8,500만 원(+PS)
+                </div>
+              </button>
+
+              <button type="button" data-val="AI" onclick="selectOption('major', 'AI')"
+                class="opt-major text-left p-4 rounded border border-borderLine bg-paper hover:border-inkLight transition-all space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-ink">🧠 AI·머신러닝 (AI / ML)</span>
+                  <span class="font-mono text-[11px] text-inkMuted font-semibold">평균 박사 4.9년</span>
+                </div>
+                <p class="text-xs text-inkMuted leading-snug">생성모델·추론 최적화. GPU 클러스터 경쟁과 탑티어 학회 마감.</p>
+                <div class="font-mono text-[10px] text-inkLight bg-white/80 border border-borderLine/80 rounded px-2 py-1">
+                  NeurIPS/ICML 채택률 ~24% · 창업/빅테크 이직률 16.5% · 초봉 6,800만~1.2억+
+                </div>
+              </button>
+
+              <button type="button" data-val="AI4SCI" onclick="selectOption('major', 'AI4SCI')"
+                class="opt-major text-left p-4 rounded border border-borderLine bg-paper hover:border-inkLight transition-all space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-ink">🧬 화학·반도체 × AI 융합 (AI4Science)</span>
+                  <span class="font-mono text-[11px] text-emeraldSig font-semibold">평균 박사 5.0년</span>
+                </div>
+                <p class="text-xs text-inkMuted leading-snug">분자 물성 예측 GNN 모델링 및 반도체 팹 공정 수율 최적화 ML 트랙.</p>
+                <div class="font-mono text-[10px] text-inkLight bg-white/80 border border-borderLine/80 rounded px-2 py-1">
+                  융합 인재 수요 급증 · 글로벌 딥테크/R&D 취업률 78.5% · 초봉 ~8,800만 원
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 03. 지도교수 성향 (통계적 확률 배정 또는 직접 선택) -->
+          <div class="space-y-2.5 border-t border-borderLine pt-5">
+            <div class="flex items-center justify-between">
+              <label class="block font-mono text-xs font-semibold text-ink uppercase tracking-wider">
+                03. 지도교수 아키타입 (ADVISOR ARCHETYPE DISTRIBUTION)
+              </label>
+              <span class="font-mono text-[11px] text-inkLight">Nature PhD Survey 성향 분포 반영</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2" id="advisor-group">
+              <button type="button" data-val="RANDOM" onclick="selectOption('advisor', 'RANDOM')"
+                class="opt-advisor active text-left p-3 rounded border-2 border-cobalt bg-cobalt/5 transition-all">
+                <div class="text-xs font-bold text-ink">🎲 실제 통계 배정</div>
+                <div class="font-mono text-[10px] text-cobalt mt-0.5">현실 확률 100%</div>
+                <div class="text-[11px] text-inkMuted mt-1 leading-tight">자연 확률 분포대로 연구실 배정</div>
+              </button>
+
+              <button type="button" data-val="FREE" onclick="selectOption('advisor', 'FREE')"
+                class="opt-advisor text-left p-3 rounded border border-borderLine bg-paper hover:border-inkLight transition-all">
+                <div class="text-xs font-bold text-ink">🕊️ 방임형 자유영혼</div>
+                <div class="font-mono text-[10px] text-inkLight mt-0.5">분포 비중 22%</div>
+                <div class="text-[11px] text-inkMuted mt-1 leading-tight">멘탈 소모 낮음, 연구비·지도 적음</div>
+              </button>
+
+              <button type="button" data-val="MICRO" onclick="selectOption('advisor', 'MICRO')"
+                class="opt-advisor text-left p-3 rounded border border-borderLine bg-paper hover:border-inkLight transition-all">
+                <div class="text-xs font-bold text-ink">⏱️ 마이크로매니징</div>
+                <div class="font-mono text-[10px] text-inkLight mt-0.5">분포 비중 28%</div>
+                <div class="text-[11px] text-inkMuted mt-1 leading-tight">일일 보고·압박 강함, 데이터 축적 빠름</div>
+              </button>
+
+              <button type="button" data-val="STAR" onclick="selectOption('advisor', 'STAR')"
+                class="opt-advisor text-left p-3 rounded border border-borderLine bg-paper hover:border-inkLight transition-all">
+                <div class="text-xs font-bold text-ink">💰 연구비 스타 교수</div>
+                <div class="font-mono text-[10px] text-inkLight mt-0.5">분포 비중 24%</div>
+                <div class="text-[11px] text-inkMuted mt-1 leading-tight">인건비·장비 최상, 산학과제 행정 많음</div>
+              </button>
+
+              <button type="button" data-val="ROOKIE" onclick="selectOption('advisor', 'ROOKIE')"
+                class="opt-advisor text-left p-3 rounded border border-borderLine bg-paper hover:border-inkLight transition-all">
+                <div class="text-xs font-bold text-ink">🔥 실적압박 신임교원</div>
+                <div class="font-mono text-[10px] text-inkLight mt-0.5">분포 비중 26%</div>
+                <div class="text-[11px] text-inkMuted mt-1 leading-tight">테뉴어 심사 열정 과다, 논문 공동집필</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 04. 안전 옵션 & 개인 로컬 프로파일 입력 -->
+          <div class="border-t border-borderLine pt-5 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <label class="flex items-center justify-between cursor-pointer bg-paper border border-borderLine rounded p-3.5">
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-ink flex items-center gap-1.5">
+                  <span>매운맛(현실 고증) 줄이기</span>
+                  <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-sm bg-emeraldSig/10 text-emeraldSig border border-emeraldSig/30">SAFE</span>
+                </div>
+                <p class="text-[11px] text-inkMuted mt-0.5">극심한 번아웃·지도교수 갈등·장비 완파 이벤트를 완화합니다.</p>
+              </div>
+              <input type="checkbox" id="opt-safety" class="sr-only peer" />
+              <div class="w-11 h-6 bg-subtleBg border border-borderLine rounded-full peer peer-checked:bg-emeraldSig peer-checked:border-emeraldSig relative transition-colors shrink-0 ml-3 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border after:border-gray-300 after:w-4 after:h-4 after:rounded-full after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+
+            <div class="space-y-1">
+              <label for="opt-user-meta" class="block font-mono text-[11px] text-inkMuted">
+                [선택] 실제 내 학번 / 관심 분야 (기기에만 저장, 엔딩 비교용)
+              </label>
+              <input type="text" id="opt-user-meta" maxlength="45"
+                placeholder="예: 21학번 화학과 · 반도체 공정/AI 연구원 희망"
+                class="w-full bg-paper border border-borderLine focus:border-cobalt rounded px-3.5 py-2.5 text-xs sm:text-sm text-ink placeholder:text-inkLight/70 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- 시작 버튼 -->
+          <div>
+            <button onclick="startSimulation()"
+              class="w-full py-3.5 px-6 rounded bg-cobalt hover:bg-cobaltHover text-white font-semibold text-sm sm:text-base tracking-wide shadow-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2">
+              <span>대학원 입학 및 실험실 프로토콜 시작하기</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- 2. 학기별 진행 화면 (TWO-COLUMN LAB CONSOLE) -->
+      <!-- ======================================================= -->
+      <section id="screen-sim" class="hidden fade-in space-y-4">
+
+        <!-- 상단 상태 바 & 재생 컨트롤 -->
+        <div class="bg-card border border-borderLine rounded-md p-3.5 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+            <div>
+              <span class="block font-mono text-[10px] text-inkLight uppercase">SEMESTER</span>
+              <span id="hud-semester" class="font-mono text-base sm:text-lg font-bold text-cobalt">M1-1 (1학기)</span>
+            </div>
+            <div class="border-l border-borderLine pl-3 sm:pl-4">
+              <span class="block font-mono text-[10px] text-inkLight uppercase">ASSIGNED LAB</span>
+              <span id="hud-lab-name" class="text-xs sm:text-sm font-bold text-ink">유기기능성 촉매 연구실</span>
+            </div>
+            <div class="border-l border-borderLine pl-3 sm:pl-4 hidden sm:block">
+              <span class="block font-mono text-[10px] text-inkLight uppercase">ADVISOR</span>
+              <span id="hud-advisor-tag" class="font-mono text-xs px-2 py-0.5 rounded-sm bg-subtleBg border border-borderLine text-ink">실적압박 신임교원</span>
+            </div>
+          </div>
+
+          <!-- 재생 / 배속 / 자동 결정 토글 -->
+          <div class="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-2.5 md:pt-0 border-borderLine">
+            <button id="btn-pause" onclick="togglePause()"
+              class="px-2.5 py-1.5 rounded border border-borderLine bg-paper hover:bg-subtleBg text-xs font-semibold text-ink transition-colors flex items-center gap-1">
+              <span id="pause-icon">⏸</span>
+              <span id="pause-text">일시정지</span>
+            </button>
+
+            <button id="btn-speed" onclick="toggleSpeed()"
+              class="px-2.5 py-1.5 rounded border border-borderLine bg-paper hover:bg-subtleBg font-mono text-xs font-medium text-ink transition-colors">
+              1x
+            </button>
+
+            <button id="btn-auto" onclick="toggleAutoAdvance()"
+              class="px-3 py-1.5 rounded border border-borderLine bg-paper text-xs font-medium transition-colors flex items-center gap-1.5">
+              <span id="auto-dot" class="w-2 h-2 rounded-full bg-inkLight"></span>
+              <span id="auto-label" class="text-inkMuted">자동 진행 OFF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2단 메인 그리드 (좌측 5컬럼: 프로파일·기회비용·Fig.1 그래프 / 우측 7컬럼: ELN 로그·선택지) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+          <!-- 좌측 컬럼 (5 cols) -->
+          <div class="lg:col-span-5 space-y-4">
+
+            <!-- 4대 핵심 지표 카드 -->
+            <div class="bg-card border border-borderLine rounded-md p-4 sm:p-5 shadow-sm space-y-3.5">
+              <div class="flex items-center justify-between border-b border-borderLine pb-2">
+                <span class="font-mono text-xs font-bold text-ink uppercase tracking-wider">LAB TELEMETRY</span>
+                <span id="hud-paper-counter" class="font-mono text-xs font-bold text-cobalt">1저자 논문: 0편 · 피인용 0회</span>
+              </div>
+
+              <!-- 1. 연구 진척도 -->
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="font-medium text-ink">연구 진척도 (Research Progress)</span>
+                  <span id="val-progress" class="font-mono font-bold text-cobalt">15%</span>
+                </div>
+                <div class="w-full h-2 bg-subtleBg rounded-sm overflow-hidden border border-borderLine/60">
+                  <div id="bar-progress" class="h-full bg-cobalt transition-all duration-300" style="width: 15%"></div>
+                </div>
+              </div>
+
+              <!-- 2. 멘탈/번아웃 지수 -->
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="font-medium text-ink">멘탈 / 번아웃 잔고 (Mental Health)</span>
+                  <span id="val-mental" class="font-mono font-bold text-emeraldSig">85%</span>
+                </div>
+                <div class="w-full h-2 bg-subtleBg rounded-sm overflow-hidden border border-borderLine/60">
+                  <div id="bar-mental" class="h-full bg-emeraldSig transition-all duration-300" style="width: 85%"></div>
+                </div>
+              </div>
+
+              <!-- 3. 교수 신뢰도 & 4. 과제 연구비 여유도 (2열 배치) -->
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-inkMuted">교수 신뢰도</span>
+                    <span id="val-trust" class="font-mono font-bold text-ink">55%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-subtleBg rounded-sm overflow-hidden">
+                    <div id="bar-trust" class="h-full bg-ink transition-all duration-300" style="width: 55%"></div>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-inkMuted">과제 연구비 여유</span>
+                    <span id="val-grant" class="font-mono font-bold text-amberSig">60%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-subtleBg rounded-sm overflow-hidden">
+                    <div id="bar-grant" class="h-full bg-amberSig transition-all duration-300" style="width: 60%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 실시간 누적 기회비용 트래커 (NRF BK21 vs 대기업 취업 동기) -->
+            <div class="bg-card border border-borderLine rounded-md p-4 sm:p-5 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-ink uppercase">OPPORTUNITY COST TRACKER</span>
+                <span id="val-monthly-stipend" class="font-mono text-xs font-semibold text-emeraldSig">현재 월 135만 원</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-paper border border-borderLine rounded p-2.5">
+                  <span class="block text-[10px] font-mono text-inkLight">대학원 누적 인건비</span>
+                  <span id="val-cum-stipend" class="font-mono text-sm font-bold text-ink mt-0.5 block">810만 원</span>
+                </div>
+                <div class="bg-paper border border-borderLine rounded p-2.5">
+                  <span class="block text-[10px] font-mono text-inkLight">학부 취업 동기 누적</span>
+                  <span id="val-cum-bs" class="font-mono text-sm font-bold text-inkMuted mt-0.5 block">2,600만 원</span>
+                </div>
+              </div>
+              <div class="bg-crimsonSig/5 border border-crimsonSig/25 rounded px-3 py-2 flex items-center justify-between">
+                <span class="text-[11px] font-medium text-inkMuted">현재 누적 기회비용 격차</span>
+                <span id="val-opp-gap" class="font-mono text-xs sm:text-sm font-bold text-crimsonSig">-1,790만 원</span>
+              </div>
+              <p class="text-[10px] text-inkLight leading-tight">
+                * 기준: NRF BK21 FOUR 인건비 상한(석사 100만·박사 160만 원+과제참여율) vs 학사 졸업 대기업 초봉 연 5,200만 원(연 4.5% 인상 가정).
+              </p>
+            </div>
+
+            <!-- 실시간 논문 Figure 1 SVG 궤적 그래프 -->
+            <div class="bg-card border border-borderLine rounded-md p-4 shadow-sm space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] font-bold text-ink">Fig. 1. Longitudinal Trajectory</span>
+                <div class="flex items-center gap-3 font-mono text-[10px]">
+                  <span class="flex items-center gap-1 text-cobalt"><span class="w-2.5 h-0.5 bg-cobalt inline-block"></span>진척도</span>
+                  <span class="flex items-center gap-1 text-emeraldSig"><span class="w-2.5 h-0.5 bg-emeraldSig inline-block"></span>멘탈</span>
+                </div>
+              </div>
+
+              <div class="w-full bg-paper border border-borderLine/80 rounded p-1.5">
+                <svg id="fig1-svg" viewBox="0 0 420 155" class="w-full h-auto select-none">
+                  <!-- Y축 가이드라인 -->
+                  <line x1="34" y1="20" x2="405" y2="20" stroke="#E5E7EB" stroke-dasharray="3 3" />
+                  <line x1="34" y1="72" x2="405" y2="72" stroke="#E5E7EB" stroke-dasharray="3 3" />
+                  <line x1="34" y1="125" x2="405" y2="125" stroke="#D1D5DB" />
+                  <line x1="34" y1="15" x2="34" y2="125" stroke="#D1D5DB" />
+
+                  <text x="28" y="23" text-anchor="end" font-size="8" fill="#71717A" font-family="JetBrains Mono">100</text>
+                  <text x="28" y="75" text-anchor="end" font-size="8" fill="#71717A" font-family="JetBrains Mono">50</text>
+                  <text x="28" y="128" text-anchor="end" font-size="8" fill="#71717A" font-family="JetBrains Mono">0</text>
+
+                  <!-- 동적 그래프 경로 및 주석 마커 그룹 -->
+                  <g id="fig1-grid-x"></g>
+                  <polyline id="fig1-line-progress" fill="none" stroke="#1D4ED8" stroke-width="2" points="" />
+                  <polyline id="fig1-line-mental" fill="none" stroke="#047857" stroke-width="2" points="" />
+                  <g id="fig1-markers"></g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측 컬럼 (7 cols): 전자연구노트(ELN) 로그 & 학기 행동 콘솔 -->
+          <div class="lg:col-span-7 bg-card border border-borderLine rounded-md p-4 sm:p-5 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-center justify-between border-b border-borderLine pb-2.5">
+              <span class="font-mono text-xs font-bold text-ink uppercase tracking-wider">ELECTRONIC LAB NOTEBOOK (ELN LOG)</span>
+              <span id="hud-sem-progress" class="font-mono text-xs text-inkMuted">1 / 4 학기</span>
+            </div>
+
+            <!-- 로그 스크롤 컨테이너 -->
+            <div id="eln-log" class="h-[340px] sm:h-[385px] overflow-y-auto space-y-3 pr-1">
+              <!-- JS로 학기별 사건, 통계 팩트, 논문 리뷰 로그가 쌓임 -->
+            </div>
+
+            <!-- 학기 행동 선택 콘솔 -->
+            <div class="border-t border-borderLine pt-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-ink">이번 학기 주력 프로토콜 선택</span>
+                <span id="action-status-hint" class="text-[11px] text-cobalt font-medium">선택 시 1학기가 경과합니다</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="stepSemester('RESEARCH')"
+                  class="text-left p-3 rounded border border-borderLine bg-paper hover:border-cobalt hover:bg-cobalt/5 transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-ink">1. 실험·모델링 코어 연구</span>
+                    <span class="font-mono text-[10px] text-cobalt font-bold">진척도 ↑↑</span>
+                  </div>
+                  <p class="text-[11px] text-inkMuted mt-0.5">데이터 대폭 축적 / 멘탈 및 연구비 소모</p>
+                </button>
+
+                <button type="button" id="btn-submit-paper" onclick="openJournalSelectModal()"
+                  class="text-left p-3 rounded border border-borderLine bg-paper hover:border-emeraldSig hover:bg-emeraldSig/5 transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-ink">2. 저널 논문 투고 (Peer Review)</span>
+                    <span class="font-mono text-[10px] text-emeraldSig font-bold">진척도 55%↑</span>
+                  </div>
+                  <p class="text-[11px] text-inkMuted mt-0.5">저널 티어 선택 후 심사위원 3인 리뷰 돌입</p>
+                </button>
+
+                <button type="button" onclick="stepSemester('PROJECT')"
+                  class="text-left p-3 rounded border border-borderLine bg-paper hover:border-amberSig hover:bg-amberSig/5 transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-ink">3. 국책·산학 과제 및 행정</span>
+                    <span class="font-mono text-[10px] text-amberSig font-bold">인건비·신뢰 ↑</span>
+                  </div>
+                  <p class="text-[11px] text-inkMuted mt-0.5">과제 참여율 상향(인건비↑) & 연구비 확보</p>
+                </button>
+
+                <button type="button" onclick="stepSemester('REST')"
+                  class="text-left p-3 rounded border border-borderLine bg-paper hover:border-ink hover:bg-subtleBg transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-ink">4. 휴식 및 멘탈 회복</span>
+                    <span class="font-mono text-[10px] text-emeraldSig font-bold">멘탈 ↑↑</span>
+                  </div>
+                  <p class="text-[11px] text-inkMuted mt-0.5">번아웃 회복 / 교수 성향에 따라 신뢰 소폭 하락</p>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- 3. 엔딩 화면: ACADEMIC CV & EMPIRICAL BENCHMARK REPORT -->
+      <!-- ======================================================= -->
+      <section id="screen-ending" class="hidden max-w-4xl mx-auto fade-in space-y-7">
+
+        <!-- 정식 학술 CV & 백분위 리포트 카드 -->
+        <div class="bg-card border border-borderLine rounded-md p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-ink pb-5">
+            <div>
+              <span class="font-mono text-xs font-bold text-cobalt uppercase tracking-widest">
+                CURRICULUM VITAE & EMPIRICAL CAREER REPORT
+              </span>
+              <h2 id="end-title" class="font-serif text-2xl sm:text-3xl font-bold text-ink mt-1">
+                공학박사 (Ph.D.) · 대기업 R&D 수석연구원
+              </h2>
+              <p id="end-subtitle" class="text-xs sm:text-sm text-inkMuted mt-1">
+                전공: 반도체·소자 | 연구실: 차세대 나노소자 공정 연구실
+              </p>
+            </div>
+            <div class="sm:text-right shrink-0">
+              <span id="end-badge" class="inline-block font-mono text-xs font-bold px-3 py-1 rounded-sm bg-emeraldSig text-white">
+                DEGREE CONFERRED
+              </span>
+              <span id="end-duration" class="block font-mono text-[11px] text-inkLight mt-1.5">
+                재학 기간: 10학기 (5.0년)
+              </span>
+            </div>
+          </div>
+
+          <!-- 서사 총평 -->
+          <div class="bg-paper border border-borderLine rounded p-4 sm:p-5 space-y-1.5">
+            <div class="font-mono text-[11px] font-bold text-inkMuted uppercase">ABSTRACT · 연구실 궤적 요약</div>
+            <p id="end-abstract" class="font-serif text-sm sm:text-base text-ink leading-relaxed"></p>
+          </div>
+
+          <!-- 4대 정량 지표 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-paper border border-borderLine rounded p-3.5">
+              <span class="block font-mono text-[10px] text-inkLight">1저자 논문 / IF 합계</span>
+              <span id="end-stat-papers" class="font-mono text-base sm:text-lg font-bold text-cobalt mt-1 block">3편 (IF 34.2)</span>
+            </div>
+            <div class="bg-paper border border-borderLine rounded p-3.5">
+              <span class="block font-mono text-[10px] text-inkLight">10년 후 누적 피인용</span>
+              <span id="end-stat-citations" class="font-mono text-base sm:text-lg font-bold text-ink mt-1 block">184회</span>
+            </div>
+            <div class="bg-paper border border-borderLine rounded p-3.5">
+              <span class="block font-mono text-[10px] text-inkLight">졸업 시점 기회비용 격차</span>
+              <span id="end-stat-oppcost" class="font-mono text-sm sm:text-base font-bold text-crimsonSig mt-1 block">-1억 4,200만 원</span>
+            </div>
+            <div class="bg-paper border border-borderLine rounded p-3.5">
+              <span class="block font-mono text-[10px] text-inkLight">10년 누적소득 손익분기</span>
+              <span id="end-stat-breakeven" class="font-mono text-sm sm:text-base font-bold text-emeraldSig mt-1 block">졸업 후 4.2년 차</span>
+            </div>
+          </div>
+
+          <!-- 실증 통계 벤치마킹 섹션 (KISTEP / KEDI / Nature PhD Survey 인용) -->
+          <div class="bg-subtleBg/70 border border-borderLine rounded p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-ink uppercase">EMPIRICAL BENCHMARKING · 실제 이공계 통계 대조</span>
+              <span class="font-mono text-[10px] text-inkLight">출처: KISTEP 이공계인력실태조사 · KEDI 고등교육통계</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="bg-card border border-borderLine rounded p-3 space-y-1">
+                <div class="font-semibold text-cobalt">① 학위 취득 속도 및 진로 분포 백분위</div>
+                <p id="bench-percentile" class="text-inkMuted leading-relaxed"></p>
+              </div>
+              <div class="bg-card border border-borderLine rounded p-3 space-y-1">
+                <div class="font-semibold text-emeraldSig">② 학부 동기 대비 생애 소득 추월 분석</div>
+                <p id="bench-income" class="text-inkMuted leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 사용자 실제 목표 대조 (입력한 경우) -->
+          <div id="end-user-meta-box" class="hidden bg-cobalt/5 border border-cobalt/30 rounded p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-[10px] font-bold text-cobalt uppercase">PERSONAL PROFILE COMPARISON</span>
+              <p class="text-xs sm:text-sm text-ink mt-0.5">입력한 현실 프로파일: <strong id="end-user-meta-text"></strong></p>
+            </div>
+            <span class="font-mono text-[11px] text-cobalt font-semibold">로컬 기기 비교 완료</span>
+          </div>
+
+          <!-- 재학 중 기록한 한 줄 연구 노트 목록 -->
+          <div id="end-notes-box" class="hidden space-y-2 border-t border-borderLine pt-4">
+            <h3 class="font-mono text-xs font-bold text-ink uppercase">RECORDED LAB NOTES · 재학 중 남긴 연구 노트</h3>
+            <div id="end-notes-list" class="space-y-2"></div>
+          </div>
+
+          <!-- 졸업 후 나에게 한마디 남기기 -->
+          <div class="border-t border-borderLine pt-4 space-y-2">
+            <label for="end-epitaph-input" class="block font-serif text-sm font-bold text-ink">
+              이 연구 여정을 마친 평행우주의 나에게 한 줄 코멘트 남기기
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="end-epitaph-input" maxlength="85"
+                placeholder="예: 실험 데이터는 배신하지 않지만 내 체력은 배신한다는 걸 배웠다"
+                class="flex-grow bg-paper border border-borderLine focus:border-cobalt rounded px-3.5 py-2 text-xs sm:text-sm text-ink placeholder:text-inkLight/70 focus:outline-none" />
+              <button onclick="saveEndingComment()"
+                class="px-4 py-2 rounded bg-subtleBg hover:bg-borderLine/60 border border-borderLine text-xs font-semibold text-ink transition-colors shrink-0">
+                CV에 코멘트 저장
+              </button>
+            </div>
+            <p id="end-epitaph-saved" class="hidden text-xs font-mono text-emeraldSig">✓ Lab Drawer 아카이브 CV에 코멘트가 보존되었습니다.</p>
+          </div>
+        </div>
+
+        <!-- 같은 학기 입학 동기 4인의 10년 후 추적 리포트 -->
+        <div class="space-y-3">
+          <div class="px-1">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 bg-ink text-white rounded-sm">COHORT TRACKER</span>
+              <h3 class="font-serif text-lg sm:text-xl font-bold text-ink">같은 학기 입학 동기 4인의 10년 후 추적 리포트</h3>
+            </div>
+            <p class="text-xs text-inkMuted mt-1">
+              실제 KISTEP 이공계 석·박사 10년 후 진로 분포(민간기업 R&D 58.4%, 학계·정출연 13.8%, 스타트업·직무전환 15.0%, 중도탈락 12.8%)를 반영한 동기들의 현재입니다.
+            </p>
+          </div>
+
+          <div id="cohort-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- JS로 4인 카드 동적 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 하단 액션 버튼 (PNG 이미지 내보내기 + 요약 복사 + 재시작) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <button onclick="exportCVAsPNG()"
+            class="py-3.5 px-4 rounded bg-ink hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Academic CV 이미지(PNG) 저장</span>
+          </button>
+
+          <button onclick="copyCVText()"
+            class="py-3.5 px-4 rounded bg-card hover:bg-subtleBg border border-borderLine text-ink text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-cobalt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span>요약 텍스트 복사</span>
+          </button>
+
+          <button onclick="returnToSetup()"
+            class="py-3.5 px-4 rounded bg-cobalt hover:bg-cobaltHover text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>다른 연구실로 다시 입학하기</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 푸터: 통계 면책 및 대학원생 권익·정신건강 안내 -->
+  <!-- ========================================================= -->
+  <footer class="w-full bg-card border-t border-borderLine py-5 px-4 text-center space-y-1.5">
+    <p class="text-xs text-inkMuted">
+      본 시뮬레이션은 KISTEP·KEDI·NRF BK21 FOUR 공개 통계를 기반으로 재구성한 가상 모델이며, 실제 연구자의 운명을 예단하지 않습니다.
+    </p>
+    <p class="text-[11px] text-inkLight">
+      연구실 생활 중 극심한 소진이나 부당 처우로 도움이 필요할 때는 <strong class="font-semibold text-inkMuted">소속 대학 인권센터·학생상담센터</strong> 또는 <strong class="font-semibold text-inkMuted">정신건강위기상담전화(1577-0199)</strong>를 통해 언제든 전문 상담을 받으실 수 있습니다.
+    </p>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- 모달 1: 저널 티어 선택 및 Peer Review & Rebuttal 콘솔 -->
+  <!-- ========================================================= -->
+  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-ink/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-ink rounded-md w-full max-w-xl p-5 sm:p-6 space-y-4 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-borderLine pb-3">
+        <div>
+          <span class="font-mono text-[11px] font-bold text-cobalt uppercase">MANUSCRIPT SUBMISSION & PEER REVIEW</span>
+          <h3 id="rev-modal-title" class="font-serif text-lg font-bold text-ink mt-0.5">투고할 학술지 등급(Tier)을 선택하세요</h3>
+        </div>
+        <button id="rev-close-btn" onclick="closeReviewModal()" class="text-inkMuted hover:text-ink p-1">✕</button>
+      </div>
+
+      <!-- STEP A: 저널 티어 선택 화면 -->
+      <div id="rev-step-select" class="space-y-2.5">
+        <p class="text-xs text-inkMuted">
+          현재 연구 데이터 축적도(<strong id="rev-current-prog" class="text-cobalt font-mono">72%</strong>)와 교수 신뢰도를 바탕으로 심사 결과가 산출됩니다.
+        </p>
+
+        <button type="button" onclick="submitToJournalTier('TIER1')"
+          class="w-full text-left p-3.5 rounded border border-borderLine hover:border-cobalt bg-paper hover:bg-cobalt/5 transition-all space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-ink">Tier 1 · 최상위 플래그십 저널/학회</span>
+            <span class="font-mono text-xs font-bold text-cobalt">채택률 ~18% · IF 15~40+</span>
+          </div>
+          <p id="rev-tier1-names" class="text-xs text-inkMuted">Nature 자매지, JACS, IEDM, NeurIPS 등. 게재 시 학계 인지도와 피인용 폭발적 증가.</p>
+        </button>
+
+        <button type="button" onclick="submitToJournalTier('TIER2')"
+          class="w-full text-left p-3.5 rounded border border-borderLine hover:border-emeraldSig bg-paper hover:bg-emeraldSig/5 transition-all space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-ink">Tier 2 · 분야 상위권 전문 저널/학회</span>
+            <span class="font-mono text-xs font-bold text-emeraldSig">채택률 ~44% · IF 6~14</span>
+          </div>
+          <p id="rev-tier2-names" class="text-xs text-inkMuted">ACS Applied Materials, IEEE EDL, AAAI 등. 대기업 R&D 및 박사 실적의 탄탄한 표준.</p>
+        </button>
+
+        <button type="button" onclick="submitToJournalTier('TIER3')"
+          class="w-full text-left p-3.5 rounded border border-borderLine hover:border-ink bg-paper hover:bg-subtleBg transition-all space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-ink">Tier 3 · 졸업 요건 충족용 SCIE 중견 저널</span>
+            <span class="font-mono text-xs font-bold text-inkMuted">채택률 ~76% · IF 2~5</span>
+          </div>
+          <p class="text-xs text-inkMuted">빠른 심사 속도와 높은 게재 승인율. 졸업 요건 방어에 유리합니다.</p>
+        </button>
+      </div>
+
+      <!-- STEP B: Reviewer #1, #2, #3 심사평 및 Rebuttal 선택 화면 -->
+      <div id="rev-step-verdict" class="hidden space-y-4">
+        <div id="rev-verdict-banner" class="p-3 rounded border flex items-center justify-between">
+          <span id="rev-verdict-label" class="font-mono text-xs font-bold">MAJOR REVISION</span>
+          <span id="rev-journal-tag" class="font-mono text-[11px]">Tier 1 · IF 18.4</span>
+        </div>
+
+        <!-- 심사위원 3인 코멘트 -->
+        <div id="rev-comments-list" class="space-y-2 text-xs">
+          <!-- JS로 Reviewer #1, #2, #3 현실 고증 코멘트 출력 -->
+        </div>
+
+        <!-- Rebuttal 대응 선택지 (Revision 또는 Reject 시 활성화) -->
+        <div id="rev-rebuttal-choices" class="space-y-2 pt-2 border-t border-borderLine">
+          <div class="font-mono text-[11px] font-bold text-ink">REBUTTAL STRATEGY · 대응 전략 선택</div>
+
+          <button type="button" onclick="resolveRebuttal('EXTRA_EXP')"
+            class="w-full text-left p-3 rounded border border-borderLine hover:border-cobalt bg-paper hover:bg-cobalt/5 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-bold text-ink">1. 밤샘 추가 실험 및 대조군 시뮬레이션 강행</span>
+              <span class="font-mono text-[10px] text-cobalt font-bold">승인 확률 대폭↑ · 멘탈 -15</span>
+            </div>
+            <p class="text-[11px] text-inkMuted mt-0.5">Reviewer #2의 까다로운 추가 데이터 요구를 모두 수행해 재제출합니다.</p>
+          </button>
+
+          <button type="button" onclick="resolveRebuttal('LOGIC_REBUTTAL')"
+            class="w-full text-left p-3 rounded border border-borderLine hover:border-emeraldSig bg-paper hover:bg-emeraldSig/5 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-bold text-ink">2. 기존 통계·이론 근거로 정중한 Rebuttal Letter 작성</span>
+              <span class="font-mono text-[10px] text-emeraldSig font-bold">체력 보존 · 신뢰도 비례 판정</span>
+            </div>
+            <p class="text-[11px] text-inkMuted mt-0.5">추가 실험 대신 논리적 방어와 기존 문헌 인용으로 심사위원을 설득합니다.</p>
+          </button>
+
+          <button type="button" onclick="resolveRebuttal('TRANSFER_DOWN')"
+            class="w-full text-left p-3 rounded border border-borderLine hover:border-amberSig bg-paper hover:bg-amberSig/5 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-bold text-ink">3. 포맷 수정 후 하위 티어 저널로 빠른 Transfer</span>
+              <span class="font-mono text-[10px] text-amberSig font-bold">안정적 게재 · IF 하향</span>
+            </div>
+            <p class="text-[11px] text-inkMuted mt-0.5">소모전을 피하고 심사평을 반영해 한 단계 낮은 저널에 신속히 출판합니다.</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 2: 전공 융합 피벗(AI4Science) 분기 모달 -->
+  <!-- ========================================================= -->
+  <div id="pivot-modal" class="hidden fixed inset-0 z-50 bg-ink/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-cobalt rounded-md w-full max-w-lg p-6 space-y-4 shadow-2xl fade-in">
+      <div class="flex items-center justify-between border-b border-borderLine pb-2.5">
+        <span class="font-mono text-xs font-bold px-2 py-0.5 bg-cobalt text-white rounded-sm">INTERDISCIPLINARY PIVOT</span>
+        <span class="font-mono text-xs text-inkLight">연구 주제 전환 기로</span>
+      </div>
+
+      <div class="space-y-2">
+        <h3 id="pivot-title" class="font-serif text-lg sm:text-xl font-bold text-ink leading-snug">
+          기존 실험 연구에 AI 모델링(AI4Science)을 결합하시겠습니까?
+        </h3>
+        <p id="pivot-desc" class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+          학회와 산업계에서 도메인 지식(화학·반도체)과 머신러닝을 결합한 융합 연구가 폭발적인 주목을 받고 있습니다. 연구 방향을 확장할까요?
+        </p>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <button type="button" onclick="applyPivotChoice(true)"
+          class="w-full text-left p-3.5 rounded border-2 border-cobalt bg-cobalt/5 hover:bg-cobalt/10 transition-all space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-cobalt">예, AI4Science 융합 트랙으로 피벗합니다</span>
+            <span class="font-mono text-[10px] text-cobalt font-bold">진척도 +14 · 초봉 상향</span>
+          </div>
+          <p class="text-xs text-inkMuted">기존 실험 데이터에 그래프 신경망(GNN)·공정 수율 예측 ML을 결합해 연구 효율을 극대화합니다.</p>
+        </button>
+
+        <button type="button" onclick="applyPivotChoice(false)"
+          class="w-full text-left p-3.5 rounded border border-borderLine bg-paper hover:bg-subtleBg transition-all space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-ink">아니요, 정통 실험·원천 분야의 깊이를 파고듭니다</span>
+            <span class="font-mono text-[10px] text-inkMuted font-bold">교수 신뢰 +10 · 장인정신</span>
+          </div>
+          <p class="text-xs text-inkMuted">유행을 좇지 않고 본래 전공의 깊이 있는 메커니즘 규명에 집중합니다.</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 3: 감정적 체크포인트 (한 줄 연구 노트) -->
+  <!-- ========================================================= -->
+  <div id="checkpoint-modal" class="hidden fixed inset-0 z-50 bg-ink/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-ink rounded-md w-full max-w-lg p-6 space-y-4 shadow-2xl fade-in">
+      <div class="flex items-center justify-between border-b border-borderLine pb-2.5">
+        <span id="cp-badge" class="font-mono text-xs font-bold px-2 py-0.5 bg-ink text-white rounded-sm">MILESTONE CHECKPOINT</span>
+        <span id="cp-sem" class="font-mono text-xs text-inkLight">M1-1</span>
+      </div>
+
+      <div class="space-y-2">
+        <h3 id="cp-title" class="font-serif text-lg sm:text-xl font-bold text-ink leading-snug">
+          첫 랩미팅 발표를 마친 저녁
+        </h3>
+        <p id="cp-desc" class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+          선배들의 질문 세례와 지도교수님의 코멘트 속에서 대학원 생활의 첫 발을 내디뎠습니다. 오늘의 연구 노트에 한 줄을 남겨주세요.
+        </p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="cp-input" class="block font-mono text-[11px] font-semibold text-ink">
+          LAB NOTE ENTRY · 한 줄 연구 노트 (선택 사항)
+        </label>
+        <input type="text" id="cp-input" maxlength="85"
+          placeholder="예: 모르는 게 너무 많지만, 내 손으로 데이터를 만들어낸다는 게 설렌다."
+          class="w-full bg-paper border border-borderLine focus:border-cobalt rounded px-3.5 py-2.5 text-sm text-ink placeholder:text-inkLight/70 focus:outline-none" />
+      </div>
+
+      <div class="pt-1 flex justify-end">
+        <button onclick="submitCheckpoint()"
+          class="w-full sm:w-auto px-5 py-2.5 rounded bg-cobalt hover:bg-cobaltHover text-white text-sm font-semibold transition-colors">
+          노트에 기록하고 계속하기 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 4: Lab Drawer (역대 연구자 아카이브) -->
+  <!-- ========================================================= -->
+  <div id="archive-modal" class="hidden fixed inset-0 z-50 bg-ink/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-card border border-borderLine rounded-md w-full max-w-2xl max-h-[84vh] flex flex-col overflow-hidden shadow-2xl fade-in">
+      <div class="px-5 py-4 border-b border-borderLine flex items-center justify-between bg-paper">
+        <div>
+          <h3 class="font-serif text-base font-bold text-ink">Lab Drawer (역대 연구자 아카이브)</h3>
+          <p class="text-xs text-inkMuted">이 브라우저에 로컬 저장된 역대 연구자 CV 및 통계 기록입니다.</p>
+        </div>
+        <button onclick="closeArchiveModal()" class="text-inkMuted hover:text-ink p-1.5">✕</button>
+      </div>
+
+      <div id="archive-list" class="p-5 overflow-y-auto space-y-3 flex-grow bg-paper/50"></div>
+
+      <div class="px-5 py-3.5 border-t border-borderLine bg-card flex items-center justify-between">
+        <button onclick="clearArchive()" class="text-xs font-medium text-crimsonSig hover:underline">
+          아카이브 기록 비우기
+        </button>
+        <button onclick="closeArchiveModal()" class="text-xs font-semibold bg-paper border border-borderLine hover:bg-subtleBg text-ink px-4 py-1.5 rounded">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-msg" class="bg-ink text-white text-xs sm:text-sm px-4 py-2.5 rounded shadow-lg font-medium">
+      알림 메시지
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 실증 데이터 및 시뮬레이션 엔진 스크립트 -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'lab_note_404_empirical_v2';
+
+    /**
+     * 전공별 실증 통계 및 도메인 데이터
+     */
+    const MAJOR_DB = {
+      CHEM: {
+        id: 'CHEM',
+        name: '화학 (Chemistry)',
+        avgPhdYears: 5.6,
+        avgMsYears: 2.1,
+        acadRemainRate: '12.4%',
+        corpRate: '61.2%',
+        dropoutRate: '13.5%',
+        phdStartSalaryMan: 7500, // 만원
+        msStartSalaryMan: 5600,
+        labNames: ['고효율 전기화학 촉매 연구실', '유기기능성 분자합성 연구실', '차세대 이차전지 전해질 연구실'],
+        journals: {
+          TIER1: 'JACS, Angewandte Chemie, Nature Chemistry',
+          TIER2: 'ACS Catalysis, Chemical Science, ACS Applied Materials',
+          TIER3: 'Bull. Korean Chem. Soc., New J. Chem., RSC Advances'
+        },
+        events: [
+          {
+            type: 'FAIL',
+            title: '칼럼 크로마토그래피 밤샘 정제 실패 (수율 3.2%)',
+            desc: '목표 생성물과 부산물의 극성이 겹쳐 14시간 정제 끝에 시료를 대부분 잃었습니다. 용매 조건을 다시 잡아야 합니다.',
+            prog: -4, mental: -12, trust: -3, grant: -3,
+            safeAlt: '자동 분취 크로마토그래피(MPLC) 조건을 최적화해 정제 수율을 78%까지 끌어올렸습니다.'
+          },
+          {
+            type: 'SUCCESS',
+            title: '단결정 X선 회절(XRD) 및 2D-NMR 구조 완벽 규명',
+            desc: '신규 촉매 리간드의 입체 구조가 입증되었고, 기존 상용 귀금속 촉매 대비 반응 과전압을 48mV 낮췄습니다.',
+            prog: 18, mental: 8, trust: 12, grant: 2
+          },
+          {
+            type: 'EQUIP',
+            title: '특수 시약 해외 수입 통관 지연 (4주 대기)',
+            desc: '핵심 전구체 시약의 통관이 지연되는 동안 DFT 양자화학 계산으로 반응 메커니즘 에너지 장벽을 먼저 계산했습니다.',
+            prog: 6, mental: -5, trust: 3, grant: -2
+          }
+        ]
+      },
+      SEMI: {
+        id: 'SEMI',
+        name: '반도체·소자 (Semiconductor)',
+        avgPhdYears: 5.2,
+        avgMsYears: 2.0,
+        acadRemainRate: '10.8%',
+        corpRate: '74.2%',
+        dropoutRate: '10.2%',
+        phdStartSalaryMan: 8500,
+        msStartSalaryMan: 6300,
+        labNames: ['초미세 나노소자 공정 연구실', '차세대 GAA 트랜지스터 및 메모리 연구실', '첨단 HBM 패키징 연구실'],
+        journals: {
+          TIER1: 'IEDM, VLSI Symposium, Nature Electronics',
+          TIER2: 'IEEE Electron Device Letters (EDL), IEEE TED',
+          TIER3: 'J. Semicond. Technol. Sci., Current Applied Physics'
+        },
+        events: [
+          {
+            type: 'FAIL',
+            title: '클린룸 식각(Etching) 챔버 파티클 오염 · 웨이퍼 로트 폐기',
+            desc: '3주간 공들여 증착한 웨이퍼에서 누설 전류가 치솟았습니다. 방진복을 입고 초기 세정 공정부터 다시 시작합니다.',
+            prog: -5, mental: -14, trust: -4, grant: -5,
+            safeAlt: '공정 전 더미 웨이퍼 테스트로 챔버 오염을 사전에 잡아내 주력 로트를 무사히 살렸습니다.'
+          },
+          {
+            type: 'SUCCESS',
+            title: 'ALD 고유전율 박막 계면 결함 밀도 60% 감소 달성',
+            desc: '문턱전압 산포가 획기적으로 개선되어 산학협력 대기업 엔지니어들로부터 특허 출원 및 채용 연계 제안을 받았습니다.',
+            prog: 19, mental: 9, trust: 14, grant: 8
+          },
+          {
+            type: 'EQUIP',
+            title: '교내 나노종합팹 정기 클린룸 셧다운 (PM 2주)',
+            desc: '팹 출입이 중단된 2주 동안 TCAD 소자 시뮬레이션과 기존 I-V 특성 곡선 피팅으로 논리의 완성도를 높였습니다.',
+            prog: 7, mental: -2, trust: 3, grant: 0
+          }
+        ]
+      },
+      AI: {
+        id: 'AI',
+        name: 'AI·머신러닝 (AI / ML)',
+        avgPhdYears: 4.9,
+        avgMsYears: 2.0,
+        acadRemainRate: '14.2%',
+        corpRate: '64.3%',
+        dropoutRate: '11.5%',
+        phdStartSalaryMan: 9000,
+        msStartSalaryMan: 6600,
+        labNames: ['확장형 생성모델 및 추론 연구실', '멀티모달 로보틱스 지능 연구실', '효율적 딥러닝 아키텍처 연구실'],
+        journals: {
+          TIER1: 'NeurIPS, ICML, ICLR, CVPR',
+          TIER2: 'AAAI, ACL, EMNLP, IEEE TPAMI',
+          TIER3: 'Pattern Recognition Letters, IEEE Access'
+        },
+        events: [
+          {
+            type: 'FAIL',
+            title: '학회 데드라인 36시간 전 Loss 발산 (NaN) 및 GPU 노드 장애',
+            desc: '5일간 학습시키던 대형 모델의 그래디언트가 폭발하며 체크포인트가 손실되었습니다. 밤을 새워 하이퍼파라미터를 재조정합니다.',
+            prog: -3, mental: -13, trust: -2, grant: -4,
+            safeAlt: '자동 체크포인트 백업과 그래디언트 클리핑 덕분에 손실 없이 학습을 재개했습니다.'
+          },
+          {
+            type: 'SUCCESS',
+            title: '벤치마크 추론 속도 2.3배 향상 및 SOTA 정확도 경신',
+            desc: '모델 경량화 아이디어가 적중하며 탑티어 학회 스포트라이트(Spotlight) 발표 후보에 올랐고 GitHub Star가 급증합니다.',
+            prog: 20, mental: 10, trust: 14, grant: 5
+          },
+          {
+            type: 'EQUIP',
+            title: '연구실 공용 H100/A100 GPU 서버 할당량 포화',
+            desc: '학회 마감 시즌이 겹쳐 GPU 1장으로 배치 사이즈를 줄여가며 효율적인 어블레이션(Ablation) 실험을 수행했습니다.',
+            prog: 6, mental: -5, trust: 2, grant: -3
+          }
+        ]
+      },
+      AI4SCI: {
+        id: 'AI4SCI',
+        name: '화학·반도체 × AI 융합 (AI4Science)',
+        avgPhdYears: 5.0,
+        avgMsYears: 2.0,
+        acadRemainRate: '15.1%',
+        corpRate: '78.5%',
+        dropoutRate: '9.8%',
+        phdStartSalaryMan: 8800,
+        msStartSalaryMan: 6500,
+        labNames: ['AI 기반 신소재·분자설계 연구실', '지능형 반도체 공정 최적화 연구실', '과학기술 파운데이션 모델 연구실'],
+        journals: {
+          TIER1: 'Nature Machine Intelligence, Nature Computational Science, NeurIPS',
+          TIER2: 'J. Chem. Inf. Model., Digital Discovery, IEEE TSM',
+          TIER3: 'Computational Materials Science, ACS Omega'
+        },
+        events: [
+          {
+            type: 'FAIL',
+            title: '실험 데이터 노이즈로 인한 GNN 예측 모델 과적합(Overfitting)',
+            desc: '실제 팹/합성 실험 데이터 표본 수가 부족해 시뮬레이션 데이터와 실제 수율 간 도메인 갭이 발생했습니다.',
+            prog: -3, mental: -10, trust: -2, grant: -2,
+            safeAlt: '물리 법칙 제약 조건(PINN)을 손실함수에 결합해 적은 데이터로도 높은 예측력을 확보했습니다.'
+          },
+          {
+            type: 'SUCCESS',
+            title: 'AI 역설계(Inverse Design) 후보 물질의 실제 합성 검증 성공',
+            desc: '모델이 추천한 상위 3개 후보 분자 중 2개가 실제 실험에서 목표 물성을 달성하며 융합 연구의 진가를 증명했습니다.',
+            prog: 21, mental: 11, trust: 15, grant: 8
+          },
+          {
+            type: 'EQUIP',
+            title: '실험팀-모델링팀 간 데이터 포맷 표준화 공동 세미나',
+            desc: '습식 실험 데이터와 공정 로그를 정형화하는 파이프라인을 구축해 연구실 전체의 논문 생산 속도가 빨라졌습니다.',
+            prog: 10, mental: 2, trust: 8, grant: 2
+          }
+        ]
+      }
+    };
+
+    /**
+     * 지도교수 아키타입 (통계 비중 기반)
+     */
+    const ADVISOR_DB = {
+      FREE: {
+        id: 'FREE',
+        name: '방임형 자유영혼',
+        weight: 22,
+        progBonus: -1,
+        mentalDrain: -3,
+        grantInit: 40,
+        stipendOffset: -15
+      },
+      MICRO: {
+        id: 'MICRO',
+        name: '마이크로매니징 워커홀릭',
+        weight: 28,
+        progBonus: 4,
+        mentalDrain: 4,
+        grantInit: 60,
+        stipendOffset: 5
+      },
+      STAR: {
+        id: 'STAR',
+        name: '연구비 풍부한 스타 교수',
+        weight: 24,
+        progBonus: 1,
+        mentalDrain: 1,
+        grantInit: 90,
+        stipendOffset: 30
+      },
+      ROOKIE: {
+        id: 'ROOKIE',
+        name: '실적 압박 신임 조교수',
+        weight: 26,
+        progBonus: 4,
+        mentalDrain: 3,
+        grantInit: 50,
+        stipendOffset: -5
+      }
+    };
+
+    // 전역 시뮬레이션 상태
+    let sim = {
+      setup: {
+        degree: 'MS',
+        major: 'CHEM',
+        advisor: 'RANDOM',
+        safetyMode: false,
+        userMeta: ''
+      },
+      activeMajor: null,
+      activeAdvisor: null,
+      labName: '',
+      isPivotedAI: false,
+      maxSemesters: 4,
+      currentSem: 1,
+      progress: 15,
+      mental: 85,
+      trust: 55,
+      grant: 60,
+      monthlyStipend: 120,
+      cumStipendMan: 0,
+      cumBsIncomeMan: 0,
+      papers: [], // { tier, ifScore, title }
+      citations: 0,
+      trajectory: [], // { sem, progress, mental, marker }
+      isPaused: false,
+      speed: 1,
+      autoAdvance: false,
+      timer: null,
+      triggeredCheckpoints: new Set(),
+      pivotOffered: false,
+      labNotes: [],
+      pendingReview: null,
+      finalReport: null,
+      cohort: []
+    };
+
+    // 초기화
+    document.addEventListener('DOMContentLoaded', () => {
+      updateArchiveCount();
+    });
+
+    // 옵션 선택 UI
+    function selectOption(group, val) {
+      sim.setup[group] = val;
+      document.querySelectorAll(`.opt-${group}`).forEach(btn => {
+        if (btn.dataset.val === val) {
+          btn.classList.add('border-2', 'border-cobalt', 'bg-cobalt/5');
+          btn.classList.remove('border', 'border-borderLine', 'bg-paper');
+        } else {
+          btn.classList.remove('border-2', 'border-cobalt', 'bg-cobalt/5');
+          btn.classList.add('border', 'border-borderLine', 'bg-paper');
+        }
+      });
+    }
+
+    // 통계 가중치 기반 지도교수 추출
+    function pickAdvisor(choice) {
+      if (choice !== 'RANDOM') return ADVISOR_DB[choice];
+      const list = Object.values(ADVISOR_DB);
+      const total = list.reduce((s, a) => s + a.weight, 0);
+      let r = Math.random() * total;
+      for (const adv of list) {
+        if (r < adv.weight) return adv;
+        r -= adv.weight;
+      }
+      return list[0];
+    }
+
+    // 시뮬레이션 시작
+    function startSimulation() {
+      sim.setup.safetyMode = document.getElementById('opt-safety').checked;
+      sim.setup.userMeta = document.getElementById('opt-user-meta').value.trim();
+
+      sim.activeMajor = MAJOR_DB[sim.setup.major];
+      sim.activeAdvisor = pickAdvisor(sim.setup.advisor);
+      sim.labName = sim.activeMajor.labNames[Math.floor(Math.random() * sim.activeMajor.labNames.length)];
+      sim.isPivotedAI = sim.setup.major === 'AI4SCI';
+
+      sim.maxSemesters = sim.setup.degree === 'MS' ? 4 : 10;
+      sim.currentSem = 1;
+      sim.progress = 14;
+      sim.mental = 85;
+      sim.trust = 55;
+      sim.grant = sim.activeAdvisor.grantInit;
+
+      // NRF BK21 FOUR 인건비 상한 기준 (석사 100만, 박사 160만 + 과제 참여율 인센티브)
+      const bk21Base = sim.setup.degree === 'MS' ? 100 : 160;
+      const labIncentive = Math.max(0, 25 + sim.activeAdvisor.stipendOffset);
+      sim.monthlyStipend = bk21Base + labIncentive;
+      sim.cumStipendMan = 0;
+      sim.cumBsIncomeMan = 0;
+
+      sim.papers = [];
+      sim.citations = 0;
+      sim.trajectory = [{ sem: 0, progress: 14, mental: 85, marker: null }];
+      sim.isPaused = false;
+      sim.speed = 1;
+      sim.autoAdvance = false;
+      sim.triggeredCheckpoints = new Set();
+      sim.pivotOffered = false;
+      sim.labNotes = [];
+
+      // UI 세팅
+      document.getElementById('eln-log').innerHTML = '';
+      document.getElementById('hud-lab-name').textContent = `${sim.labName} (${sim.activeMajor.name})`;
+      document.getElementById('hud-advisor-tag').textContent = sim.activeAdvisor.name;
+
+      updateAutoUI();
+      updatePauseUI();
+      updateAllMetricsUI();
+      renderFig1Chart();
+
+      appendLog(
+        formatSem(1),
+        'ADMISSION · 연구실 배정 및 BK21 인건비 책정',
+        `[${sim.labName}]에 입학했습니다. 지도교수는 '${sim.activeAdvisor.name}' 유형이며, NRF BK21 기준액에 과제 참여율을 합산한 초기 월 인건비는 ${sim.monthlyStipend}만 원입니다.`,
+        'INFO'
+      );
+
+      switchScreen('screen-sim');
+      startAutoTimer();
+    }
+
+    function formatSem(sem) {
+      if (sim.setup.degree === 'MS') {
+        return `M${Math.ceil(sem / 2)}-${sem % 2 === 1 ? 1 : 2} (${sem}학기)`;
+      }
+      if (sem <= 4) {
+        return `M${Math.ceil(sem / 2)}-${sem % 2 === 1 ? 1 : 2} (통합 ${sem}학기)`;
+      }
+      const d = sem - 4;
+      return `D${Math.ceil(d / 2)}-${d % 2 === 1 ? 1 : 2} (통합 ${sem}학기)`;
+    }
+
+    // 자동 진행 타이머
+    function startAutoTimer() {
+      if (sim.timer) clearInterval(sim.timer);
+      sim.timer = setInterval(() => {
+        if (sim.isPaused || !sim.autoAdvance) return;
+        if (sim.mental < 36) stepSemester('REST');
+        else if (sim.progress >= 65) {
+          // 자동 진행 모드에서는 Tier 2 자동 투고
+          executeDirectAutoPaper();
+        } else if (sim.grant < 30 || sim.trust < 35) stepSemester('PROJECT');
+        else stepSemester('RESEARCH');
+      }, sim.speed === 1 ? 1600 : 800);
+    }
+
+    // 한 학기 진행 (연구 / 과제 / 휴식)
+    function stepSemester(action) {
+      if (sim.currentSem > sim.maxSemesters) return;
+
+      const semStr = formatSem(sim.currentSem);
+      let dProg = 0;
+      let dMental = 0;
+      let dTrust = 0;
+      let dGrant = 0;
+      let summary = '';
+      let badge = 'INFO';
+      let markerLabel = null;
+
+      if (action === 'RESEARCH') {
+        const aiBonus = sim.isPivotedAI ? 4 : 0;
+        const grantPenalty = sim.grant < 20 ? -5 : 0;
+        dProg = 17 + sim.activeAdvisor.progBonus + aiBonus + grantPenalty + Math.floor(Math.random() * 7);
+        dMental = -(11 + sim.activeAdvisor.mentalDrain);
+        dTrust = 5;
+        dGrant = -7;
+        summary = sim.isPivotedAI
+          ? '실험 데이터와 AI 예측 모델을 결합해 연구 진척도를 빠르게 끌어올렸습니다.'
+          : '실험실 벤치와 분석 장비를 오가며 핵심 정량 데이터를 축적했습니다.';
+      } else if (action === 'PROJECT') {
+        const raise = Math.floor(Math.random() * 14) + 8;
+        sim.monthlyStipend += raise;
+        dProg = 5;
+        dMental = -7;
+        dTrust = 13;
+        dGrant = 22;
+        badge = 'GRANT';
+        summary = `국책·산학 연구과제 제안서 및 정산 업무를 수행했습니다. 과제 참여율 상향으로 월 인건비가 ${raise}만 원 인상되었고 연구비 여유도가 회복되었습니다.`;
+      } else if (action === 'REST') {
+        dProg = 2;
+        dMental = 24;
+        dTrust = sim.activeAdvisor.id === 'MICRO' || sim.activeAdvisor.id === 'ROOKIE' ? -6 : -2;
+        dGrant = 0;
+        badge = 'REST';
+        summary = '주말 연구실 출근을 멈추고 충분한 휴식과 재충전 시간을 가지며 번아웃 위험을 낮췄습니다.';
+      }
+
+      // 전공 특화 돌발 이벤트 (55% 확률)
+      let eventNote = '';
+      if (Math.random() < 0.55) {
+        const ev = sim.activeMajor.events[Math.floor(Math.random() * sim.activeMajor.events.length)];
+        if (sim.setup.safetyMode && ev.type === 'FAIL' && ev.safeAlt) {
+          dProg += 5;
+          dMental += 4;
+          eventNote = ` [안전모드] ${ev.safeAlt}`;
+        } else {
+          dProg += ev.prog;
+          dMental += ev.mental;
+          dTrust += ev.trust;
+          dGrant += ev.grant;
+          eventNote = ` [${ev.title}] ${ev.desc}`;
+        }
+      }
+
+      // 수치 적용 및 경제(기회비용) 누적 계산 (1학기 = 6개월)
+      applySemesterNumbers(dProg, dMental, dTrust, dGrant, markerLabel);
+      appendLog(semStr, getActionLabel(action), summary + eventNote, badge);
+
+      // 심각한 번아웃 체크
+      if (sim.mental <= 0 && !sim.setup.safetyMode) {
+        appendLog(semStr, 'CRITICAL · 번아웃 소진으로 인한 학업 중단', '장기간 누적된 과로로 인해 휴학 및 중퇴를 결정했습니다.', 'REJECTED');
+        setTimeout(() => finishSimulation(true), 800);
+        return;
+      }
+
+      advanceTurnAndCheckEvents(semStr, badge);
+    }
+
+    function getActionLabel(act) {
+      return {
+        RESEARCH: '실험·모델링 코어 연구 수행',
+        PROJECT: '국책·산학 과제 및 연구비 관리',
+        REST: '멘탈 및 연구 체력 회복'
+      }[act] || '연구 활동';
+    }
+
+    // 수치 갱신 및 기회비용 계산
+    function applySemesterNumbers(dProg, dMental, dTrust, dGrant, markerLabel) {
+      sim.progress = Math.max(0, Math.min(100, sim.progress + dProg));
+      sim.mental = Math.max(0, Math.min(100, sim.mental + dMental));
+      sim.trust = Math.max(0, Math.min(100, sim.trust + dTrust));
+      sim.grant = Math.max(0, Math.min(100, sim.grant + dGrant));
+
+      // 6개월치 인건비 vs 학부 취업 동기 6개월치 급여(초봉 5,200만 원 기준 연 4.5% 상승)
+      const yearIdx = Math.floor((sim.currentSem - 1) / 2);
+      const bsAnnualMan = Math.round(5200 * Math.pow(1.045, yearIdx));
+      sim.cumStipendMan += sim.monthlyStipend * 6;
+      sim.cumBsIncomeMan += Math.round(bsAnnualMan / 2);
+
+      // 기존 출판 논문의 피인용 자연 증가
+      if (sim.papers.length > 0) {
+        const ifSum = sim.papers.reduce((s, p) => s + p.ifScore, 0);
+        sim.citations += Math.max(1, Math.round(ifSum * 0.35 + Math.random() * 4));
+      }
+
+      sim.trajectory.push({
+        sem: sim.currentSem,
+        progress: sim.progress,
+        mental: sim.mental,
+        marker: markerLabel
+      });
+
+      updateAllMetricsUI();
+      renderFig1Chart();
+    }
+
+    // 학기 전진 후 피벗/체크포인트/종료 판정
+    function advanceTurnAndCheckEvents(prevSemStr, badge) {
+      const completedSem = sim.currentSem;
+      sim.currentSem += 1;
+      updateAllMetricsUI();
+
+      // 1. 중반부 AI4Science 융합 피벗 제안 (화학/반도체 전공자의 4~5학기 시점)
+      if (!sim.isPivotedAI && !sim.pivotOffered && completedSem === 4 && (sim.setup.major === 'CHEM' || sim.setup.major === 'SEMI')) {
+        sim.pivotOffered = true;
+        if (!sim.autoAdvance) {
+          openPivotModal();
+          return;
+        }
+      }
+
+      // 2. 감정적 체크포인트 검사
+      const cp = detectCheckpoint(completedSem, badge);
+      if (cp && !sim.autoAdvance) {
+        openCheckpointModal(cp, prevSemStr);
+        return;
+      }
+
+      // 3. 학위 과정 종료 판정
+      if (sim.currentSem > sim.maxSemesters) {
+        setTimeout(() => finishSimulation(false), 750);
+      }
+    }
+
+    // =========================================================
+    // 저널 투고(Peer Review) & Rebuttal 반박 시스템
+    // =========================================================
+    function openJournalSelectModal() {
+      if (sim.progress < 55) {
+        showToast('논문 투고를 위해서는 연구 진척도가 최소 55% 이상이어야 합니다.');
+        return;
+      }
+      sim.isPaused = true;
+      updatePauseUI();
+
+      document.getElementById('rev-current-prog').textContent = `${sim.progress}%`;
+      document.getElementById('rev-tier1-names').textContent = `${sim.activeMajor.journals.TIER1} 등. 게재 시 학계 인지도와 피인용 대폭 상승.`;
+      document.getElementById('rev-tier2-names').textContent = `${sim.activeMajor.journals.TIER2} 등. 대기업 R&D 및 박사 실적의 탄탄한 표준.`;
+
+      document.getElementById('rev-step-select').classList.remove('hidden');
+      document.getElementById('rev-step-verdict').classList.add('hidden');
+      document.getElementById('rev-close-btn').classList.remove('hidden');
+      document.getElementById('review-modal').classList.remove('hidden');
+    }
+
+    function closeReviewModal() {
+      document.getElementById('review-modal').classList.add('hidden');
+      sim.isPaused = false;
+      updatePauseUI();
+    }
+
+    function submitToJournalTier(tier) {
+      const tierConfig = {
+        TIER1: { label: 'Tier 1 플래그십 저널', baseAccept: 0.20, ifScore: Number((16 + Math.random() * 14).toFixed(1)) },
+        TIER2: { label: 'Tier 2 전문 저널', baseAccept: 0.44, ifScore: Number((7 + Math.random() * 6).toFixed(1)) },
+        TIER3: { label: 'Tier 3 SCIE 중견 저널', baseAccept: 0.74, ifScore: Number((2.5 + Math.random() * 2.5).toFixed(1)) }
+      }[tier];
+
+      // 진척도 및 교수 신뢰도 보너스
+      const bonus = (sim.progress - 55) * 0.006 + (sim.trust - 50) * 0.002;
+      const acceptProb = Math.min(0.88, Math.max(0.10, tierConfig.baseAccept + bonus));
+      const roll = Math.random();
+
+      let verdict = 'REJECTED';
+      if (roll < acceptProb) verdict = 'ACCEPTED';
+      else if (roll < acceptProb + 0.42) verdict = 'MAJOR REVISION';
+
+      sim.pendingReview = { tier, tierConfig, verdict };
+
+      // 심사위원 #1, #2, #3 코멘트 생성
+      const comments = generateReviewerComments(verdict);
+
+      document.getElementById('rev-step-select').classList.add('hidden');
+      document.getElementById('rev-step-verdict').classList.remove('hidden');
+      document.getElementById('rev-close-btn').classList.add('hidden');
+
+      const banner = document.getElementById('rev-verdict-banner');
+      const vLabel = document.getElementById('rev-verdict-label');
+      document.getElementById('rev-journal-tag').textContent = `${tierConfig.label} · IF ${tierConfig.ifScore}`;
+
+      if (verdict === 'ACCEPTED') {
+        banner.className = 'p-3 rounded border border-emeraldSig bg-emeraldSig/10 text-emeraldSig flex items-center justify-between';
+        vLabel.textContent = 'VERDICT: ACCEPTED (게재 승인)';
+        document.getElementById('rev-rebuttal-choices').classList.add('hidden');
+
+        // 즉시 승인 처리 버튼 제공
+        document.getElementById('rev-comments-list').innerHTML = comments + `
+          <div class="pt-3">
+            <button onclick="finalizeDirectAccept()" class="w-full py-2.5 rounded bg-emeraldSig hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm">
+              출판 확정하고 연구실로 복귀하기 →
+            </button>
+          </div>
+        `;
+      } else {
+        banner.className = verdict === 'MAJOR REVISION'
+          ? 'p-3 rounded border border-amberSig bg-amberSig/10 text-amberSig flex items-center justify-between'
+          : 'p-3 rounded border border-crimsonSig bg-crimsonSig/10 text-crimsonSig flex items-center justify-between';
+        vLabel.textContent = `VERDICT: ${verdict}`;
+        document.getElementById('rev-comments-list').innerHTML = comments;
+        document.getElementById('rev-rebuttal-choices').classList.remove('hidden');
+      }
+    }
+
+    function generateReviewerComments(verdict) {
+      const r1 = `<div class="p-2.5 rounded bg-paper border border-borderLine">
+        <span class="font-mono font-bold text-emeraldSig">Reviewer #1 (우호적):</span>
+        <span class="text-inkMuted"> “주제의 독창성과 실험 설계가 매우 깔끔합니다. 소소한 오탈자 수정 후 게재를 추천합니다.”</span>
+      </div>`;
+
+      const r2 = `<div class="p-2.5 rounded bg-paper border border-borderLine">
+        <span class="font-mono font-bold text-amberSig">Reviewer #2 (깐깐한 검증가):</span>
+        <span class="text-inkMuted"> “핵심 주장을 뒷받침하려면 극한 조건에서의 장기 안정성 데이터 및 추가 대조군 3종 비교가 반드시 포함되어야 합니다.”</span>
+      </div>`;
+
+      const r3Text = verdict === 'REJECTED'
+        ? '“기존 선행 연구 대비 참신성(Novelty)이 부족하며, 본문 Figure 2의 해석에 동의하기 어렵습니다. 본 저널 게재에 부적합합니다.”'
+        : '“메커니즘 설명 부분의 통계적 유의성(p-value) 표기를 보완한다면 훌륭한 기여가 될 것입니다.”';
+
+      const r3 = `<div class="p-2.5 rounded bg-paper border border-borderLine">
+        <span class="font-mono font-bold ${verdict === 'REJECTED' ? 'text-crimsonSig' : 'text-cobalt'}">Reviewer #3:</span>
+        <span class="text-inkMuted"> ${r3Text}</span>
+      </div>`;
+
+      return r1 + r2 + r3;
+    }
+
+    function finalizeDirectAccept() {
+      const { tierConfig } = sim.pendingReview;
+      const semStr = formatSem(sim.currentSem);
+
+      sim.papers.push({ tier: tierConfig.label, ifScore: tierConfig.ifScore });
+      sim.citations += Math.round(tierConfig.ifScore * 1.4);
+
+      document.getElementById('review-modal').classList.add('hidden');
+      sim.isPaused = false;
+      updatePauseUI();
+
+      applySemesterNumbers(-42, 12, 18, -5, 'Accepted');
+      appendLog(
+        semStr,
+        `ACCEPTED · ${tierConfig.label} (IF ${tierConfig.ifScore}) 1저자 게재 승인`,
+        `심사위원들의 호평 속에 원고가 최종 승인되었습니다! 누적 1저자 논문 ${sim.papers.length}편을 달성했습니다.`,
+        'ACCEPTED'
+      );
+
+      advanceTurnAndCheckEvents(semStr, 'ACCEPTED');
+    }
+
+    function resolveRebuttal(strategy) {
+      const { tierConfig, verdict } = sim.pendingReview;
+      const semStr = formatSem(sim.currentSem);
+
+      document.getElementById('review-modal').classList.add('hidden');
+      sim.isPaused = false;
+      updatePauseUI();
+
+      if (strategy === 'EXTRA_EXP') {
+        const success = Math.random() < (verdict === 'MAJOR REVISION' ? 0.82 : 0.48);
+        if (success) {
+          sim.papers.push({ tier: tierConfig.label, ifScore: tierConfig.ifScore });
+          sim.citations += Math.round(tierConfig.ifScore * 1.3);
+          applySemesterNumbers(-40, -14, 16, -8, 'Accepted');
+          appendLog(
+            semStr,
+            `REBUTTAL SUCCESS · 추가 실험 돌파로 ${tierConfig.label} 최종 승인`,
+            `Reviewer #2가 요구한 추가 데이터를 밤샘 실험으로 완벽히 제출해 최종 Accept를 받아냈습니다!`,
+            'ACCEPTED'
+          );
+          advanceTurnAndCheckEvents(semStr, 'ACCEPTED');
+        } else {
+          applySemesterNumbers(-15, -18, -5, -6, 'Rejected');
+          appendLog(
+            semStr,
+            `REJECTED · 추가 실험 제출에도 불구 최종 게재 거절`,
+            `수주간의 추가 실험에도 Reviewer #3의 반대를 넘지 못해 최종 Reject 되었습니다. 타 저널 재투고가 필요합니다.`,
+            'REJECTED'
+          );
+          advanceTurnAndCheckEvents(semStr, 'REJECTED');
+        }
+      } else if (strategy === 'LOGIC_REBUTTAL') {
+        const success = Math.random() < (0.35 + sim.trust * 0.004);
+        if (success) {
+          sim.papers.push({ tier: tierConfig.label, ifScore: tierConfig.ifScore });
+          sim.citations += Math.round(tierConfig.ifScore * 1.2);
+          applySemesterNumbers(-38, -5, 14, -2, 'Accepted');
+          appendLog(
+            semStr,
+            `REBUTTAL ACCEPTED · 논리적 반박 서한 적중 (${tierConfig.label})`,
+            `치밀한 통계 분석과 문헌 근거로 작성한 Rebuttal Letter가 편집위원장을 설득해 최종 게재 승인되었습니다!`,
+            'ACCEPTED'
+          );
+          advanceTurnAndCheckEvents(semStr, 'ACCEPTED');
+        } else {
+          applySemesterNumbers(-12, -12, -3, 0, 'Rejected');
+          appendLog(
+            semStr,
+            `REJECTED · Rebuttal 설득 실패 및 최종 거절`,
+            `심사위원단이 추가 실험 없이는 주장을 받아들일 수 없다며 최종 거절을 통보했습니다.`,
+            'REJECTED'
+          );
+          advanceTurnAndCheckEvents(semStr, 'REJECTED');
+        }
+      } else if (strategy === 'TRANSFER_DOWN') {
+        const loweredIF = Number(Math.max(2.4, tierConfig.ifScore * 0.45).toFixed(1));
+        sim.papers.push({ tier: 'Transfer SCIE 저널', ifScore: loweredIF });
+        sim.citations += Math.round(loweredIF * 1.1);
+        applySemesterNumbers(-35, -3, 8, -2, 'Accepted');
+        appendLog(
+          semStr,
+          `TRANSFER ACCEPTED · 자매/중견 SCIE 저널 (IF ${loweredIF}) 신속 출판`,
+          `소모적인 재심사 대신 심사평을 보완해 하위 티어 저널로 Transfer 투고하여 빠르게 1저자 실적을 확보했습니다.`,
+          'ACCEPTED'
+        );
+        advanceTurnAndCheckEvents(semStr, 'ACCEPTED');
+      }
+    }
+
+    function executeDirectAutoPaper() {
+      const semStr = formatSem(sim.currentSem);
+      const ifScore = Number((6.5 + Math.random() * 5).toFixed(1));
+      if (Math.random() < 0.55) {
+        sim.papers.push({ tier: 'Tier 2 전문 저널', ifScore });
+        sim.citations += Math.round(ifScore * 1.2);
+        applySemesterNumbers(-40, 8, 12, -4, 'Accepted');
+        appendLog(semStr, `ACCEPTED · 자동 투고 논문 게재 승인 (IF ${ifScore})`, `자동 진행 프로토콜로 투고한 원고가 승인되었습니다.`, 'ACCEPTED');
+      } else {
+        applySemesterNumbers(-12, -10, -2, -2, 'Rejected');
+        appendLog(semStr, `REJECTED · 논문 게재 거절 및 보완`, `심사위원 코멘트를 반영해 데이터를 보강합니다.`, 'REJECTED');
+      }
+      advanceTurnAndCheckEvents(semStr, 'INFO');
+    }
+
+    // =========================================================
+    // AI4Science 융합 피벗 & 감정적 체크포인트 모달
+    // =========================================================
+    function openPivotModal() {
+      sim.isPaused = true;
+      updatePauseUI();
+      document.getElementById('pivot-modal').classList.remove('hidden');
+    }
+
+    function applyPivotChoice(acceptPivot) {
+      document.getElementById('pivot-modal').classList.add('hidden');
+      sim.isPaused = false;
+      updatePauseUI();
+
+      const semStr = formatSem(sim.currentSem - 1);
+      if (acceptPivot) {
+        sim.isPivotedAI = true;
+        sim.progress = Math.min(100, sim.progress + 14);
+        sim.trajectory[sim.trajectory.length - 1].marker = 'AI Pivot';
+        appendLog(
+          semStr,
+          'PIVOT · 화학·반도체 × AI4Science 융합 트랙 전환',
+          '기존 실험 데이터에 머신러닝 물성·공정 예측 모델을 결합하여 연구 생산성과 졸업 후 시장 가치를 한 단계 끌어올렸습니다.',
+          'GRANT'
+        );
+      } else {
+        sim.trust = Math.min(100, sim.trust + 10);
+        appendLog(
+          semStr,
+          'FOCUS · 정통 원천 실험 연구 심화',
+          '유행에 흔들리지 않고 기존 실험 방법론의 깊이를 파고들기로 결정하며 지도교수의 두터운 신임을 얻었습니다.',
+          'INFO'
+        );
+      }
+      updateAllMetricsUI();
+      renderFig1Chart();
+    }
+
+    function detectCheckpoint(completedSem, badge) {
+      if (completedSem === 1 && !sim.triggeredCheckpoints.has('FIRST_SEM')) {
+        sim.triggeredCheckpoints.add('FIRST_SEM');
+        return {
+          badge: 'M1-1 MILESTONE',
+          title: '첫 학기 랩미팅과 논문 세미나를 마치며',
+          desc: '낯선 장비와 쏟아지는 영어 논문 속에서 첫 학기를 버텨냈습니다. 대학원생으로서 남기는 첫 번째 한 줄 연구 노트입니다.'
+        };
+      }
+      if (badge === 'REJECTED' && !sim.triggeredCheckpoints.has('FIRST_REJECT')) {
+        sim.triggeredCheckpoints.add('FIRST_REJECT');
+        return {
+          badge: 'REVIEWER #2',
+          title: '첫 논문 리젝 통보를 받은 새벽의 연구실',
+          desc: '수개월의 노력이 거절당하는 차가운 메일 앞에서도 연구자는 다시 원인을 찾습니다. 지금 이 순간의 마음을 기록해 두세요.'
+        };
+      }
+      if (sim.setup.degree === 'PHD' && completedSem === 5 && !sim.triggeredCheckpoints.has('QUAL_EXAM')) {
+        sim.triggeredCheckpoints.add('QUAL_EXAM');
+        return {
+          badge: 'QUALIFYING EXAM',
+          title: '박사과정 자격시험(Qual) 통과 및 반환점',
+          desc: '이제는 단순한 실험 수행자를 넘어 독립적인 연구 주제를 설계하는 박사 후보생(Ph.D. Candidate)으로 들어섭니다.'
+        };
+      }
+      if (completedSem === sim.maxSemesters - 1 && !sim.triggeredCheckpoints.has('PRE_DEFENSE')) {
+        sim.triggeredCheckpoints.add('PRE_DEFENSE');
+        return {
+          badge: 'THESIS DEFENSE',
+          title: '학위논문 심사(Defense)를 앞둔 마지막 관문',
+          desc: '학위 과정을 마무리하는 마지막 학기만 남았습니다. 지금까지 버텨온 스스로에게 한 줄 메모를 남겨주세요.'
+        };
+      }
+      return null;
+    }
+
+    function openCheckpointModal(cp, semStr) {
+      sim.isPaused = true;
+      updatePauseUI();
+      document.getElementById('cp-badge').textContent = cp.badge;
+      document.getElementById('cp-sem').textContent = semStr;
+      document.getElementById('cp-title').textContent = cp.title;
+      document.getElementById('cp-desc').textContent = cp.desc;
+      document.getElementById('cp-input').value = '';
+      document.getElementById('checkpoint-modal').classList.remove('hidden');
+    }
+
+    function submitCheckpoint() {
+      const txt = document.getElementById('cp-input').value.trim();
+      const semStr = document.getElementById('cp-sem').textContent;
+      if (txt) {
+        sim.labNotes.push({ sem: semStr, text: txt });
+      }
+      document.getElementById('checkpoint-modal').classList.add('hidden');
+      sim.isPaused = false;
+      updatePauseUI();
+
+      if (sim.currentSem > sim.maxSemesters) {
+        finishSimulation(false);
+      }
+    }
+
+    // =========================================================
+    // 실시간 SVG 논문 Figure 1 궤적 그래프 렌더링
+    // =========================================================
+    function renderFig1Chart() {
+      const svgW = 405;
+      const startX = 34;
+      const plotW = svgW - startX;
+      const maxS = sim.maxSemesters;
+
+      const xGrid = document.getElementById('fig1-grid-x');
+      xGrid.innerHTML = '';
+      for (let s = 1; s <= maxS; s++) {
+        const x = startX + (s / maxS) * plotW;
+        xGrid.innerHTML += `<line x1="${x}" y1="20" x2="${x}" y2="125" stroke="#F3F4F6" />`;
+        if (maxS <= 5 || s % 2 === 0 || s === 1) {
+          xGrid.innerHTML += `<text x="${x}" y="138" text-anchor="middle" font-size="8" fill="#71717A" font-family="JetBrains Mono">S${s}</text>`;
+        }
+      }
+
+      const progPts = [];
+      const mentPts = [];
+      const markersEl = document.getElementById('fig1-markers');
+      markersEl.innerHTML = '';
+
+      sim.trajectory.forEach(pt => {
+        const x = startX + (pt.sem / maxS) * plotW;
+        const yP = 125 - (pt.progress / 100) * 105;
+        const yM = 125 - (pt.mental / 100) * 105;
+        progPts.push(`${x.toFixed(1)},${yP.toFixed(1)}`);
+        mentPts.push(`${x.toFixed(1)},${yM.toFixed(1)}`);
+
+        if (pt.marker) {
+          const color = pt.marker === 'Accepted' ? '#047857' : pt.marker === 'Rejected' ? '#B91C1C' : '#1D4ED8';
+          markersEl.innerHTML += `
+            <circle cx="${x}" cy="${yP}" r="3.5" fill="${color}" stroke="#FFFFFF" stroke-width="1" />
+            <text x="${x}" y="${Math.max(12, yP - 6)}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="${color}" font-family="JetBrains Mono">${pt.marker}</text>
+          `;
+        }
+      });
+
+      document.getElementById('fig1-line-progress').setAttribute('points', progPts.join(' '));
+      document.getElementById('fig1-line-mental').setAttribute('points', mentPts.join(' '));
+    }
+
+    // UI 전체 동기화
+    function updateAllMetricsUI() {
+      const dispSem = Math.min(sim.currentSem, sim.maxSemesters);
+      document.getElementById('hud-semester').textContent = formatSem(dispSem);
+      document.getElementById('hud-sem-progress').textContent = `${dispSem} / ${sim.maxSemesters} 학기`;
+      const ifTotal = sim.papers.reduce((s, p) => s + p.ifScore, 0).toFixed(1);
+      document.getElementById('hud-paper-counter').textContent = `1저자 논문: ${sim.papers.length}편 (IF ${ifTotal}) · 피인용 ${sim.citations}회`;
+
+      document.getElementById('val-progress').textContent = `${sim.progress}%`;
+      document.getElementById('bar-progress').style.width = `${sim.progress}%`;
+
+      document.getElementById('val-mental').textContent = `${sim.mental}%`;
+      const barM = document.getElementById('bar-mental');
+      barM.style.width = `${sim.mental}%`;
+      if (sim.mental < 30) {
+        barM.className = 'h-full bg-crimsonSig transition-all duration-300';
+        document.getElementById('val-mental').className = 'font-mono font-bold text-crimsonSig';
+      } else if (sim.mental < 55) {
+        barM.className = 'h-full bg-amberSig transition-all duration-300';
+        document.getElementById('val-mental').className = 'font-mono font-bold text-amberSig';
+      } else {
+        barM.className = 'h-full bg-emeraldSig transition-all duration-300';
+        document.getElementById('val-mental').className = 'font-mono font-bold text-emeraldSig';
+      }
+
+      document.getElementById('val-trust').textContent = `${sim.trust}%`;
+      document.getElementById('bar-trust').style.width = `${sim.trust}%`;
+      document.getElementById('val-grant').textContent = `${sim.grant}%`;
+      document.getElementById('bar-grant').style.width = `${sim.grant}%`;
+
+      // 기회비용 UI
+      document.getElementById('val-monthly-stipend').textContent = `현재 월 ${sim.monthlyStipend}만 원`;
+      document.getElementById('val-cum-stipend').textContent = `${sim.cumStipendMan.toLocaleString()}만 원`;
+      document.getElementById('val-cum-bs').textContent = `${sim.cumBsIncomeMan.toLocaleString()}만 원`;
+      const gap = sim.cumStipendMan - sim.cumBsIncomeMan;
+      document.getElementById('val-opp-gap').textContent = `${gap.toLocaleString()}만 원`;
+    }
+
+    function appendLog(semStr, title, body, badge) {
+      const container = document.getElementById('eln-log');
+      const div = document.createElement('div');
+      const badgeColor = {
+        INFO: 'bg-subtleBg text-inkMuted border-borderLine',
+        ACCEPTED: 'bg-emeraldSig text-white border-emeraldSig',
+        REJECTED: 'bg-crimsonSig text-white border-crimsonSig',
+        GRANT: 'bg-cobalt/10 text-cobalt border-cobalt/30',
+        REST: 'bg-emeraldSig/10 text-emeraldSig border-emeraldSig/30'
+      }[badge] || 'bg-subtleBg text-inkMuted border-borderLine';
+
+      div.className = 'p-3.5 rounded border border-borderLine bg-paper/75 fade-in space-y-1';
+      div.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-[11px] font-bold text-cobalt">${semStr}</span>
+          <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-sm border ${badgeColor}">${badge}</span>
+        </div>
+        <div class="text-xs sm:text-sm font-bold text-ink">${title}</div>
+        <p class="text-xs text-inkMuted leading-relaxed">${body}</p>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function togglePause() {
+      sim.isPaused = !sim.isPaused;
+      updatePauseUI();
+    }
+    function updatePauseUI() {
+      document.getElementById('pause-icon').textContent = sim.isPaused ? '▶' : '⏸';
+      document.getElementById('pause-text').textContent = sim.isPaused ? '재개' : '일시정지';
+    }
+    function toggleSpeed() {
+      sim.speed = sim.speed === 1 ? 2 : 1;
+      document.getElementById('btn-speed').textContent = `${sim.speed}x`;
+      startAutoTimer();
+    }
+    function toggleAutoAdvance() {
+      sim.autoAdvance = !sim.autoAdvance;
+      if (sim.autoAdvance) sim.isPaused = false;
+      updateAutoUI();
+      updatePauseUI();
+    }
+    function updateAutoUI() {
+      const dot = document.getElementById('auto-dot');
+      const lbl = document.getElementById('auto-label');
+      if (sim.autoAdvance) {
+        dot.className = 'w-2 h-2 rounded-full bg-emeraldSig animate-ping';
+        lbl.textContent = '자동 진행 ON';
+        lbl.className = 'text-emeraldSig font-semibold';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-inkLight';
+        lbl.textContent = '자동 진행 OFF';
+        lbl.className = 'text-inkMuted';
+      }
+    }
+
+    // =========================================================
+    // 엔딩: ACADEMIC CV & EMPIRICAL BENCHMARK REPORT
+    // =========================================================
+    function finishSimulation(isDropout) {
+      if (sim.timer) {
+        clearInterval(sim.timer);
+        sim.timer = null;
+      }
+
+      const m = sim.activeMajor;
+      const ifSum = Number(sim.papers.reduce((s, p) => s + p.ifScore, 0).toFixed(1));
+      const tenYearCitations = sim.citations * 3 + Math.round(ifSum * 4.5);
+      const completedSem = Math.min(sim.currentSem, sim.maxSemesters);
+      const actualYears = Number((completedSem * 0.5).toFixed(1));
+      const oppGapMan = sim.cumStipendMan - sim.cumBsIncomeMan;
+
+      let careerTitle = '';
+      let badgeText = 'DEGREE CONFERRED';
+      let abstractText = '';
+      let postAnnualSalaryMan = m.msStartSalaryMan;
+      let percentileText = '';
+
+      if (isDropout) {
+        careerTitle = sim.setup.degree === 'PHD' ? '박사 수료/중퇴 · IT·데이터 엔지니어 전향' : '석사 중퇴 · 기술 스타트업 매니저';
+        badgeText = 'WITHDRAWN · CAREER PIVOT';
+        postAnnualSalaryMan = 4800;
+        abstractText = `극심한 연구 소진 이후 학위 취득 대신 건강과 새로운 직무 트랙을 선택했습니다. 국내 이공계 대학원 중도탈락률 통계(약 ${m.dropoutRate})에 해당하는 경로지만, 연구실에서 익힌 데이터 분석 역량은 산업 현장에서 즉시 전력으로 발휘되었습니다.`;
+        percentileText = `KISTEP 통계 기준 국내 이공계 대학원생 중 약 ${m.dropoutRate}가 학업 중단·전향을 선택합니다. 연구실 밖에서도 전공 도메인 역량은 유효한 자산입니다.`;
+      } else if (sim.setup.degree === 'MS') {
+        if (sim.papers.length >= 2) {
+          careerTitle = `이학/공학석사 (M.S.) · 해외/국내 최상위 박사과정(Ph.D.) 진학`;
+          postAnnualSalaryMan = 3400;
+          abstractText = `석사 ${completedSem}학기 만에 1저자 논문 ${sim.papers.length}편(누적 IF ${ifSum})을 출판하는 탁월한 연구 역량을 입증했습니다. 지도교수의 전폭적인 추천 속에 최상위 박사과정 장학생으로 진학하며 본격적인 연구자의 길을 걷습니다.`;
+          percentileText = `국내 이공계 석사 평균 취득 기간(${m.avgMsYears}년) 내 1저자 논문 2편 이상 출판은 상위 8% 이내의 최우수 연구 실적에 해당합니다.`;
+        } else {
+          careerTitle = `이학/공학석사 (M.S.) · ${sim.isPivotedAI ? 'AI 융합 기술기업 R&D 연구원' : '주요 대기업·중견기업 R&D 연구원'}`;
+          postAnnualSalaryMan = sim.isPivotedAI ? m.msStartSalaryMan + 600 : m.msStartSalaryMan;
+          abstractText = `석사 과정을 무사히 마치고 산업계 R&D 연구원으로 사회에 첫발을 내디뎠습니다. 실무 실험 데이터와 문제 해결 능력을 인정받아 전공 분야 핵심 연구개발 부서에서 활약하고 있습니다.`;
+          percentileText = `${m.name} 석사 졸업생의 약 ${m.corpRate}가 민간기업 R&D 및 엔지니어링 직군으로 진출합니다.`;
+        }
+      } else {
+        // 석박사 통합 과정
+        if (sim.papers.length >= 3 && ifSum >= 25) {
+          careerTitle = `공학/이학박사 (Ph.D.) · 국공립 출연연 선임연구원 / 대학 조교수 임용`;
+          postAnnualSalaryMan = 7200;
+          abstractText = `총 ${sim.papers.length}편의 1저자 논문(누적 IF ${ifSum})을 출판하며 학계에서 주목받는 신진 연구자로 성장했습니다. 박사후연구원(Post-Doc)을 거쳐 치열한 경쟁을 뚫고 정출연 선임연구원 및 대학 전임교원으로 임용되었습니다.`;
+          percentileText = `KISTEP 추적조사 기준 ${m.name} 박사 취득자 중 학계·정출연에 잔류하는 비율은 약 ${m.acadRemainRate}입니다. 평균 취득 기간(${m.avgPhdYears}년) 대비 상위 12% 속도로 학위를 마쳤습니다.`;
+        } else if (sim.papers.length >= 2 || sim.isPivotedAI) {
+          careerTitle = `공학/이학박사 (Ph.D.) · ${sim.isPivotedAI ? 'AI4Science 선행기술 수석연구원 / 딥테크 창업' : '글로벌 대기업 R&D 책임연구원'}`;
+          postAnnualSalaryMan = sim.isPivotedAI ? m.phdStartSalaryMan + 700 : m.phdStartSalaryMan;
+          abstractText = `치열한 피어 리뷰와 실험실의 밤샘을 통과해 박사 학위를 취득했습니다. ${sim.isPivotedAI ? '도메인 지식과 AI 모델링을 결합한 희소 역량을 인정받아 빅테크·대기업 선행기술연구소 수석급으로 스카우트되었습니다.' : '원천 기술에 대한 깊은 이해를 바탕으로 대기업 핵심 R&D 센터에서 차세대 양산 기술을 주도하고 있습니다.'}`;
+          percentileText = `${m.name} 박사 학위자의 민간기업 R&D 진출 비율(${m.corpRate}) 핵심 트랙이며, 박사 평균 취득 기간(${m.avgPhdYears}년) 대비 상위 24% 이내로 졸업했습니다.`;
+        } else {
+          careerTitle = `박사 수료 (ABD) · 기술컨설팅·특허·데이터 분석 전문가`;
+          badgeText = 'ABD · SPECIALIST TRACK';
+          postAnnualSalaryMan = 6100;
+          abstractText = `SCI 졸업 요건의 문턱에서 박사 수료(ABD) 상태로 연구실을 나왔지만, 5년간 축적한 논문 독해력과 프로젝트 설계 역량을 살려 기술기획·데이터 컨설팅 분야에서 안정적인 커리어를 구축했습니다.`;
+          percentileText = `국내 이공계 박사과정 진입자 중 약 15~18%가 수료 후 산업계 전문직으로 전환합니다.`;
+        }
+      }
+
+      // 10년 누적 소득 손익분기점 계산 (초봉 격차 연 2,400~3,500만 원 가정)
+      const annualAdvantage = Math.max(1200, postAnnualSalaryMan - 5600);
+      const breakEvenYears = oppGapMan >= 0
+        ? '졸업 즉시 추월'
+        : `졸업 후 약 ${Math.min(12.5, Math.abs(oppGapMan) / annualAdvantage).toFixed(1)}년 차`;
+
+      const incomeBenchText = oppGapMan >= 0
+        ? `재학 중 산학 과제 인건비 덕분에 학부 취업 동기 대비 소득 격차가 발생하지 않았으며, 졸업 직후 초봉(${postAnnualSalaryMan.toLocaleString()}만 원)으로 생애 누적 소득을 즉시 앞섭니다.`
+        : `재학 기간 동안 학부 취업 동기 대비 ${Math.abs(oppGapMan).toLocaleString()}만 원의 누적 기회비용이 발생했으나, 졸업 후 연봉(${postAnnualSalaryMan.toLocaleString()}만 원) 상승 곡선을 따라 ${breakEvenYears}에 생애 누적 소득 손익분기점을 돌파합니다.`;
+
+      // 동기 4인 생성
+      sim.cohort = generateCohortPeers(m);
+
+      // 최종 리포트 객체
+      sim.finalReport = {
+        id: Date.now(),
+        majorName: m.name,
+        labName: sim.labName,
+        advisorName: sim.activeAdvisor.name,
+        degree: sim.setup.degree,
+        title: careerTitle,
+        badgeText,
+        actualYears,
+        papersCount: sim.papers.length,
+        ifSum,
+        citations: tenYearCitations,
+        oppGapMan,
+        breakEvenYears,
+        postAnnualSalaryMan,
+        abstractText,
+        notes: sim.labNotes,
+        epitaph: '',
+        savedAt: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      };
+
+      saveToArchive(sim.finalReport);
+
+      // DOM 채우기
+      document.getElementById('end-title').textContent = careerTitle;
+      document.getElementById('end-subtitle').textContent = `전공: ${m.name} | 연구실: ${sim.labName} | 지도교수: ${sim.activeAdvisor.name}`;
+      document.getElementById('end-badge').textContent = badgeText;
+      document.getElementById('end-badge').className = isDropout
+        ? 'inline-block font-mono text-xs font-bold px-3 py-1 rounded-sm bg-amberSig text-white'
+        : 'inline-block font-mono text-xs font-bold px-3 py-1 rounded-sm bg-emeraldSig text-white';
+      document.getElementById('end-duration').textContent = `재학 기간: ${completedSem}학기 (${actualYears}년)`;
+      document.getElementById('end-abstract').textContent = abstractText;
+
+      document.getElementById('end-stat-papers').textContent = `${sim.papers.length}편 (IF ${ifSum})`;
+      document.getElementById('end-stat-citations').textContent = `${tenYearCitations}회`;
+      document.getElementById('end-stat-oppcost').textContent = `${oppGapMan.toLocaleString()}만 원`;
+      document.getElementById('end-stat-breakeven').textContent = breakEvenYears;
+
+      document.getElementById('bench-percentile').textContent = percentileText;
+      document.getElementById('bench-income').textContent = incomeBenchText;
+
+      // 사용자 개인 프로파일 비교
+      const metaBox = document.getElementById('end-user-meta-box');
+      if (sim.setup.userMeta) {
+        metaBox.classList.remove('hidden');
+        document.getElementById('end-user-meta-text').textContent = sim.setup.userMeta;
+      } else {
+        metaBox.classList.add('hidden');
+      }
+
+      // 기록된 연구 노트
+      const notesBox = document.getElementById('end-notes-box');
+      const notesList = document.getElementById('end-notes-list');
+      if (sim.labNotes.length > 0) {
+        notesBox.classList.remove('hidden');
+        notesList.innerHTML = sim.labNotes.map(n => `
+          <div class="bg-paper border-l-2 border-cobalt px-3.5 py-2 rounded-r">
+            <span class="font-mono text-[10px] font-bold text-cobalt block">${n.sem}</span>
+            <p class="font-serif text-xs sm:text-sm text-ink mt-0.5">“${n.text}”</p>
+          </div>
+        `).join('');
+      } else {
+        notesBox.classList.add('hidden');
+      }
+
+      document.getElementById('end-epitaph-input').value = '';
+      document.getElementById('end-epitaph-saved').classList.add('hidden');
+
+      // 동기 4인 카드 렌더링
+      document.getElementById('cohort-grid').innerHTML = sim.cohort.map((p, idx) => `
+        <div class="bg-card border border-borderLine rounded-md p-4 shadow-xs flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between border-b border-borderLine pb-2">
+            <div>
+              <span class="font-mono text-[10px] text-inkLight block">COHORT #0${idx + 1}</span>
+              <span class="text-sm font-bold text-ink">${p.name} · ${p.degree}</span>
+            </div>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded-sm bg-subtleBg text-ink border border-borderLine">${p.statShare}</span>
+          </div>
+          <p class="text-xs text-inkMuted leading-relaxed">${p.desc}</p>
+          <div class="font-mono text-[11px] text-cobalt font-semibold pt-1">현재 소속: ${p.role}</div>
+        </div>
+      `).join('');
+
+      switchScreen('screen-ending');
+    }
+
+    function generateCohortPeers(majorObj) {
+      const peers = [
+        {
+          name: '김*현 동기',
+          degree: '공학박사',
+          statShare: `민간기업 R&D (${majorObj.corpRate})`,
+          role: '국내 대표 반도체·배터리 대기업 선행연구소 수석연구원',
+          desc: '대학원 시절 밤샘 실험과 공정 트러블슈팅 경험을 살려 대기업 핵심 R&D 센터에 입사했습니다. 높은 연봉과 성과급을 받으며 양산 기술 고도화를 이끌고 있습니다.'
+        },
+        {
+          name: '이*서 동기',
+          degree: '이학박사',
+          statShare: `학계·정출연 (${majorObj.acadRemainRate})`,
+          role: '해외 Post-Doc 후 정부출연연구소 선임연구원',
+          desc: '졸업 후 2년 반 동안 해외 명문 연구소에서 박사후연구원을 거치며 1저자 논문을 추가 출판했고, 국책 출연연 정규직 선임연구원으로 임용되었습니다.'
+        },
+        {
+          name: '박*준 동기',
+          degree: '공학석사',
+          statShare: 'IT·데이터 직무전환 (15.0%)',
+          role: '판교 테크기업 AI 데이터 사이언티스트 / 기술 PM',
+          desc: '석사 졸업 후 실험실 대신 데이터 분석과 Python 모델링 역량을 살려 IT 기업으로 직무를 전환했습니다. 공학 백그라운드 덕분에 프로덕트 기획에서 두각을 나타냅니다.'
+        },
+        {
+          name: '최*아 동기',
+          degree: '박사 수료',
+          statShare: '딥테크 창업·전문직 (7.2%)',
+          role: 'AI 소재·공정 솔루션 스타트업 공동창업자 (CTO)',
+          desc: '연구실 특허 알고리즘을 상용화하기 위해 동문들과 스타트업을 창업했습니다. 시리즈 A 투자를 유치하며 산업 현장의 난제를 푸는 데 도전하고 있습니다.'
+        },
+        {
+          name: '정*우 동기',
+          degree: '석사 중퇴',
+          statShare: `중도탈락·전향 (${majorObj.dropoutRate})`,
+          role: '특허법인 이공계 전문 변리사 / 기술심사관',
+          desc: '3학기 차에 적성이 맞지 않음을 깨닫고 과감히 연구실을 나와 변리사 시험에 합격했습니다. 대학원에서 읽은 수많은 논문과 실험 경험이 기술 명세서 작성에 큰 힘이 되고 있습니다.'
+        }
+      ];
+      return peers.sort(() => Math.random() - 0.5).slice(0, 4);
+    }
+
+    // 졸업 소회 저장
+    function saveEndingComment() {
+      const val = document.getElementById('end-epitaph-input').value.trim();
+      if (!val || !sim.finalReport) {
+        showToast('먼저 남길 코멘트를 입력해 주세요.');
+        return;
+      }
+      sim.finalReport.epitaph = val;
+      const list = getArchiveList();
+      const idx = list.findIndex(x => x.id === sim.finalReport.id);
+      if (idx !== -1) {
+        list[idx].epitaph = val;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+      document.getElementById('end-epitaph-saved').classList.remove('hidden');
+      showToast('Lab Drawer 아카이브 CV에 코멘트가 저장되었습니다.');
+    }
+
+    // =========================================================
+    // HTML5 Canvas 기반 Academic CV PNG 이미지 내보내기
+    // =========================================================
+    function exportCVAsPNG() {
+      if (!sim.finalReport) return;
+      const r = sim.finalReport;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 720;
+      const ctx = canvas.getContext('2d');
+
+      // 배경 (논문 오프화이트 #FAF9F6)
+      ctx.fillStyle = '#FAF9F6';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 미세 모눈선
+      ctx.strokeStyle = 'rgba(209, 213, 219, 0.45)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 30) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 30) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      // 외곽 카드 프레임
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(48, 44, 984, 632);
+      ctx.strokeStyle = '#18181B';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(48, 44, 984, 632);
+
+      // 상단 배지 & 헤더
+      ctx.fillStyle = '#18181B';
+      ctx.fillRect(80, 76, 170, 30);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 15px monospace';
+      ctx.fillText('LAB NOTE #404', 96, 96);
+
+      ctx.fillStyle = '#1D4ED8';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText('CURRICULUM VITAE & EMPIRICAL CAREER REPORT', 270, 96);
+
+      // 타이틀
+      ctx.fillStyle = '#18181B';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(r.title.slice(0, 34), 80, 152);
+
+      ctx.fillStyle = '#52525B';
+      ctx.font = '17px sans-serif';
+      ctx.fillText(`전공: ${r.majorName}  |  연구실: ${r.labName}  |  지도교수: ${r.advisorName}`, 80, 188);
+
+      // 구분선
+      ctx.strokeStyle = '#D1D5DB';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(80, 212); ctx.lineTo(1000, 212); ctx.stroke();
+
+      // 4대 지표 박스
+      const metrics = [
+        { label: '1저자 논문 / IF', val: `${r.papersCount}편 (IF ${r.ifSum})`, color: '#1D4ED8' },
+        { label: '10년 누적 피인용', val: `${r.citations}회`, color: '#18181B' },
+        { label: '졸업 시점 기회비용', val: `${r.oppGapMan.toLocaleString()}만 원`, color: '#B91C1C' },
+        { label: '졸업 후 예상 연봉', val: `${r.postAnnualSalaryMan.toLocaleString()}만 원`, color: '#047857' }
+      ];
+
+      metrics.forEach((m, idx) => {
+        const bx = 80 + idx * 234;
+        const by = 236;
+        ctx.fillStyle = '#FAF9F6';
+        ctx.fillRect(bx, by, 218, 92);
+        ctx.strokeStyle = '#D1D5DB';
+        ctx.strokeRect(bx, by, 218, 92);
+
+        ctx.fillStyle = '#71717A';
+        ctx.font = '13px sans-serif';
+        ctx.fillText(m.label, bx + 16, by + 30);
+
+        ctx.fillStyle = m.color;
+        ctx.font = 'bold 21px monospace';
+        ctx.fillText(m.val, bx + 16, by + 68);
+      });
+
+      // 동기 4인 요약 섹션
+      ctx.fillStyle = '#18181B';
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText('같은 학기 입학 동기 4인의 10년 후 추적 요약', 80, 375);
+
+      sim.cohort.forEach((peer, i) => {
+        const py = 405 + i * 44;
+        ctx.fillStyle = '#F3F2EE';
+        ctx.fillRect(80, py - 22, 920, 34);
+        ctx.fillStyle = '#1D4ED8';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(`#0${i + 1} ${peer.name} (${peer.degree})`, 94, py);
+
+        ctx.fillStyle = '#18181B';
+        ctx.font = '14px sans-serif';
+        ctx.fillText(`→ ${peer.role}`, 310, py);
+      });
+
+      // 하단 코멘트 및 출처
+      if (r.epitaph) {
+        ctx.fillStyle = '#18181B';
+        ctx.font = 'italic 16px serif';
+        ctx.fillText(`“${r.epitaph}”`, 80, 610);
+      }
+
+      ctx.fillStyle = '#71717A';
+      ctx.font = '12px monospace';
+      ctx.fillText('Empirical Data Source: KISTEP · KEDI · NRF BK21 FOUR · LAB NOTE #404', 80, 648);
+
+      // 다운로드 트리거
+      const link = document.createElement('a');
+      link.download = `LAB_NOTE_404_CV_${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Academic CV 결과 카드 이미지(PNG)가 저장되었습니다.');
+    }
+
+    // 요약 텍스트 복사 (iframe 호환 execCommand)
+    function copyCVText() {
+      if (!sim.finalReport) return;
+      const r = sim.finalReport;
+      const cohortStr = sim.cohort.map((p, i) => `  ${i + 1}. ${p.name}(${p.degree}) — ${p.role}`).join('\n');
+      const text = [
+        `[LAB NOTE #404 · 이공계 대학원생 인생 시뮬레이션 (Empirical Edition)]`,
+        `최종 진로: ${r.title}`,
+        `전공/연구실: ${r.majorName} · ${r.labName} (${r.advisorName})`,
+        `연구 실적: 1저자 논문 ${r.papersCount}편 (IF ${r.ifSum}) / 10년 피인용 ${r.citations}회`,
+        `기회비용 분석: 졸업 시점 격차 ${r.oppGapMan.toLocaleString()}만 원 (${r.breakEvenYears} 손익분기)`,
+        r.epitaph ? `연구자 한마디: "${r.epitaph}"` : null,
+        ``,
+        `같은 학기 입학 동기 4인의 10년 후:`,
+        cohortStr
+      ].filter(Boolean).join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('학술 CV 요약 텍스트가 클립보드에 복사되었습니다.');
+      } catch {
+        showToast('복사에 실패했습니다.');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function switchScreen(id) {
+      ['screen-setup', 'screen-sim', 'screen-ending'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToSetup() {
+      if (sim.timer) {
+        clearInterval(sim.timer);
+        sim.timer = null;
+      }
+      switchScreen('screen-setup');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2600);
+    }
+
+    // =========================================================
+    // localStorage Lab Drawer 관리
+    // =========================================================
+    function getArchiveList() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveToArchive(report) {
+      const list = getArchiveList();
+      list.unshift(report);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 40)));
+      updateArchiveCount();
+    }
+
+    function updateArchiveCount() {
+      document.getElementById('archive-count').textContent = getArchiveList().length;
+    }
+
+    function openArchiveModal() {
+      const list = getArchiveList();
+      const container = document.getElementById('archive-list');
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 space-y-1.5">
+            <p class="text-sm font-medium text-inkMuted">아직 Lab Drawer에 보관된 CV가 없습니다.</p>
+            <p class="text-xs text-inkLight">학위 과정을 마치면 이곳에 실증 커리어 리포트가 자동 저장됩니다.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = list.map(item => `
+          <div class="bg-card border border-borderLine rounded p-4 space-y-2 shadow-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-cobalt/10 text-cobalt">${item.majorName}</span>
+                <h4 class="font-serif text-sm sm:text-base font-bold text-ink mt-1">${item.title}</h4>
+              </div>
+              <span class="font-mono text-[10px] text-inkLight shrink-0">${item.savedAt}</span>
+            </div>
+            <p class="text-xs text-inkMuted leading-relaxed">${item.abstractText}</p>
+            <div class="flex flex-wrap gap-3 font-mono text-[11px] text-inkLight pt-1 border-t border-borderLine/60">
+              <span>논문: <strong class="text-ink">${item.papersCount}편 (IF ${item.ifSum})</strong></span>
+              <span>기회비용: <strong class="text-crimsonSig">${item.oppGapMan.toLocaleString()}만</strong></span>
+              <span>예상 연봉: <strong class="text-emeraldSig">${item.postAnnualSalaryMan.toLocaleString()}만</strong></span>
+            </div>
+            ${item.epitaph ? `<p class="font-serif text-xs italic text-ink border-l-2 border-cobalt pl-2.5 pt-0.5">“${item.epitaph}”</p>` : ''}
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('archive-modal').classList.remove('hidden');
+    }
+
+    function closeArchiveModal() {
+      document.getElementById('archive-modal').classList.add('hidden');
+    }
+
+    function clearArchive() {
+      localStorage.removeItem(STORAGE_KEY);
+      updateArchiveCount();
+      openArchiveModal();
+      showToast('Lab Drawer 아카이브가 비워졌습니다.');
+    }
+  </script>
+</body>
+</html>
