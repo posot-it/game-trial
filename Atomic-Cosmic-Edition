@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>원자 하나의 일생 — 1in8b: Cosmic Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR, Noto Serif KR, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0E1015',
+            surface: '#151821',
+            surfaceHover: '#1B1F2B',
+            borderSubtle: '#232732',
+            textMain: '#EAE6DF',
+            textMuted: '#8E929B',
+            burgundy: '#8C1D3C',
+            burgundyHover: '#A82449',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0E1015;
+      color: #EAE6DF;
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 미세한 우주 배경 입자 효과 */
+    .cosmic-bg {
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(140, 29, 60, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(56, 78, 120, 0.07) 0%, transparent 50%);
+    }
+
+    /* 부드러운 페이드 전환 애니메이션 */
+    .fade-in {
+      animation: fadeIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 원소 기호 카드 미세 맥동 */
+    @keyframes subtlePulse {
+      0%, 100% { box-shadow: 0 0 24px rgba(140, 29, 60, 0.14); }
+      50% { box-shadow: 0 0 36px rgba(140, 29, 60, 0.28); }
+    }
+    .element-glow {
+      animation: subtlePulse 4s ease-in-out infinite;
+    }
+
+    /* 스크롤바 정돈 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0E1015;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #232732;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="cosmic-bg min-h-screen flex flex-col justify-between selection:bg-burgundy selection:text-white">
+
+  <!-- 상단 내비게이션 바 -->
+  <header class="w-full border-b border-borderSubtle/80 bg-obsidian/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <button onclick="resetToStart()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="w-2.5 h-2.5 rounded-full bg-burgundy group-hover:scale-125 transition-transform"></span>
+        <span class="font-serif font-semibold tracking-tight text-sm sm:text-base text-textMain">원자 하나의 일생</span>
+        <span class="hidden sm:inline-block font-mono text-[11px] text-textMuted border border-borderSubtle px-1.5 py-0.5 rounded">1in8b: COSMIC</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openArchiveModal()" class="text-xs sm:text-sm text-textMuted hover:text-textMain border border-borderSubtle hover:border-textMuted/40 bg-surface px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-burgundy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+          </svg>
+          <span>관측 기록함 (<span id="archive-count" class="font-mono text-textMain">0</span>)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
+    <div class="w-full max-w-2xl">
+
+      <!-- ========================================================= -->
+      <!-- 1. 시작 화면 (관측 설정 및 탄생) -->
+      <!-- ========================================================= -->
+      <section id="screen-start" class="fade-in space-y-8">
+        <div class="space-y-3 text-center sm:text-left">
+          <p class="font-mono text-xs tracking-widest uppercase text-burgundy font-medium">COSMIC NUCLEOSYNTHESIS SIMULATOR</p>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-textMain leading-snug">
+            원자 하나의 일생
+          </h1>
+          <p class="text-sm sm:text-base text-textMuted leading-relaxed">
+            우주 원소 존재비 통계로 태어나는 138억 년의 기록.<br class="hidden sm:inline" />
+            당신은 빅뱅의 잔광이나 어느 별의 심장부에서 태어나 지금 이 순간 어딘가에 놓여 있습니다.
+          </p>
+        </div>
+
+        <!-- 탄생 배경 선택 카드 -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="space-y-2.5">
+            <label class="block text-xs font-medium text-textMuted uppercase tracking-wider">1. 탄생 배경 (우주 시점 선택)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="era-selector">
+              <button type="button" data-era="universe" onclick="selectEra('universe')"
+                class="era-btn active text-left p-3.5 rounded-xl border border-burgundy bg-burgundy/10 transition-all">
+                <div class="text-sm font-medium text-textMain">무작위 우주</div>
+                <div class="text-[11px] text-textMuted mt-1 leading-snug">실제 우주 질량 존재비 통계 그대로</div>
+              </button>
+              <button type="button" data-era="bigbang" onclick="selectEra('bigbang')"
+                class="era-btn text-left p-3.5 rounded-xl border border-borderSubtle bg-obsidian/50 hover:border-textMuted/40 transition-all">
+                <div class="text-sm font-medium text-textMain">빅뱅 직후</div>
+                <div class="text-[11px] text-textMuted mt-1 leading-snug">태초의 3분, 수소와 헬륨의 시대</div>
+              </button>
+              <button type="button" data-era="supernova" onclick="selectEra('supernova')"
+                class="era-btn text-left p-3.5 rounded-xl border border-borderSubtle bg-obsidian/50 hover:border-textMuted/40 transition-all">
+                <div class="text-sm font-medium text-textMain">초신성·중성자별</div>
+                <div class="text-[11px] text-textMuted mt-1 leading-snug">격변 속에서 빚어지는 중원소</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-borderSubtle pt-4 space-y-3">
+            <label class="block text-xs font-medium text-textMuted uppercase tracking-wider">2. 관측 옵션</label>
+
+            <!-- 실감 환산 토글 -->
+            <label class="flex items-center justify-between cursor-pointer py-1">
+              <div>
+                <div class="text-sm text-textMain">실감 환산 비유 보기</div>
+                <div class="text-xs text-textMuted">추상적인 존재비(%)를 인체·지구 규모의 직관적 비유로 환산합니다.</div>
+              </div>
+              <input type="checkbox" id="opt-analogy" checked class="sr-only peer" />
+              <div class="w-11 h-6 bg-obsidian border border-borderSubtle rounded-full peer peer-checked:bg-burgundy peer-checked:border-burgundy relative transition-colors shrink-0 ml-3 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-textMain after:w-4 after:h-4 after:rounded-full after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+
+            <!-- 포트폴리오 테스트 모드 토글 -->
+            <label class="flex items-center justify-between cursor-pointer py-1">
+              <div>
+                <div class="text-sm text-textMain flex items-center gap-1.5">
+                  <span>희귀 원소 관측 보정</span>
+                  <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-obsidian border border-borderSubtle text-textMuted">TEST</span>
+                </div>
+                <div class="text-xs text-textMuted">끄면 98% 확률로 수소·헬륨이 나오며, 켜면 규소·탄소·금 등 다양한 원소를 쉽게 체험합니다.</div>
+              </div>
+              <input type="checkbox" id="opt-boost" class="sr-only peer" />
+              <div class="w-11 h-6 bg-obsidian border border-borderSubtle rounded-full peer peer-checked:bg-burgundy peer-checked:border-burgundy relative transition-colors shrink-0 ml-3 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-textMain after:w-4 after:h-4 after:rounded-full after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 시작 CTA 버튼 -->
+        <div class="space-y-3">
+          <button onclick="startSimulation()"
+            class="w-full py-4 px-6 rounded-xl bg-burgundy hover:bg-burgundyHover text-white font-medium text-base tracking-wide shadow-lg shadow-burgundy/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2">
+            <span>새로운 원자 관측하기</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+          <p class="text-center text-xs text-textMuted">
+            모든 관측 기록은 서버가 아닌 현재 브라우저에만 조용히 저장됩니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 2. 여정 진행 화면 (138억 년 타임라인 + 체크포인트) -->
+      <!-- ========================================================= -->
+      <section id="screen-journey" class="hidden fade-in space-y-6">
+        <!-- 상단 원소 아이덴티티 카드 -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-5 flex items-center justify-between gap-4 element-glow">
+          <div class="flex items-center gap-4">
+            <!-- 주기율표 타일 -->
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-obsidian border border-burgundy/60 flex flex-col items-center justify-center shrink-0 relative">
+              <span id="j-number" class="font-mono text-[11px] text-textMuted absolute top-1.5 left-2">1</span>
+              <span id="j-symbol" class="font-serif text-2xl sm:text-3xl font-bold text-textMain">H</span>
+              <span id="j-mass" class="font-mono text-[10px] text-textMuted mt-0.5">1.008</span>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="j-name" class="font-serif text-xl sm:text-2xl font-bold text-textMain">수소</h2>
+                <span id="j-en-name" class="font-mono text-xs text-textMuted">Hydrogen</span>
+              </div>
+              <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                <span id="j-rarity-badge" class="text-xs px-2 py-0.5 rounded-md bg-burgundy/20 border border-burgundy/40 text-textMain">
+                  우주 존재비 73.9%
+                </span>
+                <span id="j-category" class="text-xs text-textMuted">비금속 · 태초의 원소</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 자동 진행 토글 -->
+          <div class="flex flex-col items-end gap-1.5">
+            <button id="btn-auto-flow" onclick="toggleAutoFlow()"
+              class="text-xs px-3 py-1.5 rounded-lg border border-borderSubtle bg-obsidian hover:border-textMuted/50 text-textMuted transition-colors flex items-center gap-1.5">
+              <span id="auto-dot" class="w-2 h-2 rounded-full bg-textMuted"></span>
+              <span id="auto-label">자동 흐름 꺼짐</span>
+            </button>
+            <span class="font-mono text-[11px] text-textMuted" id="j-step-indicator">STAGE 1 / 3</span>
+          </div>
+        </div>
+
+        <!-- 타임라인 로그 컨테이너 -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-5 sm:p-7 space-y-6">
+          <div id="timeline-container" class="space-y-6 relative before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[1px] before:bg-borderSubtle">
+            <!-- JS로 단계별 서사가 동적으로 추가됨 -->
+          </div>
+
+          <!-- 감정적 체크포인트 (Stage 2 완료 후 Stage 3 직전에 등장) -->
+          <div id="checkpoint-box" class="hidden fade-in border-t border-borderSubtle pt-6 space-y-4">
+            <div class="bg-obsidian/80 border border-burgundy/40 rounded-xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center gap-2 text-xs font-mono text-burgundy">
+                <span>CHECKPOINT · 정착 직전의 고요</span>
+              </div>
+              <p class="font-serif text-sm sm:text-base text-textMain leading-relaxed">
+                “138억 년의 어둠과 성간 먼지를 건너 마침내 하나의 물질에 스며들려 합니다.<br />
+                2026년의 세계에 도착하기 전, 이 원자에게 짧은 관측 메모를 남기시겠습니까?”
+              </p>
+              <div class="pt-1">
+                <input type="text" id="checkpoint-note" maxlength="80"
+                  placeholder="예: 억겁의 시간을 건너와 내 손끝에 닿았구나 (선택 사항, 최대 80자)"
+                  class="w-full bg-surface border border-borderSubtle focus:border-burgundy rounded-lg px-3.5 py-2.5 text-sm text-textMain placeholder:text-textMuted/60 focus:outline-none transition-colors" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 하단 진행 버튼 -->
+          <div class="pt-2 flex items-center justify-between gap-3">
+            <button onclick="resetToStart()" class="text-xs text-textMuted hover:text-textMain px-3 py-2 transition-colors">
+              관측 중단
+            </button>
+            <button id="btn-next-stage" onclick="advanceStage()"
+              class="px-5 py-2.5 rounded-xl bg-burgundy hover:bg-burgundyHover text-white text-sm font-medium transition-all flex items-center gap-2">
+              <span id="next-stage-text">다음 시대로 건너뛰기</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 3. 결과 및 비교 화면 (원자 관측소 — 1in8b 추모관 오마주) -->
+      <!-- ========================================================= -->
+      <section id="screen-result" class="hidden fade-in space-y-7">
+        <!-- 메인 원소 일대기 카드 -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-6 sm:p-8 space-y-6 relative overflow-hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-borderSubtle pb-5">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-obsidian border border-burgundy flex flex-col items-center justify-center shrink-0">
+                <span id="r-number" class="font-mono text-[10px] text-textMuted">79</span>
+                <span id="r-symbol" class="font-serif text-2xl font-bold text-textMain">Au</span>
+              </div>
+              <div>
+                <div class="text-xs font-mono text-burgundy uppercase tracking-wider">OBSERVATION RECORD</div>
+                <h2 class="font-serif text-2xl font-bold text-textMain mt-0.5">
+                  <span id="r-name">금</span> <span class="text-base font-normal text-textMuted">(<span id="r-en-name">Gold</span>)</span>
+                </h2>
+                <p id="r-abundance-text" class="text-xs text-textMuted mt-1">우주 질량 존재비 0.00000006%</p>
+              </div>
+            </div>
+
+            <div class="sm:text-right">
+              <span class="inline-block font-mono text-[11px] text-textMuted bg-obsidian border border-borderSubtle px-2.5 py-1 rounded-md">
+                관측 시점: 2026년 현재
+              </span>
+            </div>
+          </div>
+
+          <!-- 3단계 요약 -->
+          <div class="space-y-4 text-sm leading-relaxed">
+            <div>
+              <span class="text-xs font-mono text-textMuted block mb-1">01 · 기원 (NUCLEOSYNTHESIS)</span>
+              <p id="r-origin" class="text-textMain"></p>
+            </div>
+            <div>
+              <span class="text-xs font-mono text-textMuted block mb-1">02 · 성간 유랑 (INTERSTELLAR DRIFT)</span>
+              <p id="r-journey" class="text-textMain"></p>
+            </div>
+            <div class="bg-obsidian/90 border border-burgundy/40 rounded-xl p-4">
+              <span class="text-xs font-mono text-burgundy block mb-1">03 · 2026년 현재 위치</span>
+              <p id="r-destination" class="font-serif text-base text-textMain font-medium"></p>
+            </div>
+          </div>
+
+          <!-- 실감 환산 박스 (옵션 ON일 때 표시) -->
+          <div id="r-analogy-box" class="bg-obsidian/60 border border-borderSubtle rounded-xl p-4 space-y-1.5">
+            <div class="flex items-center gap-1.5 text-xs font-medium text-textMuted">
+              <svg class="w-3.5 h-3.5 text-burgundy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>실감 환산 비유</span>
+            </div>
+            <p id="r-analogy-text" class="text-xs sm:text-sm text-textMain/90 leading-relaxed"></p>
+          </div>
+
+          <!-- 사용자 관측 메모 (입력했을 경우 표시) -->
+          <div id="r-note-box" class="hidden border-l-2 border-burgundy pl-4 py-1">
+            <div class="text-[11px] font-mono text-textMuted">관측자의 한 줄 기록</div>
+            <p id="r-note-text" class="font-serif text-sm text-textMain italic mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- 1in8b 핵심 장치: 같은 순간 우주에서 태어난 다른 원자 4개 -->
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1 px-1">
+            <div>
+              <h3 class="font-serif text-lg font-semibold text-textMain">같은 순간 우주에서 태어난 다른 원자 4개</h3>
+              <p class="text-xs text-textMuted">실제 우주 존재비 확률표로 동시에 생성된 이웃 원자들의 2026년 현재 모습입니다.</p>
+            </div>
+          </div>
+
+          <div id="siblings-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- JS로 4개의 동시 탄생 원자 카드 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 액션 버튼 그룹 -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
+          <button onclick="copyResultToClipboard()"
+            class="w-full sm:w-auto flex-1 py-3 px-4 rounded-xl bg-surface hover:bg-surfaceHover border border-borderSubtle text-textMain text-sm font-medium transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-textMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span>관측 결과 복사하기</span>
+          </button>
+
+          <button onclick="resetToStart()"
+            class="w-full sm:w-auto flex-1 py-3 px-4 rounded-xl bg-burgundy hover:bg-burgundyHover text-white text-sm font-medium transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>다른 원자 다시 관측하기</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 푸터 (1in8b 스타일 안내 및 면책) -->
+  <footer class="w-full border-t border-borderSubtle/60 py-6 px-4 text-center space-y-1.5">
+    <p class="text-xs text-textMuted">
+      이 시뮬레이션은 천체물리학 및 지구화학의 실제 원소 존재비 통계를 바탕으로 재구성한 가상 여정입니다.
+    </p>
+    <p class="font-mono text-[11px] text-textMuted/60">
+      Inspired by 1in8b.life · Prototype 01: Cosmic Nucleosynthesis
+    </p>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- 관측 기록함 모달 (localStorage 저장 내역) -->
+  <!-- ========================================================= -->
+  <div id="archive-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-base font-bold text-textMain">관측 기록함</h3>
+          <p class="text-xs text-textMuted">이 기기에 저장된 역대 원자들의 일생입니다.</p>
+        </div>
+        <button onclick="closeArchiveModal()" class="text-textMuted hover:text-textMain p-1.5 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="archive-list" class="p-5 overflow-y-auto space-y-3 flex-grow">
+        <!-- JS로 기록 목록 렌더링 -->
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-borderSubtle bg-obsidian/50 flex items-center justify-between">
+        <button onclick="clearArchive()" class="text-xs text-red-400/80 hover:text-red-400 transition-colors">
+          기록 전체 비우기
+        </button>
+        <button onclick="closeArchiveModal()" class="text-xs bg-surface border border-borderSubtle hover:border-textMuted/40 text-textMain px-4 py-1.5 rounded-lg">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 (alert() 대체) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-message" class="bg-surface border border-burgundy/60 text-textMain text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xl">
+      클립보드에 복사되었습니다.
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 데이터 및 시뮬레이션 로직 -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * 우주 원소 존재비 및 서사 데이터베이스 (17종 핵심 원소)
+     * - weight: 실제 우주 질량 분율(%) 근사치
+     * - bigbangWeight: 빅뱅 직후 핵합성 비율 가중치
+     * - supernovaWeight: 초신성/중성자별 격변 환경 가중치
+     */
+    const ELEMENTS_DB = [
+      {
+        number: 1, symbol: 'H', name: '수소', enName: 'Hydrogen', mass: '1.008',
+        category: '비금속 · 태초의 원소',
+        abundanceText: '73.9%',
+        rarityLabel: '우주의 압도적 주류 (73.9%)',
+        weight: 73.9, bigbangWeight: 75.0, supernovaWeight: 12.0,
+        origin: '138억 년 전 빅뱅 직후 단 3분 만에 쿼크 수프가 식으며 탄생했습니다. 우주에 존재하는 모든 물질 질량의 약 4분의 3을 차지하는 가장 근원적인 존재입니다.',
+        journey: '태초의 암흑시대를 건너 거대한 분자운을 이루며 수십억 년을 떠돌았습니다. 중력이 주변 가스를 끌어당길 때마다 별을 점화하는 연료가 되었지만, 당신은 중심부로 빨려 들어가지 않고 외곽 성간 가스로 살아남았습니다.',
+        analogy: '지금 당신의 몸을 구성하는 원자 개수의 약 63%가 바로 이 태초의 수소입니다. 당신 안에는 138억 년 된 빅뱅의 파편이 흐르고 있습니다.',
+        destinations: [
+          '오리온 대성운의 차가운 수소 분자운 속에서 새로운 아기 별이 태어나기를 기다리며 떠돌고 있습니다.',
+          '지구 태평양 심해의 물(H₂O) 분자 일부가 되어 수압과 해류를 따라 느리게 순환하고 있습니다.',
+          '목성의 두꺼운 대기 상층부에서 극한의 압력을 견디며 거대한 소용돌이를 함께 돌고 있습니다.',
+          '어느 인간 혈액 속 물 분자의 한쪽 팔에 매달려 오늘도 심장에서 손끝까지 여행하고 있습니다.'
+        ]
+      },
+      {
+        number: 2, symbol: 'He', name: '헬륨', enName: 'Helium', mass: '4.0026',
+        category: '비활성 기체 · 태초의 원소',
+        abundanceText: '24.0%',
+        rarityLabel: '우주의 두 번째 주류 (24.0%)',
+        weight: 24.0, bigbangWeight: 24.99, supernovaWeight: 18.0,
+        origin: '빅뱅 직후 초기 우주의 격렬한 핵합성 과정에서 양성자 두 개와 중성자 두 개가 단단히 결합하며 태어났습니다.',
+        journey: '완벽하게 채워진 전자껍질 덕분에 다른 어떤 원소와도 쉽게 결합하지 않는 고독한 방랑자로 100억 년 넘게 은하의 나선팔을 홀로 유영했습니다.',
+        analogy: '우주 전체 원자의 약 98%는 수소와 헬륨뿐입니다. 나머지 90여 종의 모든 원소를 다 합쳐도 우주 전체의 2%가 되지 않습니다.',
+        destinations: [
+          '태양의 코로나 플라스마 속에서 수백만 도의 열기를 품은 채 우주 공간으로 방출될 날을 기다리고 있습니다.',
+          '지구 지각 깊은 곳 우라늄 광석 틈새에 갇혀 있다가 최근 천연가스 시추 과정에서 포집되었습니다.',
+          'MRI 초전도 자석을 영하 269도로 냉각시키는 액체 헬륨 탱크 속에서 조용히 순환하고 있습니다.',
+          '성간 공간을 가로지르는 고속 입자(우주선)가 되어 안드로메다 은하 방향을 향해 날아가고 있습니다.'
+        ]
+      },
+      {
+        number: 8, symbol: 'O', name: '산소', enName: 'Oxygen', mass: '15.999',
+        category: '비금속 · 항성 핵융합',
+        abundanceText: '1.04%',
+        rarityLabel: '우주에서 3번째로 많은 원소 (1.04%)',
+        weight: 1.04, bigbangWeight: 0.001, supernovaWeight: 28.0,
+        origin: '태양보다 훨씬 무거운 1세대 거대 항성의 중심부에서 헬륨 원자핵 세 개와 네 개가 연달아 융합하는 삼중 알파 과정을 거쳐 빚어졌습니다.',
+        journey: '별이 수명을 다해 초신성으로 폭발할 때 우주 공간으로 흩뿌려졌고, 46억 년 전 원시 태양계 성운의 규산염 먼지와 결합해 암석 행성의 씨앗이 되었습니다.',
+        analogy: '우주 전체에서는 1% 남짓한 귀한 몸이지만, 지구 지각 질량의 46.6%를 차지해 우리가 밟고 선 땅의 절반 가까이를 이루고 있습니다.',
+        destinations: [
+          '북한산 화강암 바위 속 이산화규소(SiO₂) 결정 격자의 한 자리를 굳건히 지키고 있습니다.',
+          '서울의 한 공원 벚나무 잎사귀가 내뿜은 기체 산소(O₂)가 되어 누군가의 깊은 들숨 속으로 들어갔습니다.',
+          '동해 바다 표층수에 녹아들어 미세 플랑크톤의 호흡에 쓰이기 직전입니다.',
+          '화성 표면의 붉은 산화철(녹) 먼지 속에 묶여 차가운 모래폭풍을 맞고 있습니다.'
+        ]
+      },
+      {
+        number: 6, symbol: 'C', name: '탄소', enName: 'Carbon', mass: '12.011',
+        category: '비금속 · 생명의 뼈대',
+        abundanceText: '0.46%',
+        rarityLabel: '우주의 0.46% · 생명의 근간',
+        weight: 0.46, bigbangWeight: 0.001, supernovaWeight: 14.0,
+        origin: '늙어가는 적색거성의 뜨거운 중심핵에서 헬륨 원자핵 세 개가 기적적인 공명 에너지 준위를 통해 동시에 충돌하며 탄생했습니다.',
+        journey: '적색거성이 외피를 벗어던지며 만든 행성상 성운을 타고 우주로 퍼져 나왔고, 성간 분자운 속에서 유기 분자의 고리를 형성하며 원시 지구에 떨어졌습니다.',
+        analogy: '지구상의 모든 생명체는 탄소 기반입니다. 지금 이 글을 읽는 당신 몸무게의 약 18%가 바로 별의 심장에서 온 이 탄소 원자들입니다.',
+        destinations: [
+          '지구 대기 중 이산화탄소(CO₂) 분자로 떠돌다 광합성을 하는 젊은 소나무 잎에 막 흡수되었습니다.',
+          '지하 150km 맨틀의 초고압을 견디고 채굴된 다이아몬드 결정의 완벽한 정사면체 꼭짓점에 놓여 있습니다.',
+          '한 대학원생의 손끝 세포 속 DNA 이중나선 골격을 이루며 유전 정보를 지탱하고 있습니다.',
+          '3억 년 전 고생대 양치식물이었다가 석탄층에 묻혀 아직도 어두운 지층 속에서 잠들어 있습니다.'
+        ]
+      },
+      {
+        number: 10, symbol: 'Ne', name: '네온', enName: 'Neon', mass: '20.180',
+        category: '비활성 기체 · 거성 내부',
+        abundanceText: '0.13%',
+        rarityLabel: '우주의 0.13%',
+        weight: 0.13, bigbangWeight: 0.0001, supernovaWeight: 5.0,
+        origin: '태양 질량의 8배가 넘는 거대 항성이 수명을 다하기 직전, 탄소 핵융합 단계의 고온·고압 환경에서 태어났습니다.',
+        journey: '초신성 폭발의 충격파에 실려 성간 공간으로 튕겨 나갔으나, 가볍고 반응성이 없어 원시 지구의 중력에 온전히 붙잡히지 못하고 대부분 우주로 날아갔습니다.',
+        analogy: '우주에서는 5번째로 흔한 원소지만, 지구 대기에는 0.0018%밖에 남아 있지 않은 역설적인 원소입니다.',
+        destinations: [
+          '성간 성운 속에서 자외선을 받아 붉은빛을 산란시키며 은하의 한 귀퉁이를 수놓고 있습니다.',
+          '지구 대기권 상층부를 떠돌다 극소량 포집되어 반도체 리소그래피용 엑시머 레이저 가스통에 담겼습니다.',
+          '목성의 깊은 대기층 속에 녹아들어 거대한 가스 행성의 일부가 되었습니다.'
+        ]
+      },
+      {
+        number: 26, symbol: 'Fe', name: '철', enName: 'Iron', mass: '55.845',
+        category: '전이 금속 · 별의 종착역',
+        abundanceText: '0.11%',
+        rarityLabel: '우주의 0.11% · 핵융합의 한계',
+        weight: 0.11, bigbangWeight: 0.0001, supernovaWeight: 8.0,
+        origin: '거대 항성의 중심핵이 규소 연소 단계에 이르러 만들어낸 가장 안정적인 원자핵입니다. 철 이후의 핵융합은 에너지를 방출하지 않고 흡수하기에 별의 붕괴를 불러왔습니다.',
+        journey: '중심을 지탱하던 에너지를 잃은 별이 1초 만에 붕괴하며 일으킨 초신성 폭발 속에서 우주 공간으로 해방되었습니다. 이후 원시 지구가 식을 때 무거운 밀도 덕분에 지구 가장 깊은 곳으로 가라앉았습니다.',
+        analogy: '당신의 혈액이 붉은 이유는 적혈구 속 헤모글로빈 한가운데 자리 잡은 이 철 원자 4개가 산소를 붙잡고 있기 때문입니다.',
+        destinations: [
+          '지구 중심부 5,000km 아래 고체 내핵의 일부가 되어 지구의 자기장을 만들어내고 있습니다.',
+          '어느 연구자의 혈액 속 헤모글로빈 중심에서 방금 폐로부터 받은 산소 분자를 붙잡았습니다.',
+          '화성 궤도 너머 소행성대의 금속질 소행성(16 프시케) 표면에 차갑게 굳어 있습니다.',
+          '고층 빌딩을 지탱하는 H형강 철골 구조물 속에서 수십 년간 무게를 버티고 있습니다.'
+        ]
+      },
+      {
+        number: 7, symbol: 'N', name: '질소', enName: 'Nitrogen', mass: '14.007',
+        category: '비금속 · 대기의 주인',
+        abundanceText: '0.096%',
+        rarityLabel: '우주의 0.096%',
+        weight: 0.096, bigbangWeight: 0.0001, supernovaWeight: 4.5,
+        origin: '중간 질량 이상의 항성 내부에서 탄소-질소-산소(CNO) 순환 핵융합 반응의 핵심 매개체로 빚어졌습니다.',
+        journey: '항성풍을 타고 우주로 퍼져 나온 뒤, 원시 지구의 화산 활동을 통해 대기로 뿜어져 나와 지구 대기의 78%를 채우는 주인이 되었습니다.',
+        analogy: '단백질을 이루는 모든 아미노산에는 질소가 필수적입니다. 당신의 근육과 효소를 움직이는 보이지 않는 조율자입니다.',
+        destinations: [
+          '오늘 당신이 들이마신 공기 한 모금의 78%를 차지하며 폐포를 스쳤다가 다시 대기 중으로 나왔습니다.',
+          '콩과 식물의 뿌리혹박테리아에 의해 고정되어 비옥한 토양의 영양분이 되었습니다.',
+          '토성의 위성 타이탄의 짙은 오렌지색 질소 대기 속에서 메탄 비를 맞으며 떠돌고 있습니다.'
+        ]
+      },
+      {
+        number: 14, symbol: 'Si', name: '규소', enName: 'Silicon', mass: '28.085',
+        category: '준금속 · 지각과 문명의 기반',
+        abundanceText: '0.065%',
+        rarityLabel: '우주의 0.065% · 지각의 2위',
+        weight: 0.065, bigbangWeight: 0.0001, supernovaWeight: 5.5,
+        origin: '거대 항성이 생애 마지막 수일 동안 섭씨 30억 도의 극한 온도에서 산소 원자핵들을 융합시키며 빚어낸 원소입니다.',
+        journey: '초신성 폭발로 우주로 흩어진 뒤, 산소와 강하게 결합해 규산염 광물을 이루며 지구 대륙 지각의 뼈대를 세웠습니다.',
+        analogy: '지각에서 두 번째로 흔한 이 평범한 모래 성분을 인류가 99.9999999%(9N) 순도로 정제해 깎아내자, 그 위에서 인공지능이 생각하기 시작했습니다.',
+        destinations: [
+          '99.9999999% 초고순도 단결정 잉곳으로 정제된 뒤, 2나노미터 공정 반도체 웨이퍼의 트랜지스터 채널 속에서 전자의 흐름을 제어하고 있습니다.',
+          '강원도 동해안 백사장의 작은 석영 모래알 속에서 파도에 씻기며 햇빛을 반사하고 있습니다.',
+          '지금 당신이 이 화면을 바라보는 스마트폰 디스플레이 유리의 망목 구조를 이루고 있습니다.',
+          '심해 규조류의 유리질 껍데기를 이루며 바닷속으로 천천히 가라앉고 있습니다.'
+        ]
+      },
+      {
+        number: 12, symbol: 'Mg', name: '마그네슘', enName: 'Magnesium', mass: '24.305',
+        category: '알칼리 토금속 · 엽록소의 심장',
+        abundanceText: '0.058%',
+        rarityLabel: '우주의 0.058%',
+        weight: 0.058, bigbangWeight: 0.0001, supernovaWeight: 2.2,
+        origin: '거대 항성 내부에서 탄소와 네온이 연소하는 과정에서 알파 입자를 포획하며 만들어졌습니다.',
+        journey: '초신성 잔해를 타고 원시 태양계 성운에 합류해 지구 맨틀과 해양 지각을 구성하는 핵심 광물이 되었습니다.',
+        analogy: '혈액의 중심에 철(Fe)이 있다면, 지구 모든 식물의 엽록소 한가운데에는 마그네슘(Mg) 원자가 자리해 태양 빛을 받아냅니다.',
+        destinations: [
+          '숲속 떡갈나무 잎사귀의 엽록소 분자 정중앙에서 방금 도착한 햇빛 광자를 흡수했습니다.',
+          '바닷물 속에 이온(Mg²⁺) 상태로 녹아들어 바다 특유의 쌉싸름한 맛을 내고 있습니다.',
+          '가벼운 노트북 외장 합금 프레임의 일부가 되어 책상 위에서 조용히 열을 식히고 있습니다.'
+        ]
+      },
+      {
+        number: 16, symbol: 'S', name: '황', enName: 'Sulfur', mass: '32.06',
+        category: '비금속 · 화산과 단백질',
+        abundanceText: '0.044%',
+        rarityLabel: '우주의 0.044%',
+        weight: 0.044, bigbangWeight: 0.0001, supernovaWeight: 1.8,
+        origin: '거대 항성의 중심핵이 붕괴하기 직전, 규소와 산소가 격렬하게 핵융합하는 불길 속에서 태어났습니다.',
+        journey: '지구 탄생 초기 마그마 바다와 화산 분출을 통해 지표면과 심해 열수구 주변으로 끊임없이 순환해 왔습니다.',
+        analogy: '머리카락과 손톱이 단단한 이유는 단백질 사슬 사이를 황 원자들이 이황화 결합으로 단단히 묶어주고 있기 때문입니다.',
+        destinations: [
+          '심해 열수분출공 주변에서 태양 빛 없이 살아가는 화학합성 박테리아의 에너지원이 되고 있습니다.',
+          '당신의 머리카락 케라틴 단백질 사슬 두 가닥을 단단히 연결하는 다리 역할을 하고 있습니다.',
+          '목성의 위성 이오(Io)의 활화산에서 분출되어 노란 유황 평원을 덮고 있습니다.'
+        ]
+      },
+      {
+        number: 20, symbol: 'Ca', name: '칼슘', enName: 'Calcium', mass: '40.078',
+        category: '알칼리 토금속 · 뼈와 산호',
+        abundanceText: '0.007%',
+        rarityLabel: '희소 원소 (우주의 0.007%)',
+        weight: 0.007, bigbangWeight: 0.00001, supernovaWeight: 0.5,
+        origin: '초신성 폭발의 순간적인 핵융합 폭발파 속에서 규소 원자핵들이 연쇄적으로 융합하며 빚어졌습니다.',
+        journey: '우주 먼지로 떠돌다 지구 해양에 녹아들었고, 수억 년 동안 조개껍데기와 산호초, 그리고 척추동물의 골격을 세우는 재료가 되었습니다.',
+        analogy: '우주 전체에서는 0.007%에 불과하지만, 당신이 지금 서 있고 걸을 수 있게 지탱하는 206개 뼈의 주성분입니다.',
+        destinations: [
+          '당신의 오른쪽 대퇴골(넙다리뼈) 수산화인회석 결정 속에서 체중을 든든히 지탱하고 있습니다.',
+          '호주 그레이트 배리어 리프의 산호초 골격 일부가 되어 따뜻한 바닷물과 맞닿아 있습니다.',
+          '시멘트와 콘크리트 구조물 속에서 거대한 다리의 교각을 단단히 굳히고 있습니다.'
+        ]
+      },
+      {
+        number: 15, symbol: 'P', name: '인', enName: 'Phosphorus', mass: '30.974',
+        category: '비금속 · 에너지의 화폐',
+        abundanceText: '0.0007%',
+        rarityLabel: '희귀 생체 원소 (0.0007%)',
+        weight: 0.0007, bigbangWeight: 0.000001, supernovaWeight: 0.15,
+        origin: '오직 태양보다 훨씬 무거운 거대 항성의 폭발적인 초신성 과정에서만 극소량 만들어지는 귀한 원소입니다.',
+        journey: '우주적 희소성 탓에 은하 내에서도 분포가 고르지 않으나, 운 좋게 원시 지구의 인회석 광물에 농축되어 생명 탄생의 열쇠가 되었습니다.',
+        analogy: '당신이 손가락 하나를 까딱할 때마다 세포 속 ATP(아데노신 삼인산)의 인산 결합이 끊어지며 에너지를 내뿜습니다.',
+        destinations: [
+          '방금 당신이 화면을 클릭하기 위해 움직인 손가락 근육 세포 속 ATP 분자에서 에너지를 전달했습니다.',
+          '세포막을 이루는 인지질 이중층의 머리 부분이 되어 세포 안팎의 경계를 지키고 있습니다.',
+          '반도체 웨이퍼에 미량 도핑(Doping)되어 N형 반도체의 자유 전자를 만들어내는 핵심 불순물로 작동하고 있습니다.'
+        ]
+      },
+      {
+        number: 3, symbol: 'Li', name: '리튬', enName: 'Lithium', mass: '6.94',
+        category: '알칼리 금속 · 깨지기 쉬운 원소',
+        abundanceText: '0.0000006%',
+        rarityLabel: '극희귀 경원소 (0.0000006%)',
+        weight: 0.0000006, bigbangWeight: 0.000001, supernovaWeight: 0.01,
+        origin: '빅뱅 직후 극소량이 만들어졌거나, 백색왜성 표면의 신성(Nova) 폭발 및 우주선 파쇄 현상으로 빚어졌습니다. 별 내부의 고온에서는 쉽게 파괴되기에 우주에 극히 드뭅니다.',
+        journey: '거대한 항성의 불길을 피해 차가운 성간 공간에서 살아남은 기적적인 생존자입니다. 이후 남미의 고원 염호에 농축되어 인류에게 발견되었습니다.',
+        analogy: '원자번호 3번의 가벼운 원소지만, 금(Au)이나 우라늄만큼이나 우주에서 찾아보기 힘든 귀한 존재입니다.',
+        destinations: [
+          '전기차 하부의 리튬이온 배터리 셀 속에서 양극과 음극 사이를 오가며 도심을 달릴 에너지를 공급하고 있습니다.',
+          '지금 당신이 쥐고 있는 스마트폰 배터리 전해질 속을 헤엄치고 있습니다.',
+          '볼리비아 우유니 소금사막 아래 염수층에 녹아들어 하얀 소금 결정 아래 잠들어 있습니다.'
+        ]
+      },
+      {
+        number: 29, symbol: 'Cu', name: '구리', enName: 'Copper', mass: '63.546',
+        category: '전이 금속 · 전류의 혈관',
+        abundanceText: '0.000006%',
+        rarityLabel: '희귀 금속 (0.000006%)',
+        weight: 0.000006, bigbangWeight: 0.0000001, supernovaWeight: 0.05,
+        origin: '거대 항성의 생애 말기 중성자 포획 과정과 초신성 폭발의 격렬한 열기 속에서 태어났습니다.',
+        journey: '지구 지각의 열수 광맥에 농축된 뒤, 인류가 석기시대를 마감하고 청동기 문명을 열 때 가장 먼저 손에 쥔 금속이 되었습니다.',
+        analogy: '인류 문명의 신경망 그 자체입니다. 지금 이 순간에도 전 세계 발전소에서 생산된 전기가 구리선을 타고 흐르고 있습니다.',
+        destinations: [
+          'AI 데이터센터의 GPU 서버 보드 내 미세 구리 배선 속에서 초고속 데이터 신호를 실어 나르고 있습니다.',
+          '서울 도심 지하 전력구 내 두꺼운 고압 송전 케이블의 심선이 되어 도시의 불을 밝히고 있습니다.',
+          '칠레 아타카마 사막의 거대한 노천 광산 광맥 속에 박혀 채굴의 손길을 기다리고 있습니다.'
+        ]
+      },
+      {
+        number: 47, symbol: 'Ag', name: '은', enName: 'Silver', mass: '107.868',
+        category: '귀금속 · 최고의 전도체',
+        abundanceText: '0.00000008%',
+        rarityLabel: '초희귀 귀금속 (0.00000008%)',
+        weight: 0.00000008, bigbangWeight: 0.00000001, supernovaWeight: 0.02,
+        origin: '일반적인 별의 핵융합으로는 결코 만들 수 없어, 초신성 폭발이나 중성자별의 격렬한 충돌(r-과정) 속에서 중성자를 급격히 흡수하며 탄생했습니다.',
+        journey: '우주적 대격변의 파편으로 성간 구름에 섞여 원시 지구에 떨어졌고, 화학적으로 안정된 성질 덕분에 본연의 광택을 잃지 않고 지각에 남았습니다.',
+        analogy: '지구상의 모든 금속 중 전기와 열을 가장 잘 전달하는 원소입니다.',
+        destinations: [
+          '고효율 태양광 패널의 미세 전극 페이스트가 되어 햇빛을 전기로 바꾸는 최전선에 서 있습니다.',
+          '오래된 필름 카메라의 할로젠화은 입자 속에서 과거 어느 날의 풍경을 흑백의 기록으로 간직하고 있습니다.',
+          '누군가의 손목 위 얇은 은팔찌 표면에서 은은한 빛을 반사하고 있습니다.'
+        ]
+      },
+      {
+        number: 79, symbol: 'Au', name: '금', enName: 'Gold', mass: '196.967',
+        category: '귀금속 · 중성자별의 유산',
+        abundanceText: '0.00000006%',
+        rarityLabel: '우주적 기적 (0.00000006%)',
+        weight: 0.00000006, bigbangWeight: 0.00000001, supernovaWeight: 0.015,
+        origin: '두 개의 초고밀도 중성자별이 수억 년간 서로를 공전하다 시공간을 뒤흔들며 충돌하는 킬로노바(Kilonova) 대폭발의 찰나에 빚어졌습니다.',
+        journey: '우주에서도 가장 희귀한 격변 속에서 태어나 지구 형성 초기 운석 충돌(후기 대폭격)을 통해 지각 표층에 극미량 뿌려졌습니다.',
+        analogy: '지금까지 인류가 역사상 채굴한 모든 금을 다 녹여 한곳에 모아도, 올림픽 규격 수영장 3개 반을 겨우 채우는 양에 불과합니다.',
+        destinations: [
+          '반도체 패키징 공정에서 실리콘 칩과 기판을 연결하는 머리카락보다 얇은 금 본딩 와이어가 되어 신호를 잇고 있습니다.',
+          '제임스 웹 우주망원경의 육각형 반사경 표면에 아주 얇게 코팅되어 135억 년 전 태초의 적외선을 모으고 있습니다.',
+          '누군가의 약지 위 결혼반지 속에서 변치 않는 약속의 상징으로 빛나고 있습니다.'
+        ]
+      },
+      {
+        number: 92, symbol: 'U', name: '우라늄', enName: 'Uranium', mass: '238.029',
+        category: '악티늄족 · 자연계 최후의 원소',
+        abundanceText: '0.00000002%',
+        rarityLabel: '극한의 희소성 (0.00000002%)',
+        weight: 0.00000002, bigbangWeight: 0.000000005, supernovaWeight: 0.01,
+        origin: '중성자별 병합이라는 우주 최악의 격변 속에서 중성자를 한계치까지 끌어안으며 탄생한 자연계에서 가장 무거운 원소입니다.',
+        journey: '태어나는 순간부터 거대한 원자핵 내부의 불안정성을 품고, 수십억 년에 걸쳐 아주 느리게 방사선을 내뿜으며 스스로 붕괴하는 시계로 살아왔습니다.',
+        analogy: '우라늄의 방사성 붕괴열은 지금도 지구 맨틀을 데워 대륙을 이동시키고 화산을 움직이는 지구의 거대한 내연기관입니다.',
+        destinations: [
+          '지구 지각 깊은 곳 화강암층 속에서 아주 천천히 붕괴하며 지열을 만들어내고 있습니다.',
+          '원자력 발전소 연료봉의 산화우라늄 펠릿 속에서 핵분열 연쇄반응을 통해 도시에 전기를 공급하고 있습니다.',
+          '지질학자의 실험실에서 45억 년 전 운석의 나이를 측정하는 방사성 동위원소 연대측정의 기준점이 되었습니다.'
+        ]
+      }
+    ];
+
+    // 전역 상태 관리
+    let state = {
+      selectedEra: 'universe',
+      showAnalogy: true,
+      boostRare: false,
+      currentAtom: null,
+      siblings: [],
+      stage: 0, // 1: 기원, 2: 성간 유랑, 3: 2026년 현재
+      autoFlow: false,
+      autoTimer: null,
+      note: ''
+    };
+
+    const STORAGE_KEY = 'cosmic_1in8b_records_v1';
+
+    // 초기화
+    document.addEventListener('DOMContentLoaded', () => {
+      updateArchiveCount();
+    });
+
+    // 탄생 배경 선택
+    function selectEra(era) {
+      state.selectedEra = era;
+      document.querySelectorAll('.era-btn').forEach(btn => {
+        if (btn.dataset.era === era) {
+          btn.classList.add('border-burgundy', 'bg-burgundy/10');
+          btn.classList.remove('border-borderSubtle', 'bg-obsidian/50');
+        } else {
+          btn.classList.remove('border-burgundy', 'bg-burgundy/10');
+          btn.classList.add('border-borderSubtle', 'bg-obsidian/50');
+        }
+      });
+    }
+
+    // 가중치 기반 랜덤 원소 추출
+    function pickWeightedElement(era = 'universe', boostRare = false) {
+      const pool = ELEMENTS_DB.map(el => {
+        let w = el.weight;
+        if (era === 'bigbang') w = el.bigbangWeight;
+        else if (era === 'supernova') w = el.supernovaWeight;
+
+        // 테스트 모드일 경우 수소/헬륨의 압도적 비중을 낮추고 중원소 가중치 보정
+        if (boostRare) {
+          if (el.number <= 2) w = w * 0.08;
+          else w = Math.pow(w, 0.45) * 12;
+        }
+        return { el, w };
+      });
+
+      const totalWeight = pool.reduce((sum, item) => sum + item.w, 0);
+      let rand = Math.random() * totalWeight;
+
+      for (const item of pool) {
+        if (rand < item.w) return item.el;
+        rand -= item.w;
+      }
+      return pool[0].el;
+    }
+
+    // 원소의 2026년 현재 위치 랜덤 추출
+    function pickDestination(element) {
+      const idx = Math.floor(Math.random() * element.destinations.length);
+      return element.destinations[idx];
+    }
+
+    // 시뮬레이션 시작
+    function startSimulation() {
+      state.showAnalogy = document.getElementById('opt-analogy').checked;
+      state.boostRare = document.getElementById('opt-boost').checked;
+      state.note = '';
+      document.getElementById('checkpoint-note').value = '';
+
+      // 주인공 원자 생성
+      const chosen = pickWeightedElement(state.selectedEra, state.boostRare);
+      state.currentAtom = {
+        ...chosen,
+        chosenDestination: pickDestination(chosen),
+        eraUsed: state.selectedEra,
+        timestamp: new Date().toISOString()
+      };
+
+      // 동시 탄생 이웃 원자 4개 생성 (1in8b 핵심 비교군: 항상 실제 우주 통계 기준)
+      state.siblings = Array.from({ length: 4 }, () => {
+        const sibEl = pickWeightedElement('universe', false);
+        return {
+          number: sibEl.number,
+          symbol: sibEl.symbol,
+          name: sibEl.name,
+          abundanceText: sibEl.abundanceText,
+          destination: pickDestination(sibEl)
+        };
+      });
+
+      // 여정 화면 세팅
+      renderJourneyHeader();
+      document.getElementById('timeline-container').innerHTML = '';
+      document.getElementById('checkpoint-box').classList.add('hidden');
+      state.stage = 0;
+
+      switchScreen('screen-journey');
+      advanceStage(); // Stage 1 즉시 표시
+    }
+
+    // 여정 상단 배지 렌더링
+    function renderJourneyHeader() {
+      const a = state.currentAtom;
+      document.getElementById('j-number').textContent = a.number;
+      document.getElementById('j-symbol').textContent = a.symbol;
+      document.getElementById('j-mass').textContent = a.mass;
+      document.getElementById('j-name').textContent = a.name;
+      document.getElementById('j-en-name').textContent = a.enName;
+      document.getElementById('j-rarity-badge').textContent = a.rarityLabel;
+      document.getElementById('j-category').textContent = a.category;
+    }
+
+    // 단계 진행 (Stage 1 -> 2 -> Checkpoint -> 3 -> Result)
+    function advanceStage() {
+      state.stage += 1;
+      const a = state.currentAtom;
+      const container = document.getElementById('timeline-container');
+      const nextBtnText = document.getElementById('next-stage-text');
+
+      if (state.stage === 1) {
+        document.getElementById('j-step-indicator').textContent = 'STAGE 1 / 3';
+        appendTimelineItem(
+          container,
+          'PHASE 01 · 탄생과 핵합성',
+          '약 138억 년 ~ 수십억 년 전',
+          a.origin,
+          false
+        );
+        nextBtnText.textContent = '성간 유랑 지켜보기';
+      } else if (state.stage === 2) {
+        document.getElementById('j-step-indicator').textContent = 'STAGE 2 / 3';
+        appendTimelineItem(
+          container,
+          'PHASE 02 · 방출과 긴 유랑',
+          '성간 분자운과 원시 태양계 성운',
+          a.journey,
+          false
+        );
+        // 체크포인트 노출 (자동 흐름 일시 정지)
+        if (state.autoFlow) toggleAutoFlow();
+        document.getElementById('checkpoint-box').classList.remove('hidden');
+        nextBtnText.textContent = '2026년 현재 위치 확인하기';
+      } else if (state.stage === 3) {
+        // 체크포인트 메모 저장
+        state.note = document.getElementById('checkpoint-note').value.trim();
+        document.getElementById('checkpoint-box').classList.add('hidden');
+        document.getElementById('j-step-indicator').textContent = 'STAGE 3 / 3';
+
+        appendTimelineItem(
+          container,
+          'PHASE 03 · 2026년 현재의 안착',
+          '관측 완료',
+          a.chosenDestination,
+          true
+        );
+        nextBtnText.textContent = '관측 결과 및 이웃 원자 비교하기';
+      } else {
+        // 결과 화면으로 전환 및 로컬 스토리지 저장
+        stopAutoFlow();
+        saveRecordToStorage();
+        renderResultScreen();
+        switchScreen('screen-result');
+      }
+    }
+
+    // 타임라인 항목 DOM 추가
+    function appendTimelineItem(container, phaseTitle, timeLabel, bodyText, isHighlight) {
+      const item = document.createElement('div');
+      item.className = 'relative pl-8 fade-in';
+
+      const dotClass = isHighlight
+        ? 'bg-burgundy ring-4 ring-burgundy/25'
+        : 'bg-surface border-2 border-burgundy';
+
+      const cardClass = isHighlight
+        ? 'bg-obsidian/90 border border-burgundy/50 rounded-xl p-4 mt-1.5'
+        : 'mt-1';
+
+      item.innerHTML = `
+        <span class="absolute left-[6px] top-1.5 w-[11px] h-[11px] rounded-full ${dotClass}"></span>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <span class="font-mono text-xs font-medium ${isHighlight ? 'text-burgundy' : 'text-textMuted'}">${phaseTitle}</span>
+          <span class="font-mono text-[11px] text-textMuted/70">${timeLabel}</span>
+        </div>
+        <div class="${cardClass}">
+          <p class="${isHighlight ? 'font-serif text-base text-textMain font-medium' : 'text-sm text-textMain/90'} leading-relaxed">
+            ${bodyText}
+          </p>
+        </div>
+      `;
+      container.appendChild(item);
+    }
+
+    // 자동 흐름 토글
+    function toggleAutoFlow() {
+      state.autoFlow = !state.autoFlow;
+      const dot = document.getElementById('auto-dot');
+      const label = document.getElementById('auto-label');
+
+      if (state.autoFlow) {
+        dot.classList.remove('bg-textMuted');
+        dot.classList.add('bg-burgundy', 'animate-ping');
+        label.textContent = '자동 흐름 켜짐';
+        label.classList.add('text-textMain');
+
+        state.autoTimer = setInterval(() => {
+          // 체크포인트(Stage 2 직후)에서는 사용자 사유를 위해 멈춤
+          if (state.stage === 2) {
+            stopAutoFlow();
+            return;
+          }
+          advanceStage();
+        }, 2400);
+      } else {
+        stopAutoFlow();
+      }
+    }
+
+    function stopAutoFlow() {
+      state.autoFlow = false;
+      if (state.autoTimer) {
+        clearInterval(state.autoTimer);
+        state.autoTimer = null;
+      }
+      const dot = document.getElementById('auto-dot');
+      const label = document.getElementById('auto-label');
+      if (dot && label) {
+        dot.classList.add('bg-textMuted');
+        dot.classList.remove('bg-burgundy', 'animate-ping');
+        label.textContent = '자동 흐름 꺼짐';
+        label.classList.remove('text-textMain');
+      }
+    }
+
+    // 결과 및 이웃 원자 4개 화면 렌더링
+    function renderResultScreen() {
+      const a = state.currentAtom;
+
+      document.getElementById('r-number').textContent = a.number;
+      document.getElementById('r-symbol').textContent = a.symbol;
+      document.getElementById('r-name').textContent = a.name;
+      document.getElementById('r-en-name').textContent = a.enName;
+      document.getElementById('r-abundance-text').textContent = `우주 질량 존재비 ${a.abundanceText} · ${a.category}`;
+
+      document.getElementById('r-origin').textContent = a.origin;
+      document.getElementById('r-journey').textContent = a.journey;
+      document.getElementById('r-destination').textContent = a.chosenDestination;
+
+      // 실감 환산 비유
+      const analogyBox = document.getElementById('r-analogy-box');
+      if (state.showAnalogy) {
+        analogyBox.classList.remove('hidden');
+        document.getElementById('r-analogy-text').textContent = a.analogy;
+      } else {
+        analogyBox.classList.add('hidden');
+      }
+
+      // 관측자 메모
+      const noteBox = document.getElementById('r-note-box');
+      if (state.note) {
+        noteBox.classList.remove('hidden');
+        document.getElementById('r-note-text').textContent = `“${state.note}”`;
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      // 같은 순간 우주에서 태어난 다른 원자 4개 렌더링
+      const grid = document.getElementById('siblings-grid');
+      grid.innerHTML = state.siblings.map((sib, idx) => `
+        <div class="bg-surface border border-borderSubtle rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-lg bg-obsidian border border-borderSubtle flex flex-col items-center justify-center shrink-0">
+                <span class="font-mono text-[9px] text-textMuted leading-none">${sib.number}</span>
+                <span class="font-serif text-base font-bold text-textMain leading-tight">${sib.symbol}</span>
+              </div>
+              <div>
+                <div class="text-sm font-medium text-textMain">${sib.name}</div>
+                <div class="font-mono text-[11px] text-textMuted">존재비 ${sib.abundanceText}</div>
+              </div>
+            </div>
+            <span class="font-mono text-[10px] text-textMuted/70">#${idx + 1}</span>
+          </div>
+          <p class="text-xs text-textMain/85 leading-relaxed border-t border-borderSubtle/70 pt-2.5">
+            ${sib.destination}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    // 화면 전환
+    function switchScreen(targetId) {
+      ['screen-start', 'screen-journey', 'screen-result'].forEach(id => {
+        const el = document.getElementById(id);
+        if (id === targetId) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetToStart() {
+      stopAutoFlow();
+      switchScreen('screen-start');
+    }
+
+    // 결과 텍스트 복사 (iframe 호환 execCommand 우선 사용)
+    function copyResultToClipboard() {
+      const a = state.currentAtom;
+      if (!a) return;
+
+      const sibSummary = state.siblings
+        .map((s, i) => `  ${i + 1}. ${s.name}(${s.symbol}, ${s.abundanceText}) — ${s.destination}`)
+        .join('\n');
+
+      const text = [
+        `[원자 하나의 일생 · 1in8b: Cosmic Edition]`,
+        `나의 원자: ${a.name} (${a.symbol}, 원자번호 ${a.number}) — 우주 존재비 ${a.abundanceText}`,
+        `2026년 현재 위치: ${a.chosenDestination}`,
+        state.note ? `남긴 메모: "${state.note}"` : null,
+        ``,
+        `같은 순간 우주에 태어난 다른 원자 4개:`,
+        sibSummary
+      ].filter(Boolean).join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('관측 기록이 클립보드에 복사되었습니다.');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 직접 텍스트를 선택해 주세요.');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // 토스트 메시지 표시
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    // =========================================================
+    // 로컬 스토리지 기록함 관리
+    // =========================================================
+    function getStoredRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecordToStorage() {
+      const a = state.currentAtom;
+      if (!a) return;
+
+      const records = getStoredRecords();
+      records.unshift({
+        id: Date.now(),
+        number: a.number,
+        symbol: a.symbol,
+        name: a.name,
+        abundanceText: a.abundanceText,
+        destination: a.chosenDestination,
+        note: state.note,
+        date: new Date().toLocaleDateString('ko-KR', {
+          year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        })
+      });
+
+      // 최대 50개 보관
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records.slice(0, 50)));
+      updateArchiveCount();
+    }
+
+    function updateArchiveCount() {
+      const count = getStoredRecords().length;
+      document.getElementById('archive-count').textContent = count;
+    }
+
+    function openArchiveModal() {
+      const records = getStoredRecords();
+      const listEl = document.getElementById('archive-list');
+
+      if (records.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 space-y-2">
+            <p class="text-sm text-textMuted">아직 관측된 원자가 없습니다.</p>
+            <p class="text-xs text-textMuted/70">새로운 원자를 관측하면 이곳에 일생이 기록됩니다.</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = records.map(rec => `
+          <div class="bg-obsidian/80 border border-borderSubtle rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="font-serif font-bold text-base text-burgundy">${rec.symbol}</span>
+                <span class="text-sm font-medium text-textMain">${rec.name}</span>
+                <span class="font-mono text-[11px] text-textMuted">(${rec.abundanceText})</span>
+              </div>
+              <span class="font-mono text-[10px] text-textMuted">${rec.date}</span>
+            </div>
+            <p class="text-xs text-textMain/85 leading-relaxed">${rec.destination}</p>
+            ${rec.note ? `<p class="text-[11px] font-serif italic text-textMuted border-l border-burgundy pl-2.5">“${rec.note}”</p>` : ''}
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('archive-modal').classList.remove('hidden');
+    }
+
+    function closeArchiveModal() {
+      document.getElementById('archive-modal').classList.add('hidden');
+    }
+
+    function clearArchive() {
+      localStorage.removeItem(STORAGE_KEY);
+      updateArchiveCount();
+      openArchiveModal();
+      showToast('관측 기록함이 비워졌습니다.');
+    }
+  </script>
+</body>
+</html>
