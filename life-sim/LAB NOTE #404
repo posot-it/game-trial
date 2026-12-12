@@ -11,6 +11,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- 기본 메타 태그 -->
+  <title>LAB NOTE #404 — 이공계 대학원생 인생 시뮬레이션</title>
+  <meta name="description" content="KISTEP·BK21 실제 통계를 바탕으로 구현한 이공계 석·박사 생존 시뮬레이션. 랩미팅, 실험 리셋, Reviewer #2의 심사를 뚫고 학위 취득과 10년 후 진로까지 확인해 보세요." />
+
+  <!-- Open Graph (카카오톡, 페이스북, 링크드인, 슬랙 등) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LAB NOTE #404" />
+  <meta property="og:title" content="LAB NOTE #404 — 이공계 대학원생 인생 시뮬레이션" />
+  <meta property="og:description" content="랜덤 지도교수 배정부터 새벽 3시 실험 리셋, Reviewer #2 반박까지. 실제 이공계 통계로 살아보는 석·박사 연구 일지 시뮬레이터." />
+  <meta property="og:image" content="https://본인도메인주소/og-thumbnail.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter / X 카드 -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LAB NOTE #404 — 이공계 대학원생 인생 시뮬레이션" />
+  <meta name="twitter:description" content="랜덤 지도교수 배정부터 새벽 3시 실험 리셋, Reviewer #2 반박까지. 실제 이공계 통계로 살아보는 석·박사 연구 일지 시뮬레이터." />
+  <meta name="twitter:image" content="https://본인도메인주소/og-thumbnail.png" />
 
   <script>
     tailwind.config = {
