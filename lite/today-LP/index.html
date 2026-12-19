@@ -3,502 +3,499 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>어느 밤의 카세트 테이프 | 익명의 편지</title>
+  <title>어느 날 도착한 익명의 편지</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* 따뜻한 원목 책상 + 은은한 스탠드 조명 배경 */
     body {
-      font-family: 'Noto Sans KR', sans-serif;
-      background: radial-gradient(circle at top, #1f1b2e 0%, #0d0c14 65%);
-      color: #f3f0ea;
       min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 232, 195, 0.22) 0%, rgba(0, 0, 0, 0.55) 85%),
+        repeating-linear-gradient(
+          90deg,
+          #3b2b20 0px,
+          #3b2b20 2px,
+          #36271d 2px,
+          #36271d 6px
+        );
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      font-family: 'Gowun Batang', serif;
+      color: #efe5d4;
       padding: 24px 16px;
       overflow-x: hidden;
     }
 
-    .container {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .header-tag {
-      font-size: 0.72rem;
-      letter-spacing: 2px;
-      color: #a89fc4;
-      text-transform: uppercase;
-      opacity: 0.85;
-    }
-
-    h1 {
-      font-family: 'Gowun Batang', serif;
-      font-size: 1.45rem;
-      font-weight: 700;
-      text-align: center;
-      line-height: 1.4;
-      margin-top: -10px;
-    }
-
-    /* 카세트 & 편지 캡처 카드 */
-    #tape-card {
-      width: 100%;
-      background: linear-gradient(160deg, #242038 0%, #171422 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 22px;
-      padding: 26px 22px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 22px;
-      position: relative;
-    }
-
-    .cassette {
-      width: 260px;
-      height: 162px;
-      background: #ece7dc;
-      border-radius: 10px;
-      padding: 11px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      transition: transform 0.3s ease;
-    }
-
-    .cassette-label {
-      background: #fbf8f1;
-      border: 2px solid #2b2723;
-      border-radius: 6px;
-      height: 104px;
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .label-stripe {
-      height: 10px;
-      border-radius: 3px;
-      background: #e07a5f;
-      transition: background 0.5s ease;
-    }
-
-    .label-title {
-      font-family: 'Gowun Batang', serif;
-      color: #2b2723;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-align: center;
-      letter-spacing: -0.2px;
-    }
-
-    .reel-window {
-      background: #232026;
-      height: 36px;
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      padding: 0 18px;
-    }
-
-    .reel {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 3px dashed #e6e0d4;
-    }
-
-    .reel.spinning {
-      animation: spin 2.8s linear infinite;
-    }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .cassette-bottom {
-      width: 68%;
-      height: 22px;
-      background: #2b2723;
-      border-radius: 4px 4px 6px 6px;
-      margin: 0 auto;
-    }
-
-    /* 편지 영역 */
-    .letter-box {
-      width: 100%;
-      min-height: 120px;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 14px;
-      padding: 18px 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-
-    #letter-text {
-      font-family: 'Gowun Batang', serif;
-      font-size: 1rem;
-      line-height: 1.7;
-      color: #f6f2ea;
-      white-space: pre-wrap;
-      word-break: keep-all;
-      min-height: 68px;
-    }
-
-    .cursor {
-      display: inline-block;
-      width: 2px;
-      height: 1em;
-      background: #e07a5f;
-      margin-left: 2px;
-      vertical-align: middle;
-      animation: blink 0.8s infinite;
-    }
-    @keyframes blink { 50% { opacity: 0; } }
-
-    .letter-meta {
-      margin-top: 14px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: #a89fc4;
-    }
-
-    /* 버튼들 */
-    .controls {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      border-radius: 14px;
+    .scene-hint {
       font-size: 0.92rem;
+      letter-spacing: 0.5px;
+      color: #e6d5b8;
+      margin-bottom: 34px;
+      opacity: 0.9;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      transition: opacity 0.5s;
+    }
+
+    /* 편지봉투 전체 래퍼 */
+    .stage {
+      position: relative;
+      width: 340px;
+      height: 230px;
+      perspective: 1000px;
+      margin-bottom: 36px;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.opened {
+      transform: translateY(85px);
+    }
+
+    /* 크라프트 종이 질감 공통 */
+    .paper-texture {
+      background-color: #d8c3a5;
+      background-image:
+        radial-gradient(rgba(90, 62, 38, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 0);
+      background-size: 16px 16px, 23px 23px;
+      background-position: 0 0, 7px 11px;
+    }
+
+    /* 봉투 뒷면 */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      background-color: #c2aa88;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0,0,0,0.4);
+      z-index: 1;
+    }
+
+    /* 안에 들어있는 편지지 */
+    .letter {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 12px;
+      height: 206px;
+      background-color: #fbf5e6;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        rgba(176, 148, 114, 0.25) 28px
+      );
+      border-radius: 2px;
+      padding: 20px 22px 18px;
+      color: #2f2419;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+      z-index: 2;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), height 0.9s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .stage.opened .letter {
+      transform: translateY(-165px) rotate(-1.2deg);
+      height: 270px;
+      z-index: 6;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+
+    /* 우표 & 소인 */
+    .stamp-area {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.9;
+    }
+    .stamp {
+      width: 42px;
+      height: 50px;
+      background: #8c3b32;
+      border: 2px dashed #fbf5e6;
+      outline: 1px solid #b59e82;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fbf5e6;
+      font-size: 0.65rem;
+      text-align: center;
+      line-height: 1.2;
       font-weight: 700;
-      padding: 14px;
-      transition: transform 0.15s, opacity 0.2s;
     }
-    button:active { transform: scale(0.98); }
-
-    .btn-play {
-      background: #e07a5f;
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(224, 122, 95, 0.3);
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .btn-sub {
-      background: rgba(255,255,255,0.08);
-      color: #eae6df;
-      border: 1px solid rgba(255,255,255,0.1);
-      font-size: 0.84rem;
-      padding: 12px 8px;
+    .postmark {
+      position: absolute;
+      right: 26px;
+      top: 12px;
+      width: 48px;
+      height: 48px;
+      border: 1.5px solid rgba(55, 42, 30, 0.45);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.52rem;
+      color: rgba(55, 42, 30, 0.55);
+      transform: rotate(-16deg);
+      pointer-events: none;
     }
 
-    .btn-write {
-      background: #f3f0ea;
-      color: #171422;
-      margin-top: 4px;
+    .letter-date {
+      font-size: 0.72rem;
+      color: #8c7356;
+      margin-bottom: 10px;
     }
 
-    /* 모달: 편지 남기기 */
-    .modal-backdrop {
+    .letter-body {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 1.55rem;
+      line-height: 1.48;
+      color: #2b1f14;
+      word-break: keep-all;
+      flex: 1;
+      padding-right: 40px;
+    }
+
+    .letter-from {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 1.3rem;
+      text-align: right;
+      color: #5c4028;
+      margin-top: 8px;
+    }
+
+    /* 봉투 앞면 삼각형 포켓 */
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .envelope-front::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 50% 56%, 0 100%);
+      background: #cfb897;
+      filter: drop-shadow(2px 0 3px rgba(0,0,0,0.12));
+    }
+    .envelope-front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(100% 0, 50% 56%, 100% 100%);
+      background: #c7af8c;
+      filter: drop-shadow(-2px 0 3px rgba(0,0,0,0.12));
+    }
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      clip-path: polygon(0 100%, 50% 52%, 100% 100%);
+      background: #d8c3a5;
+      pointer-events: none;
+      filter: drop-shadow(0 -2px 4px rgba(0,0,0,0.14));
+    }
+
+    /* 봉투 뚜껑 */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 145px;
+      clip-path: polygon(0 0, 100% 0, 50% 95%);
+      background: #dfcbad;
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s 0.3s;
+      z-index: 5;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.25));
+    }
+    .stage.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* 붉은 밀랍 씰 (클릭 트리거) */
+    .wax-seal {
+      position: absolute;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #b83b32 0%, #7d1f18 70%, #52110c 100%);
+      box-shadow:
+        0 6px 12px rgba(0,0,0,0.45),
+        inset 0 2px 4px rgba(255, 190, 170, 0.35),
+        inset 0 -3px 6px rgba(0,0,0,0.5);
+      z-index: 7;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 224, 210, 0.85);
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: 2px solid #962b23;
+      transition: transform 0.2s ease, opacity 0.35s ease;
+      user-select: none;
+    }
+    .wax-seal:hover {
+      transform: translateX(-50%) scale(1.08);
+    }
+    .wax-seal.broken {
+      transform: translateX(-50%) scale(1.35) rotate(22deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 하단 버튼 (열린 후 표시) */
+    .actions {
+      display: flex;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.6s ease 0.4s;
+      z-index: 10;
+      margin-top: 24px;
+    }
+    .actions.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .btn {
+      font-family: 'Gowun Batang', serif;
+      background: rgba(244, 232, 210, 0.14);
+      border: 1px solid rgba(244, 232, 210, 0.35);
+      color: #f4e8d2;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s;
+    }
+    .btn:hover { background: rgba(244, 232, 210, 0.26); }
+    .btn-primary {
+      background: #8c3b32;
+      border-color: #a8493e;
+    }
+    .btn-primary:hover { background: #a8493e; }
+
+    /* 답장/남기기 모달 */
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(8, 7, 12, 0.82);
-      backdrop-filter: blur(6px);
+      background: rgba(20, 14, 10, 0.78);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 100;
+      z-index: 50;
     }
-    .modal-backdrop.show { display: flex; }
+    .modal-bg.show { display: flex; }
 
-    .modal {
+    .modal-paper {
       width: 100%;
-      max-width: 390px;
-      background: #1d192b;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 20px;
-      padding: 24px 20px;
+      max-width: 360px;
+      background-color: #fbf5e6;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        rgba(176, 148, 114, 0.22) 28px
+      );
+      color: #2f2419;
+      padding: 26px 22px;
+      border-radius: 4px;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.65);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
-
-    .modal h2 {
-      font-family: 'Gowun Batang', serif;
-      font-size: 1.2rem;
+    .modal-paper h3 {
+      font-size: 1.05rem;
+      border-bottom: 1px solid #d4c0a1;
+      padding-bottom: 8px;
     }
-    .modal p {
-      font-size: 0.82rem;
-      color: #b0a8c7;
-      line-height: 1.5;
-    }
-
-    .modal textarea, .modal input {
+    .modal-paper textarea, .modal-paper input {
       width: 100%;
-      background: #110f1a;
-      border: 1px solid #352f4d;
-      border-radius: 12px;
-      color: #fff;
-      padding: 12px;
-      font-family: 'Gowun Batang', serif;
-      font-size: 0.92rem;
+      background: transparent;
+      border: 1px dashed #b59e82;
+      padding: 10px;
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 1.35rem;
+      color: #2b1f14;
+      border-radius: 3px;
     }
-    .modal textarea { height: 110px; resize: none; line-height: 1.6; }
-
-    .color-picker {
-      display: flex;
-      gap: 10px;
-    }
-    .color-dot {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid transparent;
-    }
-    .color-dot.active { border-color: #fff; transform: scale(1.1); }
+    .modal-paper textarea { height: 120px; resize: none; line-height: 1.45; }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <div class="header-tag">ANONYMOUS CASSETTE</div>
-    <h1>모르는 사람이 남긴<br/>오늘의 테이프가 도착했어요</h1>
+  <div class="scene-hint" id="hint">붉은 밀랍 도장을 눌러 봉투를 열어보세요</div>
 
-    <div id="tape-card">
-      <div class="cassette">
-        <div class="cassette-label">
-          <div class="label-stripe" id="stripe"></div>
-          <div class="label-title" id="tape-label">SIDE A : 누군가의 밤</div>
-          <div class="reel-window">
-            <div class="reel" id="reel-1"></div>
-            <div class="reel" id="reel-2"></div>
-          </div>
-        </div>
-        <div class="cassette-bottom"></div>
-      </div>
+  <div class="stage" id="stage">
+    <div class="envelope-back"></div>
 
-      <div class="letter-box">
-        <div id="letter-text">재생 버튼을 눌러 테이프에 녹음된 익명의 편지를 들어보세요.</div>
-        <div class="letter-meta">
-          <span id="letter-from">FROM. 익명</span>
-          <span id="letter-num">TAPE #000</span>
-        </div>
+    <!-- 편지지 -->
+    <div class="letter" id="letter-capture">
+      <div class="stamp-area">
+        <div class="stamp">2026<br/>겨울</div>
       </div>
+      <div class="postmark">12.19</div>
+
+      <div>
+        <div class="letter-date" id="l-date">2026년 12월 어느 밤,</div>
+        <div class="letter-body" id="l-body"></div>
+      </div>
+      <div class="letter-from" id="l-from"></div>
     </div>
 
-    <div class="controls">
-      <button class="btn-play" id="play-btn" onclick="playCurrentTape()">▶ 테이프 재생하기</button>
-      <div class="btn-row">
-        <button class="btn-sub" onclick="nextRandomTape()">🔄 다른 테이프 뽑기</button>
-        <button class="btn-sub" onclick="saveAsImage()">📸 이미지로 저장</button>
-      </div>
-      <button class="btn-write" onclick="openModal()">✍️ 나도 다음 사람을 위해 테이프 남기기</button>
-    </div>
+    <div class="envelope-front"></div>
+    <div class="envelope-bottom"></div>
+    <div class="envelope-flap"></div>
+
+    <!-- 밀랍 도장 -->
+    <div class="wax-seal" id="seal" onclick="openEnvelope()" title="클릭해서 봉투 열기">封</div>
   </div>
 
-  <!-- 편지 작성 모달 -->
-  <div class="modal-backdrop" id="modal">
-    <div class="modal">
-      <h2>다음 사람을 위한 테이프</h2>
-      <p>당신이 남긴 한 마디는 다음에 이 사이트에 들어온 누군가에게 랜덤으로 전달됩니다.</p>
-      <textarea id="new-message" maxlength="120" placeholder="오늘 수고했어요. 내일은 좀 더 가벼운 하루가 되길!"></textarea>
-      <input type="text" id="new-from" maxlength="16" placeholder="보내는 사람 (예: 새벽 3시의 햄스터)" />
-      <div>
-        <p style="margin-bottom:8px;">테이프 라벨 색상</p>
-        <div class="color-picker">
-          <div class="color-dot active" style="background:#e07a5f" onclick="pickColor('#e07a5f', this)"></div>
-          <div class="color-dot" style="background:#81b29a" onclick="pickColor('#81b29a', this)"></div>
-          <div class="color-dot" style="background:#6c8ebf" onclick="pickColor('#6c8ebf', this)"></div>
-          <div class="color-dot" style="background:#f2cc8f" onclick="pickColor('#f2cc8f', this)"></div>
-          <div class="color-dot" style="background:#c08497" onclick="pickColor('#c08497', this)"></div>
-        </div>
-      </div>
-      <div class="btn-row" style="margin-top:6px;">
-        <button class="btn-sub" onclick="closeModal()">닫기</button>
-        <button class="btn-play" style="padding:12px;" onclick="submitTape()">테이프 띄워보내기</button>
+  <div class="actions" id="actions">
+    <button class="btn" onclick="nextLetter()">다른 편지 뽑기</button>
+    <button class="btn" onclick="saveLetter()">엽서 저장</button>
+    <button class="btn btn-primary" onclick="openModal()">나도 편지 남기기</button>
+  </div>
+
+  <!-- 편지 남기기 모달 -->
+  <div class="modal-bg" id="modal">
+    <div class="modal-paper">
+      <h3>다음 사람에게 보낼 편지</h3>
+      <textarea id="m-text" maxlength="100" placeholder="모르는 누군가에게 건네고 싶은 말을 적어주세요..."></textarea>
+      <input type="text" id="m-from" maxlength="14" placeholder="보내는 사람 (예: 창가의 화분)" />
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px;">
+        <button class="btn" style="color:#5c4028; border-color:#b59e82;" onclick="closeModal()">접어두기</button>
+        <button class="btn btn-primary" onclick="saveNewLetter()">도장 찍어 보내기</button>
       </div>
     </div>
   </div>
 
   <script>
-    const defaultTapes = [
-      { text: "오늘 너무 애쓰지 않아도 괜찮아요. 그냥 숨 쉬고 여기까지 온 것만으로도 이미 대단한 하루였어요.", from: "먼저 퇴근한 사람", color: "#e07a5f", num: "014" },
-      { text: "요즘 자꾸 나만 제자리인 것 같아서 불안했는데, 생각해보니 나무도 겨울엔 안 크고 뿌리만 깊어지더라고요.", from: "새벽 2시의 가로등", color: "#6c8ebf", num: "027" },
-      { text: "이거 읽는 당신, 오늘 저녁에는 고민하지 말고 제일 먹고 싶었던 거 드세요. 제가 허락합니다.", from: "야식 전도사", color: "#f2cc8f", num: "042" },
-      { text: "아무도 안 알아주는 사소한 노력도 결국 어딘가에 차곡차곡 쌓이고 있을 거예요. 화이팅!", from: "지하철 2호선 끝자리", color: "#81b29a", num: "089" },
-      { text: "가끔은 모든 걸 잘 해내려는 마음을 잠시 내려놓고, 좋아하는 노래 한 곡만 틀어두고 멍 때려보세요.", from: "오래된 레코드판", color: "#c08497", num: "103" },
-      { text: "혹시 지금 미뤄둔 일이 있다면, 딱 5분만 해보세요. 안 해도 괜찮고, 하면 더 멋지고!", from: "마감 3시간 전", color: "#e07a5f", num: "118" },
-      { text: "당신이 웃는 모습이 생각보다 주변 사람들에게 큰 힘이 되고 있다는 걸 잊지 마세요.", from: "이름 모를 고양이", color: "#81b29a", num: "156" },
-      { text: "내일의 나에게 너무 많은 걸 떠넘겨도 괜찮아. 내일의 나는 의외로 강하거든.", from: "어제의 나", color: "#6c8ebf", num: "204" }
+    const defaultLetters = [
+      { body: "오늘 하루도 애쓰느라 고생 많았어요. 아무도 모르게 참았던 마음들, 오늘 밤엔 여기 두고 가벼워지길 바라요.", from: "먼저 잠든 누군가" },
+      { body: "요즘 괜히 뒤처지는 기분이 든다면, 그건 네가 느린 게 아니라 제대로 된 방향을 찾고 있는 중이라는 뜻이야.", from: "오래된 우체통에서" },
+      { body: "이 편지를 열었다면 오늘 저녁엔 고민하지 말고 제일 좋아하는 따뜻한 거 한 잔 마셔요. 내가 허락할게요.", from: "골목 끝 붕어빵 집" },
+      { body: "가끔은 아무 계획 없이 걷는 길이 제일 좋은 풍경을 데려다주더라고요. 내일은 조금 천천히 걸어봐요.", from: "겨울 산책자" },
+      { body: "당신이 웃을 때 생각보다 주변이 환해져요. 오늘은 스스로에게도 그 웃음을 한 번만 나눠주세요.", from: "이름 모를 고양이" },
+      { body: "지금 고민하는 그 일, 일 년 뒤엔 별일 아니었던 것처럼 웃으며 이야기하게 될 거예요. 그러니 너무 무서워 말아요.", from: "미래에서 온 엽서" }
     ];
 
-    let tapes = JSON.parse(localStorage.getItem('user_tapes') || '[]').concat(defaultTapes);
-    let currentTape = tapes[Math.floor(Math.random() * tapes.length)];
-    let selectedColor = '#e07a5f';
-    let typeTimer = null;
-    let audioCtx = null;
-    let chordTimer = null;
+    let letters = JSON.parse(localStorage.getItem('analog_letters') || '[]').concat(defaultLetters);
+    let currentIndex = Math.floor(Math.random() * letters.length);
 
-    function applyTapeUI(tape) {
-      document.getElementById('stripe').style.background = tape.color;
-      document.getElementById('letter-from').innerText = `FROM. ${tape.from}`;
-      document.getElementById('letter-num').innerText = `TAPE #${tape.num}`;
-      document.getElementById('letter-text').innerText = '재생 버튼을 눌러 테이프에 녹음된 익명의 편지를 들어보세요.';
-      document.getElementById('reel-1').classList.remove('spinning');
-      document.getElementById('reel-2').classList.remove('spinning');
-      document.getElementById('play-btn').innerText = '▶ 테이프 재생하기';
-      stopAudio();
-      if (typeTimer) clearInterval(typeTimer);
-    }
-
-    function playWarmChord() {
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const freqs = [220, 261.63, 329.63, 392];
-      freqs.forEach((f, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, now + idx * 0.08);
-        gain.gain.setValueAtTime(0.001, now + idx * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.03, now + idx * 0.08 + 0.4);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.0);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + idx * 0.08);
-        osc.stop(now + 3.2);
-      });
-    }
-
-    function startAudio() {
-      stopAudio();
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      playWarmChord();
-      chordTimer = setInterval(playWarmChord, 3400);
-    }
-
-    function stopAudio() {
-      if (chordTimer) clearInterval(chordTimer);
-      chordTimer = null;
-      if (audioCtx) {
-        audioCtx.close();
-        audioCtx = null;
-      }
-    }
-
-    function playCurrentTape() {
-      if (typeTimer) clearInterval(typeTimer);
-      document.getElementById('reel-1').classList.add('spinning');
-      document.getElementById('reel-2').classList.add('spinning');
-      document.getElementById('play-btn').innerText = '♪ 재생 중...';
-      startAudio();
-
-      const el = document.getElementById('letter-text');
-      const fullText = currentTape.text;
-      let i = 0;
-      el.innerHTML = '<span class="cursor"></span>';
-
-      typeTimer = setInterval(() => {
-        i++;
-        el.innerHTML = fullText.slice(0, i) + (i < fullText.length ? '<span class="cursor"></span>' : '');
-        if (i >= fullText.length) {
-          clearInterval(typeTimer);
-          document.getElementById('play-btn').innerText = '▶ 다시 듣기';
+    // 종이 바스락 + 도장 톡 깨지는 느낌의 짧은 사운드
+    function playPaperSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = ctx.sampleRate * 0.22;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.06));
         }
-      }, 55);
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1100;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      } catch (e) {}
     }
 
-    function nextRandomTape() {
-      let next;
-      do {
-        next = tapes[Math.floor(Math.random() * tapes.length)];
-      } while (tapes.length > 1 && next === currentTape);
-      currentTape = next;
-      applyTapeUI(currentTape);
+    function renderLetter(idx) {
+      const l = letters[idx];
+      document.getElementById('l-body').innerText = l.body;
+      document.getElementById('l-from').innerText = `- ${l.from}`;
     }
 
-    function saveAsImage() {
-      const card = document.getElementById('tape-card');
-      const textEl = document.getElementById('letter-text');
-      if (textEl.innerText.includes('재생 버튼을 눌러')) {
-        textEl.innerText = currentTape.text;
-      }
-      html2canvas(card, { scale: 2, backgroundColor: '#171422' }).then(canvas => {
+    function openEnvelope() {
+      playPaperSound();
+      renderLetter(currentIndex);
+      document.getElementById('seal').classList.add('broken');
+      document.getElementById('hint').style.opacity = '0';
+      setTimeout(() => {
+        document.getElementById('stage').classList.add('opened');
+        document.getElementById('actions').classList.add('show');
+      }, 220);
+    }
+
+    function nextLetter() {
+      playPaperSound();
+      document.getElementById('stage').classList.remove('opened');
+      document.getElementById('actions').classList.remove('show');
+      setTimeout(() => {
+        let next;
+        do {
+          next = Math.floor(Math.random() * letters.length);
+        } while (letters.length > 1 && next === currentIndex);
+        currentIndex = next;
+        renderLetter(currentIndex);
+        document.getElementById('seal').classList.remove('broken');
+        document.getElementById('hint').style.opacity = '0.9';
+      }, 650);
+    }
+
+    function saveLetter() {
+      const el = document.getElementById('letter-capture');
+      html2canvas(el, { scale: 2, backgroundColor: '#fbf5e6' }).then(canvas => {
         const a = document.createElement('a');
-        a.download = `anonymous-tape-${currentTape.num}.png`;
+        a.download = `anonymous-letter-${Date.now()}.png`;
         a.href = canvas.toDataURL('image/png');
         a.click();
       });
     }
 
-    function openModal() {
-      document.getElementById('modal').classList.add('show');
-    }
-    function closeModal() {
-      document.getElementById('modal').classList.remove('show');
-    }
-    function pickColor(color, el) {
-      selectedColor = color;
-      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
-      el.classList.add('active');
-    }
+    function openModal() { document.getElementById('modal').classList.add('show'); }
+    function closeModal() { document.getElementById('modal').classList.remove('show'); }
 
-    function submitTape() {
-      const text = document.getElementById('new-message').value.trim();
-      const from = document.getElementById('new-from').value.trim() || '익명의 누군가';
-      if (!text) {
-        alert('편지 내용을 한 줄이라도 적어주세요!');
-        return;
-      }
-      const userTapes = JSON.parse(localStorage.getItem('user_tapes') || '[]');
-      const newTape = {
-        text,
-        from,
-        color: selectedColor,
-        num: String(Math.floor(300 + Math.random() * 699))
-      };
-      userTapes.unshift(newTape);
-      localStorage.setItem('user_tapes', JSON.stringify(userTapes));
-      tapes = userTapes.concat(defaultTapes);
-
-      document.getElementById('new-message').value = '';
-      document.getElementById('new-from').value = '';
+    function saveNewLetter() {
+      const body = document.getElementById('m-text').value.trim();
+      const from = document.getElementById('m-from').value.trim() || '어느 밤의 익명';
+      if (!body) return alert('편지 내용을 적어주세요.');
+      const saved = JSON.parse(localStorage.getItem('analog_letters') || '[]');
+      saved.unshift({ body, from });
+      localStorage.setItem('analog_letters', JSON.stringify(saved));
+      letters = saved.concat(defaultLetters);
+      document.getElementById('m-text').value = '';
+      document.getElementById('m-from').value = '';
       closeModal();
-      alert('당신의 테이프가 다음 사람에게 전달될 준비를 마쳤어요! 📼✨');
+      alert('붉은 씰을 찍어 우체통에 넣었어요!');
     }
 
-    // 초기화
-    applyTapeUI(currentTape);
+    // 초기 세팅
+    renderLetter(currentIndex);
   </script>
 </body>
 </html>
