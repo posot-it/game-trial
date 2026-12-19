@@ -3,278 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>어느 날 도착한 익명의 편지</title>
+  <title>2026 연말 우체통 | 내게 온 익명의 편지</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* 따뜻한 원목 책상 + 은은한 스탠드 조명 배경 */
     body {
       min-height: 100vh;
       background:
-        radial-gradient(circle at 50% 35%, rgba(255, 232, 195, 0.22) 0%, rgba(0, 0, 0, 0.55) 85%),
-        repeating-linear-gradient(
-          90deg,
-          #3b2b20 0px,
-          #3b2b20 2px,
-          #36271d 2px,
-          #36271d 6px
-        );
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+        radial-gradient(circle at 50% 25%, rgba(255, 224, 178, 0.16) 0%, rgba(10, 22, 18, 0.72) 85%),
+        linear-gradient(160deg, #1b2f26 0%, #101b16 60%, #1f1714 100%);
       font-family: 'Gowun Batang', serif;
-      color: #efe5d4;
-      padding: 24px 16px;
-      overflow-x: hidden;
-    }
-
-    .scene-hint {
-      font-size: 0.92rem;
-      letter-spacing: 0.5px;
-      color: #e6d5b8;
-      margin-bottom: 34px;
-      opacity: 0.9;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
-      transition: opacity 0.5s;
-    }
-
-    /* 편지봉투 전체 래퍼 */
-    .stage {
-      position: relative;
-      width: 340px;
-      height: 230px;
-      perspective: 1000px;
-      margin-bottom: 36px;
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .stage.opened {
-      transform: translateY(85px);
-    }
-
-    /* 크라프트 종이 질감 공통 */
-    .paper-texture {
-      background-color: #d8c3a5;
-      background-image:
-        radial-gradient(rgba(90, 62, 38, 0.08) 1px, transparent 0),
-        radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 0);
-      background-size: 16px 16px, 23px 23px;
-      background-position: 0 0, 7px 11px;
-    }
-
-    /* 봉투 뒷면 */
-    .envelope-back {
-      position: absolute;
-      inset: 0;
-      border-radius: 4px;
-      background-color: #c2aa88;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6), 0 4px 10px rgba(0,0,0,0.4);
-      z-index: 1;
-    }
-
-    /* 안에 들어있는 편지지 */
-    .letter {
-      position: absolute;
-      left: 16px;
-      right: 16px;
-      bottom: 12px;
-      height: 206px;
-      background-color: #fbf5e6;
-      background-image: repeating-linear-gradient(
-        transparent,
-        transparent 27px,
-        rgba(176, 148, 114, 0.25) 28px
-      );
-      border-radius: 2px;
-      padding: 20px 22px 18px;
-      color: #2f2419;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
-      z-index: 2;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), height 0.9s ease;
+      color: #f4ead8;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-
-    .stage.opened .letter {
-      transform: translateY(-165px) rotate(-1.2deg);
-      height: 270px;
-      z-index: 6;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
-    }
-
-    /* 우표 & 소인 */
-    .stamp-area {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      display: flex;
       align-items: center;
-      gap: 6px;
-      opacity: 0.9;
+      padding: 32px 16px 60px;
+      overflow-x: hidden;
+      position: relative;
     }
-    .stamp {
-      width: 42px;
-      height: 50px;
-      background: #8c3b32;
-      border: 2px dashed #fbf5e6;
-      outline: 1px solid #b59e82;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fbf5e6;
-      font-size: 0.65rem;
-      text-align: center;
-      line-height: 1.2;
-      font-weight: 700;
-    }
-    .postmark {
-      position: absolute;
-      right: 26px;
-      top: 12px;
-      width: 48px;
-      height: 48px;
-      border: 1.5px solid rgba(55, 42, 30, 0.45);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.52rem;
-      color: rgba(55, 42, 30, 0.55);
-      transform: rotate(-16deg);
+
+    /* 은은한 눈송이 */
+    .snow {
+      position: fixed;
+      top: -10px;
+      color: rgba(255, 250, 240, 0.65);
+      font-size: 12px;
       pointer-events: none;
+      animation: fall linear infinite;
+      z-index: 0;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
     }
 
-    .letter-date {
-      font-size: 0.72rem;
-      color: #8c7356;
-      margin-bottom: 10px;
-    }
-
-    .letter-body {
-      font-family: 'Nanum Pen Script', cursive;
-      font-size: 1.55rem;
-      line-height: 1.48;
-      color: #2b1f14;
-      word-break: keep-all;
-      flex: 1;
-      padding-right: 40px;
-    }
-
-    .letter-from {
-      font-family: 'Nanum Pen Script', cursive;
-      font-size: 1.3rem;
-      text-align: right;
-      color: #5c4028;
-      margin-top: 8px;
-    }
-
-    /* 봉투 앞면 삼각형 포켓 */
-    .envelope-front {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      pointer-events: none;
-    }
-    .envelope-front::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      clip-path: polygon(0 0, 50% 56%, 0 100%);
-      background: #cfb897;
-      filter: drop-shadow(2px 0 3px rgba(0,0,0,0.12));
-    }
-    .envelope-front::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      clip-path: polygon(100% 0, 50% 56%, 100% 100%);
-      background: #c7af8c;
-      filter: drop-shadow(-2px 0 3px rgba(0,0,0,0.12));
-    }
-    .envelope-bottom {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      clip-path: polygon(0 100%, 50% 52%, 100% 100%);
-      background: #d8c3a5;
-      pointer-events: none;
-      filter: drop-shadow(0 -2px 4px rgba(0,0,0,0.14));
-    }
-
-    /* 봉투 뚜껑 */
-    .envelope-flap {
-      position: absolute;
-      top: 0;
-      left: 0;
+    .wrap {
       width: 100%;
-      height: 145px;
-      clip-path: polygon(0 0, 100% 0, 50% 95%);
-      background: #dfcbad;
-      transform-origin: top center;
-      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s 0.3s;
-      z-index: 5;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.25));
-    }
-    .stage.opened .envelope-flap {
-      transform: rotateX(180deg);
-      z-index: 1;
-    }
-
-    /* 붉은 밀랍 씰 (클릭 트리거) */
-    .wax-seal {
-      position: absolute;
-      top: 108px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 30%, #b83b32 0%, #7d1f18 70%, #52110c 100%);
-      box-shadow:
-        0 6px 12px rgba(0,0,0,0.45),
-        inset 0 2px 4px rgba(255, 190, 170, 0.35),
-        inset 0 -3px 6px rgba(0,0,0,0.5);
-      z-index: 7;
-      cursor: pointer;
+      max-width: 420px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      color: rgba(255, 224, 210, 0.85);
-      font-size: 1.1rem;
-      font-weight: 700;
-      border: 2px solid #962b23;
-      transition: transform 0.2s ease, opacity 0.35s ease;
-      user-select: none;
-    }
-    .wax-seal:hover {
-      transform: translateX(-50%) scale(1.08);
-    }
-    .wax-seal.broken {
-      transform: translateX(-50%) scale(1.35) rotate(22deg);
-      opacity: 0;
-      pointer-events: none;
+      position: relative;
+      z-index: 2;
     }
 
-    /* 하단 버튼 (열린 후 표시) */
-    .actions {
-      display: flex;
-      gap: 10px;
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-      transition: all 0.6s ease 0.4s;
-      z-index: 10;
-      margin-top: 24px;
+    .year-badge {
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      color: #d9b87e;
+      border: 1px solid rgba(217, 184, 126, 0.4);
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 12px;
     }
-    .actions.show {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
+
+    h1 {
+      font-size: 1.45rem;
+      text-align: center;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      font-size: 0.85rem;
+      color: #cfc1aa;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    /* 탭 / 모드 전환 (테스트용) */
+    .mode-switch {
+      display: flex;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 22px;
+    }
+    .mode-switch button {
+      background: transparent;
+      border: none;
+      color: #c2b59e;
+      font-family: inherit;
+      font-size: 0.76rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mode-switch button.active {
+      background: rgba(217, 184, 126, 0.25);
+      color: #fff3dc;
+      font-weight: 700;
+    }
+
+    /* 내 우체통 카드 (봉투 목록) */
+    .inbox-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .owner-bar {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+    .owner-bar input {
+      flex: 1;
+      background: rgba(255, 248, 232, 0.08);
+      border: 1px solid rgba(217, 184, 126, 0.35);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: #fff3dc;
+      font-family: inherit;
+      font-size: 0.88rem;
     }
 
     .btn {
@@ -282,27 +127,109 @@
       background: rgba(244, 232, 210, 0.14);
       border: 1px solid rgba(244, 232, 210, 0.35);
       color: #f4e8d2;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 6px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
-      backdrop-filter: blur(4px);
-      transition: background 0.2s;
+      transition: 0.2s;
     }
-    .btn:hover { background: rgba(244, 232, 210, 0.26); }
-    .btn-primary {
-      background: #8c3b32;
-      border-color: #a8493e;
+    .btn:hover { background: rgba(244, 232, 210, 0.24); }
+    .btn-gold {
+      background: #9c3d32;
+      border-color: #c25548;
+      color: #fff6e8;
+      font-weight: 700;
     }
-    .btn-primary:hover { background: #a8493e; }
+    .btn-gold:hover { background: #b5473a; }
 
-    /* 답장/남기기 모달 */
+    /* 쌓인 봉투 리스트 */
+    .envelope-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .mini-env {
+      background: linear-gradient(145deg, #dcc8ab 0%, #c6ae8b 100%);
+      color: #362719;
+      border-radius: 5px;
+      padding: 18px 12px 14px;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.45);
+      transition: transform 0.2s;
+      border-top: 3px solid #e6d5bc;
+    }
+    .mini-env:hover { transform: translateY(-4px) rotate(-1deg); }
+    .mini-seal {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #b83b32, #6e1a14);
+      color: #ffdfd6;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+    }
+    .mini-env .from {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 1.25rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-env .tag {
+      font-size: 0.65rem;
+      color: #6b533b;
+      margin-top: 2px;
+    }
+
+    /* 편지 작성 뷰 (친구용) */
+    .write-panel {
+      width: 100%;
+      background-color: #fbf5e6;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        rgba(176, 148, 114, 0.24) 28px
+      );
+      color: #2f2419;
+      padding: 26px 22px;
+      border-radius: 4px;
+      box-shadow: 0 22px 46px rgba(0,0,0,0.6);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .write-panel h2 {
+      font-size: 1.1rem;
+      border-bottom: 1px solid #d4c0a1;
+      padding-bottom: 8px;
+    }
+    .write-panel textarea, .write-panel input {
+      width: 100%;
+      background: transparent;
+      border: 1px dashed #b59e82;
+      padding: 10px;
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 1.38rem;
+      color: #2b1f14;
+      border-radius: 3px;
+    }
+    .write-panel textarea { height: 130px; resize: none; line-height: 1.48; }
+
+    /* 개봉 모달 (봉투 + 밀랍 도장 + 편지지) */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(20, 14, 10, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(10, 14, 12, 0.85);
+      backdrop-filter: blur(5px);
       display: none;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -310,192 +237,163 @@
     }
     .modal-bg.show { display: flex; }
 
-    .modal-paper {
-      width: 100%;
-      max-width: 360px;
+    .stage {
+      position: relative;
+      width: 330px;
+      height: 220px;
+      perspective: 1000px;
+      margin-bottom: 26px;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stage.opened { transform: translateY(78px); }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      background: #bfa684;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.65);
+      z-index: 1;
+    }
+    .letter {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      height: 196px;
       background-color: #fbf5e6;
       background-image: repeating-linear-gradient(
         transparent,
         transparent 27px,
-        rgba(176, 148, 114, 0.22) 28px
+        rgba(176, 148, 114, 0.25) 28px
       );
+      border-radius: 2px;
+      padding: 20px 20px 16px;
       color: #2f2419;
-      padding: 26px 22px;
-      border-radius: 4px;
-      box-shadow: 0 24px 50px rgba(0,0,0,0.65);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      z-index: 2;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), height 0.85s ease;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      justify-content: space-between;
+      overflow: hidden;
     }
-    .modal-paper h3 {
-      font-size: 1.05rem;
-      border-bottom: 1px solid #d4c0a1;
-      padding-bottom: 8px;
+    .stage.opened .letter {
+      transform: translateY(-155px) rotate(-1deg);
+      height: 260px;
+      z-index: 6;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.5);
     }
-    .modal-paper textarea, .modal-paper input {
-      width: 100%;
-      background: transparent;
-      border: 1px dashed #b59e82;
-      padding: 10px;
+    .letter-date { font-size: 0.72rem; color: #8c7356; margin-bottom: 8px; }
+    .letter-body {
       font-family: 'Nanum Pen Script', cursive;
-      font-size: 1.35rem;
+      font-size: 1.52rem;
+      line-height: 1.45;
       color: #2b1f14;
-      border-radius: 3px;
+      word-break: keep-all;
+      flex: 1;
     }
-    .modal-paper textarea { height: 120px; resize: none; line-height: 1.45; }
+    .letter-from {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 1.3rem;
+      text-align: right;
+      color: #5c4028;
+    }
+    .env-front::before, .env-front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .env-front::before { clip-path: polygon(0 0, 50% 56%, 0 100%); background: #cfb897; }
+    .env-front::after { clip-path: polygon(100% 0, 50% 56%, 100% 100%); background: #c7af8c; }
+    .env-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      clip-path: polygon(0 100%, 50% 52%, 100% 100%);
+      background: #d8c3a5;
+      pointer-events: none;
+    }
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 140px;
+      clip-path: polygon(0 0, 100% 0, 50% 95%);
+      background: #dfcbad;
+      transform-origin: top center;
+      transition: transform 0.6s ease, z-index 0.1s 0.25s;
+      z-index: 5;
+    }
+    .stage.opened .env-flap { transform: rotateX(180deg); z-index: 1; }
+    .wax-seal {
+      position: absolute;
+      top: 102px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #b83b32 0%, #7d1f18 70%, #52110c 100%);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.45);
+      z-index: 7;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffdfd6;
+      font-weight: 700;
+      border: 2px solid #962b23;
+      transition: 0.25s;
+    }
+    .wax-seal.broken { transform: translateX(-50%) scale(1.35) rotate(20deg); opacity: 0; pointer-events: none; }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 28px;
+    }
   </style>
 </head>
 <body>
 
-  <div class="scene-hint" id="hint">붉은 밀랍 도장을 눌러 봉투를 열어보세요</div>
+  <div class="wrap">
+    <div class="year-badge">2026 → 2027</div>
+    <h1 id="main-title">내 2026 연말 우체통</h1>
+    <div class="sub" id="main-sub">인스타 스토리에 링크를 올리고, 친구들의 익명 편지를 모아보세요</div>
 
-  <div class="stage" id="stage">
-    <div class="envelope-back"></div>
-
-    <!-- 편지지 -->
-    <div class="letter" id="letter-capture">
-      <div class="stamp-area">
-        <div class="stamp">2026<br/>겨울</div>
-      </div>
-      <div class="postmark">12.19</div>
-
-      <div>
-        <div class="letter-date" id="l-date">2026년 12월 어느 밤,</div>
-        <div class="letter-body" id="l-body"></div>
-      </div>
-      <div class="letter-from" id="l-from"></div>
+    <div class="mode-switch">
+      <button class="active" id="tab-inbox" onclick="switchMode('inbox')">내 우체통 보기</button>
+      <button id="tab-write" onclick="switchMode('write')">친구 화면 미리보기</button>
     </div>
 
-    <div class="envelope-front"></div>
-    <div class="envelope-bottom"></div>
-    <div class="envelope-flap"></div>
+    <!-- 1. 내 우체통 모드 -->
+    <div class="inbox-panel" id="inbox-panel">
+      <div class="owner-bar">
+        <input type="text" id="owner-name" value="소연" maxlength="10" placeholder="내 닉네임" oninput="updateOwner()" />
+        <button class="btn btn-gold" onclick="copyShareLink()">링크 복사</button>
+      </div>
 
-    <!-- 밀랍 도장 -->
-    <div class="wax-seal" id="seal" onclick="openEnvelope()" title="클릭해서 봉투 열기">封</div>
+      <div style="width:100%; display:flex; justify-content:space-between; font-size:0.8rem; color:#d9b87e;">
+        <span>도착한 봉투</span>
+        <span id="letter-count">0통</span>
+      </div>
+
+      <div class="envelope-grid" id="envelope-grid"></div>
+    </div>
+
+    <!-- 2. 친구 작성 모드 -->
+    <div class="write-panel" id="write-panel">
+      <h2 id="write-heading">OO님께 익명 편지 쓰기</h2>
+      <textarea id="w-body" maxlength="120" placeholder="올 한 해 고마웠던 일, 하고 싶었던 말을 익명으로 적어주세요!"></textarea>
+      <input type="text" id="w-from" maxlength="12" placeholder="익명 닉네임 (예: 지나가던 붕어빵)" />
+      <button class="btn btn-gold" style="padding:12px;" onclick="submitLetter()">밀랍 도장 찍어 보내기</button>
+    </div>
   </div>
 
-  <div class="actions" id="actions">
-    <button class="btn" onclick="nextLetter()">다른 편지 뽑기</button>
-    <button class="btn" onclick="saveLetter()">엽서 저장</button>
-    <button class="btn btn-primary" onclick="openModal()">나도 편지 남기기</button>
-  </div>
-
-  <!-- 편지 남기기 모달 -->
+  <!-- 개봉 모달 -->
   <div class="modal-bg" id="modal">
-    <div class="modal-paper">
-      <h3>다음 사람에게 보낼 편지</h3>
-      <textarea id="m-text" maxlength="100" placeholder="모르는 누군가에게 건네고 싶은 말을 적어주세요..."></textarea>
-      <input type="text" id="m-from" maxlength="14" placeholder="보내는 사람 (예: 창가의 화분)" />
-      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px;">
-        <button class="btn" style="color:#5c4028; border-color:#b59e82;" onclick="closeModal()">접어두기</button>
-        <button class="btn btn-primary" onclick="saveNewLetter()">도장 찍어 보내기</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const defaultLetters = [
-      { body: "오늘 하루도 애쓰느라 고생 많았어요. 아무도 모르게 참았던 마음들, 오늘 밤엔 여기 두고 가벼워지길 바라요.", from: "먼저 잠든 누군가" },
-      { body: "요즘 괜히 뒤처지는 기분이 든다면, 그건 네가 느린 게 아니라 제대로 된 방향을 찾고 있는 중이라는 뜻이야.", from: "오래된 우체통에서" },
-      { body: "이 편지를 열었다면 오늘 저녁엔 고민하지 말고 제일 좋아하는 따뜻한 거 한 잔 마셔요. 내가 허락할게요.", from: "골목 끝 붕어빵 집" },
-      { body: "가끔은 아무 계획 없이 걷는 길이 제일 좋은 풍경을 데려다주더라고요. 내일은 조금 천천히 걸어봐요.", from: "겨울 산책자" },
-      { body: "당신이 웃을 때 생각보다 주변이 환해져요. 오늘은 스스로에게도 그 웃음을 한 번만 나눠주세요.", from: "이름 모를 고양이" },
-      { body: "지금 고민하는 그 일, 일 년 뒤엔 별일 아니었던 것처럼 웃으며 이야기하게 될 거예요. 그러니 너무 무서워 말아요.", from: "미래에서 온 엽서" }
-    ];
-
-    let letters = JSON.parse(localStorage.getItem('analog_letters') || '[]').concat(defaultLetters);
-    let currentIndex = Math.floor(Math.random() * letters.length);
-
-    // 종이 바스락 + 도장 톡 깨지는 느낌의 짧은 사운드
-    function playPaperSound() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const bufferSize = ctx.sampleRate * 0.22;
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.06));
-        }
-        const noise = ctx.createBufferSource();
-        noise.buffer = buffer;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1100;
-
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.18, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
-
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        noise.start();
-      } catch (e) {}
-    }
-
-    function renderLetter(idx) {
-      const l = letters[idx];
-      document.getElementById('l-body').innerText = l.body;
-      document.getElementById('l-from').innerText = `- ${l.from}`;
-    }
-
-    function openEnvelope() {
-      playPaperSound();
-      renderLetter(currentIndex);
-      document.getElementById('seal').classList.add('broken');
-      document.getElementById('hint').style.opacity = '0';
-      setTimeout(() => {
-        document.getElementById('stage').classList.add('opened');
-        document.getElementById('actions').classList.add('show');
-      }, 220);
-    }
-
-    function nextLetter() {
-      playPaperSound();
-      document.getElementById('stage').classList.remove('opened');
-      document.getElementById('actions').classList.remove('show');
-      setTimeout(() => {
-        let next;
-        do {
-          next = Math.floor(Math.random() * letters.length);
-        } while (letters.length > 1 && next === currentIndex);
-        currentIndex = next;
-        renderLetter(currentIndex);
-        document.getElementById('seal').classList.remove('broken');
-        document.getElementById('hint').style.opacity = '0.9';
-      }, 650);
-    }
-
-    function saveLetter() {
-      const el = document.getElementById('letter-capture');
-      html2canvas(el, { scale: 2, backgroundColor: '#fbf5e6' }).then(canvas => {
-        const a = document.createElement('a');
-        a.download = `anonymous-letter-${Date.now()}.png`;
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-      });
-    }
-
-    function openModal() { document.getElementById('modal').classList.add('show'); }
-    function closeModal() { document.getElementById('modal').classList.remove('show'); }
-
-    function saveNewLetter() {
-      const body = document.getElementById('m-text').value.trim();
-      const from = document.getElementById('m-from').value.trim() || '어느 밤의 익명';
-      if (!body) return alert('편지 내용을 적어주세요.');
-      const saved = JSON.parse(localStorage.getItem('analog_letters') || '[]');
-      saved.unshift({ body, from });
-      localStorage.setItem('analog_letters', JSON.stringify(saved));
-      letters = saved.concat(defaultLetters);
-      document.getElementById('m-text').value = '';
-      document.getElementById('m-from').value = '';
-      closeModal();
-      alert('붉은 씰을 찍어 우체통에 넣었어요!');
-    }
-
-    // 초기 세팅
-    renderLetter(currentIndex);
-  </script>
-</body>
-</html>
+    <div style="font-size:0.85rem; color:#e6d5b8
