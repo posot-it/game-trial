@@ -24,7 +24,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px;
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:56px 16px 16px;
   background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif;
   line-height:1.5;word-break:keep-all;overflow-x:hidden;transition:background 1s}
 button,input{font:inherit;color:inherit}
@@ -32,6 +32,8 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 main{width:100%;max-width:430px}
 .card{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(10,30,22,.55)}
+
+#mute{position:absolute;top:8px;right:12px;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:20px;font-size:13px;background:rgba(255,255,255,.72);color:var(--ink)}#mute svg{width:22px}
 
 /* ===== 2. 시작 화면 ===== */
 .gate{display:flex;align-items:center;gap:14px;padding:22px 20px;width:100%;text-align:left}
@@ -147,15 +149,14 @@ input[type=range]{width:100%;height:40px;margin:12px 0 0;accent-color:var(--hot)
 @keyframes stamp{from{opacity:0;transform:rotate(-11deg) scale(2.2)}}
 .score{font-size:68px;font-weight:700;letter-spacing:-.05em;line-height:1;margin:20px 0 0;font-variant-numeric:tabular-nums}
 .score small{font-size:16px;font-weight:500;letter-spacing:0;color:var(--sub);margin-right:8px}
-.type{background:var(--ink);color:#fff;border-radius:10px;padding:16px;margin:18px 0 0}
-.type b{font-size:19px;color:#ff8a66}.type p{margin:4px 0 0;font-size:15px}
+.reveal{position:relative;border-radius:12px;overflow:hidden;background:#fff3ea}.reveal canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .5s}.reveal .gone{opacity:0;pointer-events:none}
+.who{padding:16px 18px 20px;text-align:center}.who svg{width:150px;display:block;margin:0 auto 8px}.who p{margin:4px 0 0;font-size:15px}.who b{font-size:27px;line-height:1.3;letter-spacing:-.02em;color:var(--hot-dark)}
+.lazy{display:block;margin:4px auto 0;padding:11px;font-size:14px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}.found{margin:10px 0 0;text-align:center;font-size:14px;font-weight:700}
+.wit{list-style:none;margin:0;padding:0;font-size:15px}.wit li{margin-top:8px}.wit b{display:block;font-size:13px;color:var(--sub);font-weight:500}.wit q{display:inline-block;quotes:none;background:var(--soft);border-radius:4px 14px 14px 14px;padding:9px 13px;margin-top:3px}
+summary{padding:12px 0;font-size:14px;color:var(--sub);cursor:pointer}
 .res h2{font-size:16px;margin:24px 0 6px}
 .ev{margin:0;padding:0;list-style:none;font-size:14px}
 .ev li{padding:8px 0;border-bottom:1px solid var(--line)}
-.bar{display:grid;grid-template-columns:112px 1fr 40px;gap:10px;align-items:center;font-size:14px;margin-top:8px}
-.bar i{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
-.bar i::after{content:'';display:block;height:100%;width:var(--v);background:var(--hot);border-radius:4px}
-.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
 .acts button{padding:14px 8px;border-radius:10px;font-weight:700;font-size:15px;background:var(--soft)}
 .acts .main{grid-column:1/-1;background:var(--hot);color:#16100d}
@@ -185,6 +186,7 @@ dialog div{display:flex;gap:8px;margin-top:8px}
 </style>
 </head>
 <body>
+<button id="mute" aria-label="소리"></button>
 <main id="app"></main>
 <dialog id="dlg" aria-label="결과 보내기">
   <img id="dlgImg" alt="">
@@ -202,7 +204,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 let timers = [];                       // 화면이 바뀌면 한꺼번에 끄는 타이머 목록
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
+const stopTimers = () => { timers.forEach(clearTimeout); timers = []; snd.hush(); };
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const sec = ms => (ms / 1000).toFixed(1);
 
@@ -215,6 +217,42 @@ const face = (mode = 'idle') => `
     <rect class="eye" x="25" y="19" width="5" height="8" rx="1.5" fill="#ff5a2c"/>
     <path d="M16 34.5h12" stroke="#8fa39b" stroke-width="2" stroke-linecap="round"/>
   </svg>`;
+
+// 소리는 파일 없이 전부 그 자리에서 만들어 냅니다. 브라우저 규칙상 첫 터치 뒤부터 납니다.
+const snd = (() => {
+  let ac, out, buf, loops = [], on = true; try { on = localStorage.getItem('human-test-sound') !== 'off'; } catch {}
+  const wake = () => { if (!on) return; if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = 2; const c = ac.createDynamicsCompressor(); out.connect(c); c.connect(ac.destination);
+      buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    if (ac.state !== 'running') ac.resume?.(); };
+  ['pointerdown', 'pointerup', 'click', 'keydown'].forEach(e => addEventListener(e, wake, true));
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : on && ac.resume(); });
+  const ok = () => on && ac && ac.state === 'running', rnd = (a, b) => a + Math.random() * (b - a);
+  const env = (g, t, dur, vol, att) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur); };
+  // 음 하나: f에서 f2로 미끄러짐
+  const tone = (f, f2, dur, vol = .2, at = 0, type = 'sine', att = .004) => { if (!ok()) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur); env(g, t, dur, vol, att); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .02); };
+  // 바람, 긁힘, 부서짐 같은 잡음
+  const hiss = (type, f, f2, q, dur, vol = .2, at = 0, att = .003) => { if (!ok()) return; const t = ac.currentTime + at, n = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = buf; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f2, t + dur); env(g, t, dur, vol, att); n.connect(b); b.connect(g); g.connect(out); n.start(t, Math.random()); n.stop(t + dur + .02); };
+  // 계속 이어지는 소리. set(크기, 높이)로 움직이고 문항이 끝나면 저절로 꺼집니다.
+  const loop = (type, q) => { let n, b, g; const l = { set(vol, f) { if (!ok()) return; if (!n) { n = ac.createBufferSource(); b = ac.createBiquadFilter(); g = ac.createGain(); n.buffer = buf; n.loop = true; b.type = type; b.Q.value = q; b.frequency.value = f; g.gain.value = 0; n.connect(b); b.connect(g); g.connect(out); n.start(); } g.gain.setTargetAtTime(vol, ac.currentTime, .06); b.frequency.setTargetAtTime(f, ac.currentTime, .08); },
+      off() { if (n) { g.gain.setTargetAtTime(0, ac.currentTime, .05); n.stop(ac.currentTime + .4); n = null; } } }; loops.push(l); return l; };
+  const api = {
+    loop, hush() { loops.forEach(l => l.off()); loops = []; },
+    tap() { tone(900, 500, .05, .1); hiss('highpass', 3000, 3000, 1, .02, .05); },
+    talk(t) { for (let i = 0, n = clamp(Math.ceil(t.length / 4), 2, 5); i < n; i++) { const f = rnd(330, 520); tone(f, f * rnd(.85, 1.2), .055, .035, i * .075, 'square'); } },
+    ding() { tone(1319, 1319, .5, .14); tone(1760, 1760, .6, .1, .09); }, nope() { tone(196, 185, .16, .12, 0, 'sawtooth'); tone(147, 139, .3, .12, .17, 'sawtooth'); },
+    pop() { const f = rnd(420, 760); tone(f, f * .25, .07, .4); hiss('bandpass', rnd(1800, 3200), 900, 1, .035, .5); },
+    tick(f = 1800, v = .12) { tone(f, f * .7, .025, v, 0, 'triangle'); }, whoosh(f = 500, f2 = 2200) { hiss('bandpass', f, f2, 1.4, .2, .4, 0, .06); },
+    thud() { tone(130, 42, .22, .7); hiss('lowpass', 900, 200, 1, .09, .5); }, bloop() { tone(280, 720, .1, .25); tone(420, 980, .09, .18, .11); },
+    squish() { const f = rnd(190, 260); tone(f, f * .55, .13, .3); hiss('bandpass', 700, 260, 3, .15, .5, 0, .02); }, boing() { tone(210, 430, .09, .26); tone(430, 250, .1, .2, .08); tone(250, 320, .13, .12, .17); },
+    exhale() { hiss('bandpass', 1500, 380, .8, .42, .55, 0, .03); hiss('lowpass', 500, 160, 1, .2, .4); },
+    crunch(n) { for (let i = 0; i < Math.min(16, 4 + n * 2); i++) hiss('bandpass', rnd(1900, 6800), rnd(1200, 3000), rnd(2, 7), rnd(.012, .045), rnd(.25, .9), i * rnd(.004, .013), .001); tone(rnd(200, 280), 90, .05, .3); },
+    crumb() { hiss('bandpass', rnd(3500, 7000), 3000, 6, .018, .25, 0, .001); }, stamp() { tone(150, 40, .3, .9); hiss('lowpass', 1800, 200, 1, .12, .8); }, knock() { [0, .16, .32].forEach(t => { tone(420, 180, .07, .4, t, 'triangle'); hiss('bandpass', 1200, 600, 2, .04, .4, t); }); },
+    sad() { [392, 370, 349, 330].forEach((f, i) => tone(f, i === 3 ? 262 : f, i === 3 ? .7 : .2, .11, i * .23, 'triangle')); }, fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, i === 3 ? .6 : .14, .13, i * .1, 'triangle')); },
+    get on() { return on; }, toggle() { on = !on; try { localStorage.setItem('human-test-sound', on ? 'on' : 'off'); } catch {} if (on) { wake(); setTimeout(api.ding, 60); } else ac?.suspend(); return on; }
+  };
+  addEventListener('pointerdown', e => e.target.closest?.('.tile,.go,.gate,.acts button,dialog button') && api.tap());
+  return api;
+})();
 
 // 시험 한 번의 기록. 서버로 보내지 않고, 새로고침하면 사라집니다.
 let run, visits = 0;
@@ -318,7 +356,7 @@ function roundness(raw) {
 // 몇 번 나왔는지는 이 브라우저에만 적어둡니다. 못 적는 환경이면 이번 접속 동안만 기억합니다.
 let seen = {}; try { seen = JSON.parse(localStorage.getItem('human-test-seen')) || {}; } catch {}
 const heavy = { slide:1.5, wrap:1.5, circle:1.5 };            // 한 번 나오면 더 오래 쉬는 문항
-const kind = { load:'기다림', squish:'기다림', lift:'기다림', react:'기다림', frame:'기다림', wrap:'촉감', mochi:'촉감' };
+const kind = { load:'기다림', squish:'기다림', lift:'기다림', react:'기다림', frame:'기다림', wrap:'촉감', mochi:'촉감', butter:'촉감' };
 function draw() {
   const by = id => stages.find(s => s.id === id), pool = shuffle(stages.map(s => s.id).filter(id => id !== 'signal' && id !== 'red'));
   const low = Math.min(...pool.map(id => seen[id] || 0)); // 새 문항이 생겨도 몰아서 나오지 않게 차이를 3까지만 봅니다
@@ -352,13 +390,13 @@ const stages = [
 { id:'slide', title:'볼륨을 37에 맞추세요', sub:'맞췄으면 제출하세요.', say:'이거 좀 미끄러워요.',
   start(el, ui){ el.innerHTML = `<div class="vol"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 14h9l11-9v30l-11-9H4z" fill="currentColor"/><path class="w1" d="M30 14q5 6 0 12"/><path class="w2" d="M35 9q9 11 0 22"/><path class="w3" d="M40 4q13 16 0 32"/></svg><b>0</b></div><input type="range" min="0" max="100" value="0" aria-label="볼륨"><div class="ends"><span>0</span><span id="bk">목표 37</span><span>100</span></div>`;
     const r = $('input', el), b = $('.vol b'); let hi = 0, lo = 0, back = false, slips = 0; this.b = 0; this.v = 0;
-    const show = () => { this.v = +r.value; b.textContent = this.v; $('.vol').dataset.l = this.v > 66 ? 3 : this.v > 33 ? 2 : this.v ? 1 : 0; };
+    const show = () => { if (this.v !== +r.value) snd.tick(500 + r.value * 14, .02 + r.value * .0035); this.v = +r.value; b.textContent = this.v; $('.vol').dataset.l = this.v > 66 ? 3 : this.v > 33 ? 2 : this.v ? 1 : 0; };
     r.oninput = () => { show(); const v = this.v; ui.ready();
       if (!back) { hi = Math.max(hi, v); if (v <= hi - 2) { back = true; lo = v; this.b++; if (this.b === 3) ui.say('되게 안 맞죠?', 'side'); if (this.b === 7) ui.say('이거 하다 하루 다 가겠어요.', 'wide'); } }
       else { lo = Math.min(lo, v); if (v >= lo + 2) { back = false; hi = v; this.b++; } } };
     // 37에서 손을 떼는 순간 주르륵 밀리고, 다시 맞추면 이번엔 제출을 누르는 순간 밀립니다.
     let sliding = 0;
-    const slide = (to, line) => { const id = ++sliding, step = Math.sign(to - this.v); $('.vol').classList.add('slip'); navigator.vibrate?.(30); ui.say(line, 'wide');
+    const slide = (to, line) => { const id = ++sliding, step = Math.sign(to - this.v); $('.vol').classList.add('slip'); navigator.vibrate?.(30); ui.say(line, 'wide'); snd.whoosh(to > 37 ? 400 : 1800, to > 37 ? 1800 : 300);
       const tick = () => { if (id !== sliding) return; r.value = this.v + step; show(); hi = lo = this.v; back = false; if (this.v !== to) later(tick, 45); else stop(); }; tick(); };
     const stop = () => { sliding++; $('.vol').classList.remove('slip'); };
     r.onpointerdown = stop;
@@ -370,7 +408,7 @@ const stages = [
 
 { id:'wrap', title:'뽁뽁이를 3개만 터뜨리세요', sub:'3개를 터뜨리고 제출하면 됩니다.', say:'3개예요. 딱 3개.',
   start(el, ui){ el.innerHTML = `<div class="wrap">${Array.from({ length:25 }, (_, i) => `<button aria-label="뽁뽁이 ${i + 1}" style="--r:${(i * 47) % 60 - 30}deg"></button>`).join('')}</div>`; const w = $('.wrap'); this.n = 0;
-    const pop = b => { if (!b || b.parentNode !== w || b.classList.contains('pop')) return; b.classList.add('pop'); this.n++; navigator.vibrate?.(12); const n = this.n; ui.say(n < 3 ? `${n}개.` : n === 3 ? '네, 됐어요. 제출하세요.' : n < 7 ? '어, 3개라니까요.' : n < 13 ? '저기요.' : n < 25 ? '네… 그냥 하세요.' : '속이 시원하세요?', n > 3 ? 'wide' : 'idle'); if (this.n >= 3) ui.ready(); };
+    const pop = b => { if (!b || b.parentNode !== w || b.classList.contains('pop')) return; b.classList.add('pop'); snd.pop(); this.n++; navigator.vibrate?.(12); const n = this.n; ui.say(n < 3 ? `${n}개.` : n === 3 ? '네, 됐어요. 제출하세요.' : n < 7 ? '어, 3개라니까요.' : n < 13 ? '저기요.' : n < 25 ? '네… 그냥 하세요.' : '속이 시원하세요?', n > 3 ? 'wide' : 'idle'); if (this.n >= 3) ui.ready(); };
     let on = false; // 누른 채로 문질러도 터집니다
     w.onpointerdown = e => { on = true; pop(e.target); }; w.onpointermove = e => on && pop(document.elementFromPoint(e.clientX, e.clientY)); w.onpointerup = w.onpointercancel = w.onpointerleave = () => on = false;
     w.onclick = e => pop(e.target); },
@@ -378,11 +416,11 @@ const stages = [
     run.trait.impulse += n > 12 ? .35 : .2; return [n === 25 ? 10 : 9, n === 25 ? '이거 제가 다시 불어야 돼요.' : `${n}개. 3개라고 했는데.`, n === 25 ? '3개만 터뜨리라는 뽁뽁이를 25개 다 터뜨림' : `3개만 터뜨리라는 뽁뽁이를 ${n}개 터뜨림`, 'wide']; } },
 
 { id:'circle', title:'동그라미를 하나 그리세요', sub:'한 번에, 최대한 둥글게 그리세요.', say:'부담 갖지 마세요. 저만 봐요.', btn:'포기',
-  start(el, ui){ el.innerHTML = '<canvas class="draw" width="640" height="520" aria-label="동그라미 그리는 칸"></canvas>'; const c = $('canvas', el), g = c.getContext('2d'); let pts = null; this.round = null;
+  start(el, ui){ el.innerHTML = '<canvas class="draw" width="640" height="520" aria-label="동그라미 그리는 칸"></canvas>'; const c = $('canvas', el), g = c.getContext('2d'); const pen = snd.loop('bandpass', 1.5); let pts = null; this.round = null;
     const at = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * 640 / b.width, (e.clientY - b.top) * 520 / b.height]; };
     const line = () => { g.clearRect(0, 0, 640, 520); g.strokeStyle = '#ff5a2c'; g.lineWidth = 9; g.lineJoin = g.lineCap = 'round'; g.beginPath(); pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); };
     c.onpointerdown = e => { if (this.round !== null) return; c.setPointerCapture(e.pointerId); pts = [at(e)]; ui.say('오…'); };
-    c.onpointermove = e => { if (!pts) return; pts.push(at(e)); line(); };
+    c.onpointermove = e => { if (!pts) return; const q = at(e), l = pts.at(-1); pen.set(clamp(Math.hypot(q[0] - l[0], q[1] - l[1]) / 60, .05, .4), 2600); clearTimeout(pen.t); pen.t = setTimeout(() => pen.set(0, 2600), 70); pts.push(q); line(); };
     c.onpointerup = c.onpointercancel = () => { if (!pts) return; const res = roundness(pts);
       if (!res) { pts = null; g.clearRect(0, 0, 640, 520); return ui.say('에이, 끝까지 이어야죠.', 'squint'); }
       g.setLineDash([10, 12]); g.lineWidth = 4; g.strokeStyle = '#5a6b64'; g.beginPath(); g.arc(res.x, res.y, res.r, 0, 7); g.stroke(); g.setLineDash([]);
@@ -396,7 +434,7 @@ const stages = [
 { id:'hold', title:'속으로 3초를 세고 떼세요', sub:'누르고 있다가 3초가 됐을 때 손을 떼세요.', say:'저는 조용히 있을게요.',
   start(el, ui){ el.innerHTML = '<div class="center"><button class="hold">누르고 있기</button></div>'; const b = $('.hold'); let t = 0;
     const down = () => { if (t || this.done) return; t = performance.now(); b.classList.add('on'); b.textContent = '세는 중'; const my = t;
-      [[0, '하나'], [700, '둘'], [1300, '넷'], [1900, '셋'], [2400, '다섯'], [3300, '둘'], [4500, '하나']].forEach(([ms, l]) => later(() => t === my && ui.say(l, 'side'), ms)); };
+      [[0, '하나'], [700, '둘'], [1300, '넷'], [1900, '셋'], [2400, '다섯'], [3300, '둘'], [4500, '하나']].forEach(([ms, l]) => later(() => { if (t === my) { ui.say(l, 'side'); snd.tick(ms % 200 ? 1500 : 1100, .2); } }, ms)); };
     const up = () => { if (!t) return; const ms = performance.now() - t; t = 0; b.classList.remove('on');
       if (ms < 400) { b.textContent = '누르고 있기'; ui.say('꾹 누르고 계셔야 돼요.'); return; }
       this.done = true; this.ms = ms; b.textContent = `${(ms / 1000).toFixed(2)}초`; b.disabled = true; ui.submit(); };
@@ -410,10 +448,10 @@ const stages = [
 
 { id:'frame', title:'그림을 3초 동안 보세요', sub:'보기만 하면 됩니다.', say:'보기만 하세요. 보기만.', btn:'다 봤습니다',
   start(el, ui){ el.innerHTML = `<div class="wall"><svg viewBox="0 0 200 150" role="img" aria-label="산과 해가 그려진 액자"><rect width="200" height="150" fill="#6d4524"/><rect x="11" y="11" width="178" height="128" fill="#f4e6c4"/><circle cx="138" cy="48" r="16" fill="#e8663c"/><path d="M11 112 62 52l34 42 22-24 71 52v17H11z" fill="#4d7a6b"/><path d="M11 124h178v15H11z" fill="#2f5348"/></svg></div>`;
-    const f = $('.wall svg'); let a = 4.2, from = null; this.a = a; this.touched = false; const put = () => f.style.transform = `rotate(${a}deg)`; put();
+    const f = $('.wall svg'); let a = 4.2, from = null, creak = a; this.a = a; this.touched = false; const put = () => f.style.transform = `rotate(${a}deg)`; put();
     const ang = e => { const b = $('.wall').getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180 / Math.PI; };
     f.onpointerdown = e => { from = ang(e); f.setPointerCapture(e.pointerId); };
-    f.onpointermove = e => { if (from === null) return; let d = ang(e) - from; if (d > 180) d -= 360; if (d < -180) d += 360; from += d; a += d; this.a = a; if (Math.abs(a - 4.2) > .3) this.touched = true; put(); };
+    f.onpointermove = e => { if (from === null) return; let d = ang(e) - from; if (d > 180) d -= 360; if (d < -180) d += 360; from += d; a += d; this.a = a; if (Math.abs(a - 4.2) > .3) this.touched = true; if (Math.abs(a - creak) > 1.5) { creak = a; snd.tick(170 + Math.random() * 60, .3); } put(); };
     f.onpointerup = f.onpointercancel = () => from = null; later(() => ui.ready(), 3000); },
   judge(){ const a = Math.abs(((this.a % 360) + 540) % 360 - 180).toFixed(1);
     if (!this.touched) { run.trait.obey += .3; return [3, '저거 삐뚤어진 거 저만 신경 쓰여요?', '액자가 기울어진 걸 보고도 그냥 둠', 'squint']; }
@@ -422,9 +460,9 @@ const stages = [
 
 { id:'react', title:'초록색이 되면 누르세요', sub:'그 전에는 누르지 마세요.', say:'아직이요.',
   start(el, ui){ el.innerHTML = '<button class="lamp">대기</button>'; const b = $('.lamp'), go = 3200 + Math.random() * 2200; let t = 0; this.early = 0; this.ms = 0;
-    later(() => { b.classList.add('bait'); b.textContent = '지금'; }, go - 1700); later(() => { b.classList.remove('bait'); b.textContent = '대기'; }, go - 1000);
-    later(() => { b.classList.add('on'); b.textContent = '초록'; t = performance.now(); }, go);
-    b.onpointerdown = () => { if (this.ms) return; if (!t) { this.early++; ui.say(this.early > 1 ? '아직이라니까요.' : '아직이에요.', 'wide'); return; } this.ms = performance.now() - t; ui.submit(); };
+    later(() => { b.classList.add('bait'); snd.tick(700, .2); b.textContent = '지금'; }, go - 1700); later(() => { b.classList.remove('bait'); b.textContent = '대기'; }, go - 1000);
+    later(() => { b.classList.add('on'); b.textContent = '초록'; t = performance.now(); snd.ding(); }, go);
+    b.onpointerdown = () => { if (this.ms) return; if (!t) { this.early++; snd.nope(); ui.say(this.early > 1 ? '아직이라니까요.' : '아직이에요.', 'wide'); return; } this.ms = performance.now() - t; ui.submit(); };
     b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) b.onpointerdown(); }; },
   judge(){ const t = (this.ms / 1000).toFixed(2);
     if (this.early) { run.trait.impulse += .35; return [10, '혹시 운전도 이렇게 하세요?', `초록색이 되기 전에 ${this.early}번 누름`, 'wide']; }
@@ -433,13 +471,13 @@ const stages = [
 
 { id:'mid', title:'정확히 한가운데를 누르세요', sub:'기회는 한 번입니다.', say:'감으로 하시면 돼요.',
   start(el, ui){ el.innerHTML = '<div class="blank"></div>'; const b = $('.blank'); this.d = null;
-    b.onclick = e => { if (this.d !== null) return; const q = b.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top; this.d = Math.round(Math.hypot(x - q.width / 2, y - q.height / 2));
+    b.onclick = e => { if (this.d !== null) return; const q = b.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top; this.d = Math.round(Math.hypot(x - q.width / 2, y - q.height / 2)); snd.thud();
       b.innerHTML = `<i style="left:${x}px;top:${y}px"></i><i class="mid" style="left:50%;top:50%"></i>`; ui.submit(); }; },
   judge(){ const d = this.d; if (d < 4) run.trait.precise += .5; else if (d < 10) run.trait.precise += .2;
     return [d < 4 ? 1 : d < 10 ? 5 : 9, d < 4 ? `${d}px. 자 대고 하신 거 아니죠?` : d < 10 ? '아, 아깝다.' : `${d}px. 포스터는 다른 분이 붙이는 걸로.`, d < 4 ? `한가운데를 ${d}px 차이로 맞힘` : `한가운데에서 ${d}px 빗나감`, d < 4 ? 'squint' : 'side']; } },
 
 { id:'terms', title:'약관을 읽고 동의하세요', sub:'끝까지 읽은 다음 눌러주세요.', say:'천천히 읽으세요. 저 안 바빠요.', btn:'다 읽었습니다',
-  start(el, ui){ el.innerHTML = `<div class="terms" tabindex="0" aria-label="약관">${terms.map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join('')}</div>`; this.t = performance.now(); this.found = false; ui.ready();
+  start(el, ui){ el.innerHTML = `<div class="terms" tabindex="0" aria-label="약관">${terms.map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join('')}</div>`; this.t = performance.now(); this.found = false; ui.ready(); let row = 0; $('.terms').onscroll = e => { const n = Math.round(e.target.scrollTop / 55); if (n !== row) { row = n; snd.crumb(); } };
     $('.q h1').onclick = () => { this.found = true; ui.submit(); }; },
   judge(){ const ms = performance.now() - this.t, n = terms.flat().join('').length, t = sec(ms), log = `약관 ${n}자를 ${t}초 만에 읽었다고 함`;
     if (this.found) { run.trait.obey += .4; run.trait.precise += .2; return [1, '헐, 이걸 진짜 읽으셨어요?', '약관을 진짜로 읽고 제5조를 지킴', 'wide']; }
@@ -448,10 +486,10 @@ const stages = [
 
 { id:'well', title:'바닥까지 내려가세요', sub:'아래로 스크롤하면 됩니다.', say:'엘리베이터는 고장이에요.', btn:'포기',
   start(el, ui){ const marks = Array.from({ length:17 }, (_, i) => `<span style="top:${(i + 1) * 500}px">${(i + 1) * 5}m</span>`).join(''), things = eggs.map(([m, x, name,, art], i) => `<button class="egg" data-i="${i}" aria-label="${name}" style="top:${m * 100}px;left:${x}%"><svg viewBox="0 0 60 60" aria-hidden="true">${art}</svg></button>`).join('');
-    el.innerHTML = `<div class="well" tabindex="0" aria-label="우물"><div>${marks}${things}<b>바닥</b></div></div>`; const w = $('.well'); let t = 0, quiet = 0; this.ms = 0; this.m = 0; this.found = new Set();
-    $$('.egg', el).forEach(b => b.onclick = () => { this.found.add(+b.dataset.i); b.classList.add('got'); quiet = performance.now() + 2200; ui.say(eggs[b.dataset.i][3], 'wide'); });
-    w.onscroll = () => { if (this.ms) return; t ||= performance.now(); this.m = Math.max(this.m, Math.round(w.scrollTop / 100)); if (performance.now() > quiet) ui.say(`${this.m}m`);
-      if (w.scrollTop + w.clientHeight > w.scrollHeight - 6) { this.ms = Math.max(100, performance.now() - t); ui.submit(); } }; ui.ready(); },
+    el.innerHTML = `<div class="well" tabindex="0" aria-label="우물"><div>${marks}${things}<b>바닥</b></div></div>`; const w = $('.well'); const sea = snd.loop('lowpass', 1); let t = 0, quiet = 0; this.ms = 0; this.m = 0; this.found = new Set();
+    $$('.egg', el).forEach(b => b.onclick = () => { this.found.add(+b.dataset.i); b.classList.add('got'); snd.bloop(); quiet = performance.now() + 2200; ui.say(eggs[b.dataset.i][3], 'wide'); });
+    w.onscroll = () => { if (this.ms) return; sea.set(.35, 1100 - w.scrollTop / 9000 * 950); clearTimeout(sea.t); sea.t = setTimeout(() => sea.set(.09, 300), 160); t ||= performance.now(); this.m = Math.max(this.m, Math.round(w.scrollTop / 100)); if (performance.now() > quiet) ui.say(`${this.m}m`);
+      if (w.scrollTop + w.clientHeight > w.scrollHeight - 6) { this.ms = Math.max(100, performance.now() - t); snd.thud(); ui.submit(); } }; ui.ready(); },
   judge(){ const n = this.found.size, wallet = this.found.has(3);
     if (n === eggs.length) { run.trait.precise += .4; return [10, '하나도 안 빼고 다 보셨어요? 감사해요, 진짜로.', `우물에 숨은 것 ${n}개를 전부 찾아냄`, 'wide']; }
     if (wallet) { run.trait.hesitate += .2; return [9, '지갑 찾아주셔서 감사해요. 근데 합격은 안 돼요.', '우물 51m에서 감독관 지갑을 찾아줌', 'wide']; }
@@ -462,8 +500,8 @@ const stages = [
 
 { id:'lift', title:'문이 닫힐 때까지 기다리세요', sub:'가만히 있어도 닫힙니다.', say:'가만히 계시면 돼요.',
   start(el, ui){ el.innerHTML = '<div class="lift open"><span></span><i></i><i></i></div><button class="shut">닫힘</button>'; const l = $('.lift'); this.n = 0;
-    $('.shut').onclick = () => { this.n++; ui.say(this.n < 5 ? '닫히고 있어요.' : this.n < 12 ? '그거 눌러도 안 빨라져요.' : '버튼 빠지겠어요.', 'side'); };
-    later(() => l.classList.remove('open'), 2600); later(() => { l.classList.add('open'); ui.say('아, 누가 타시네.', 'wide'); }, 3400); later(() => l.classList.remove('open'), 5000); later(() => { l.classList.add('open'); ui.say('한 분 더 오신대요.', 'wide'); }, 5700); later(() => l.classList.remove('open'), 7000); later(ui.submit, 8000); },
+    const door = o => { l.classList.toggle('open', o); if (o) snd.ding(); snd.whoosh(260, 420); }; $('.shut').onclick = () => { this.n++; snd.tick(1000, .25); ui.say(this.n < 5 ? '닫히고 있어요.' : this.n < 12 ? '그거 눌러도 안 빨라져요.' : '버튼 빠지겠어요.', 'side'); };
+    later(() => door(false), 2600); later(() => { door(true); ui.say('아, 누가 타시네.', 'wide'); }, 3400); later(() => door(false), 5000); later(() => { door(true); ui.say('한 분 더 오신대요.', 'wide'); }, 5700); later(() => door(false), 7000); later(ui.submit, 8000); },
   judge(){ const n = this.n; if (!n) { run.trait.obey += .4; return [2, '한 번도 안 누르셨어요? 대단하다.', '닫힘 버튼을 한 번도 안 누르고 기다림', 'squint']; }
     if (n > 5) run.trait.impulse += .3; return [n > 5 ? 10 : 7, n > 5 ? `${n}번 누르셨어요. 제가 세고 있었어요.` : `${n}번. 그 마음 알아요.`, `기다리면 닫히는 문의 닫힘 버튼을 ${n}번 누름`, 'wide']; } },
 
@@ -472,10 +510,10 @@ const stages = [
     const dots = () => { if (!stuck) txt.textContent = '불러오는 중' + '.'.repeat(++k % 4); later(dots, 450); }; dots();
     [[150, 23], [450, 58], [800, 86], [1200, 99]].forEach(([ms, v]) => later(() => b.textContent = v + '%', ms));
     later(() => ui.say('어… 왜 이러지.', 'side'), 2400);
-    later(() => { stuck = true; box.classList.add('stuck'); txt.innerHTML = '연결이 끊어졌습니다.<br><small>오류 코드 GA-JJA-404</small>'; }, 3400);
+    later(() => { stuck = true; snd.nope(); box.classList.add('stuck'); txt.innerHTML = '연결이 끊어졌습니다.<br><small>오류 코드 GA-JJA-404</small>'; }, 3400);
     later(() => { ui.say('아, 또 이러네. 죄송해요.', 'wide'); go.style.visibility = ''; this.t = performance.now(); ui.ready(); }, 4200);
     later(() => { stuck = false; box.classList.remove('stuck'); ui.say('어? 잠깐만요. 되는 것 같은데.', 'wide'); }, 8200);
-    later(() => { this.stay = true; b.textContent = '100%'; ui.submit(); }, 9400); },
+    later(() => { this.stay = true; b.textContent = '100%'; snd.ding(); ui.submit(); }, 9400); },
   judge(){ if (this.stay) { run.trait.obey += .4; return [3, '오, 안 속으시네. 오류 코드 보셨구나.', '가짜 연결 오류에 안 속고 100%까지 기다림', 'squint']; }
     const s = sec(performance.now() - this.t); if (s < 3) run.trait.impulse += .3; return [s < 3 ? 10 : 7, '아무것도 누르지 말라고 써 있었는데…', `가짜 연결 오류에 ${s}초 만에 속음`, 'wide']; } },
 
@@ -483,7 +521,7 @@ const stages = [
   start(el, ui){ el.innerHTML = '<canvas class="mochi" width="640" height="560" aria-label="고양이 말랑이" tabindex="0"></canvas>'; const c = $('.mochi'), g = c.getContext('2d'); this.n = 0; this.t = 0;
     // 테두리 점 48개를 각각 용수철에 매달아 말랑거리게 합니다.
     const N = 48, CX = 320, CY = 320, base = Array.from({ length:N }, (_, i) => { const a = i / N * 2 * Math.PI, ear = Math.exp(-(((a - 4.05) / .17) ** 2)) + Math.exp(-(((a - 5.375) / .17) ** 2)); return [Math.cos(a) * (168 + 46 * ear), Math.sin(a) * (132 + 62 * ear) + 14]; });
-    const pt = base.map(([x, y]) => ({ x, y, vx:0, vy:0 })), eye = { x:0, y:0, vx:0, vy:0 }; let from = null, dx = 0, dy = 0, warned = false;
+    const pt = base.map(([x, y]) => ({ x, y, vx:0, vy:0 })), eye = { x:0, y:0, vx:0, vy:0 }; let from = null, dx = 0, dy = 0, far = 0, warned = false;
     const at = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * 640 / b.width - CX, (e.clientY - b.top) * 560 / b.height - CY]; };
     const step = (p, tx, ty, k, d) => { p.vx = (p.vx + (tx - p.x) * k) * d; p.vy = (p.vy + (ty - p.y) * k) * d; p.x += p.vx; p.y += p.vy; };
     const frame = () => { if (!c.isConnected) return;
@@ -499,10 +537,10 @@ const stages = [
       if (from) { g.beginPath(); g.moveTo(-68, -14); g.lineTo(-46, 0); g.lineTo(-68, 14); g.moveTo(68, -14); g.lineTo(46, 0); g.lineTo(68, 14); g.stroke(); g.beginPath(); g.ellipse(0, 28, 9, 11, 0, 0, 7); g.fill(); }
       else { [-56, 56].forEach(x => { g.beginPath(); g.arc(x, 0, 9, 0, 7); g.fill(); }); g.beginPath(); g.moveTo(-18, 20); g.quadraticCurveTo(-9, 32, 0, 20); g.quadraticCurveTo(9, 32, 18, 20); g.stroke(); }
       g.restore(); requestAnimationFrame(frame); };
-    const press = p => { from = p; dx = dy = 0; warned = false; this.t ||= performance.now(); this.n++; navigator.vibrate?.(10); ui.ready(); const l = { 3:'말랑하죠?', 8:'네, 이제 그만…', 15:'저도 만지고 싶어요.', 25:'새로 사 오셔야 돼요, 그거.' }[this.n]; l && ui.say(l, 'side'); };
+    const press = p => { from = p; dx = dy = 0; warned = false; this.t ||= performance.now(); this.n++; snd.squish(); navigator.vibrate?.(10); ui.ready(); const l = { 3:'말랑하죠?', 8:'네, 이제 그만…', 15:'저도 만지고 싶어요.', 25:'새로 사 오셔야 돼요, 그거.' }[this.n]; l && ui.say(l, 'side'); };
     c.onpointerdown = e => { c.setPointerCapture(e.pointerId); press(at(e)); };
-    c.onpointermove = e => { if (!from) return; const [x, y] = at(e), L = Math.hypot(x - from[0], y - from[1]) || 1, m = 125 * (1 - Math.exp(-L / 125)) / L; dx = (x - from[0]) * m; dy = (y - from[1]) * m; if (L > 210 && !warned) { warned = true; ui.say('어어, 늘어나요!', 'wide'); } };
-    const up = () => { from = null; dx = dy = 0; }; c.onpointerup = c.onpointercancel = c.onblur = c.onkeyup = up; c.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press([0, 0]); } };
+    c.onpointermove = e => { if (!from) return; const [x, y] = at(e), L = Math.hypot(x - from[0], y - from[1]) || 1, m = 125 * (1 - Math.exp(-L / 125)) / L; dx = (x - from[0]) * m; dy = (y - from[1]) * m; if (Math.abs(L - far) > 26) { far = L; snd.tick(240 + Math.min(L, 400) * 1.6, .1); } if (L > 210 && !warned) { warned = true; ui.say('어어, 늘어나요!', 'wide'); } };
+    const up = () => { if (from) snd.boing(); from = null; dx = dy = far = 0; }; c.onpointerup = c.onpointercancel = c.onblur = c.onkeyup = up; c.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press([0, 0]); } };
     frame(); },
   judge(){ const n = this.n, t = sec(performance.now() - this.t), log = `말랑이를 ${t}초 동안 ${n}번 주무름`;
     if (n < 3) { run.trait.obey += .2; return [4, '벌써요? 저는 아까 한참 만졌는데.', `말랑이를 ${n}번만 만지고 내려놓음`, 'squint']; }
@@ -510,14 +548,17 @@ const stages = [
     return [8, '촉감 좋죠? 제가 줄 서서 산 거예요.', log, 'side']; } },
 
 { id:'squish', title:'스퀴시가 다 부풀 때까지 기다리세요', sub:'한 번 꾹 누른 다음, 만지지 마세요.', say:'꾹 눌러보세요. 한 번만요.', btn:'그만하기',
-  start(el, ui){ el.innerHTML = `<div class="bread"><svg viewBox="0 0 240 190" role="button" tabindex="0" aria-label="식빵 스퀴시"><g class="loaf"><path d="M38 176q-14 0-14-14V92Q6 78 14 52 24 22 66 24q54-12 108 0 42-2 52 28 8 26-10 40v70q0 14-14 14z" fill="#c9803a"/><path d="M48 164q-9 0-9-9V86Q22 74 30 55q9-19 38-17 52-11 104 0 29-2 38 17 8 19-9 31v69q0 9-9 9z" fill="#ffe9bf"/><ellipse cx="78" cy="56" rx="22" ry="7" fill="#fff" opacity=".7" transform="rotate(-9 78 56)"/><g fill="#f59a86" opacity=".6"><ellipse cx="72" cy="122" rx="12" ry="7"/><ellipse cx="168" cy="122" rx="12" ry="7"/></g><g class="calm"><circle cx="92" cy="106" r="6" fill="#53331c"/><circle cx="148" cy="106" r="6" fill="#53331c"/><path d="M110 118q10 10 20 0" fill="none" stroke="#53331c" stroke-width="4.500" stroke-linecap="round"/></g><path class="ouch" d="m84 98 14 8-14 8M156 98l-14 8 14 8M112 124h16" fill="none" stroke="#53331c" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></g></svg><b>100%</b></div>`;
+  start(el, ui){ const dry = Array.from({ length:46 }, (_, i) => `<ellipse cx="${46 + (i * 67) % 148}" cy="${50 + (i * 41) % 106}" rx="${1 + i % 4 * .8}" ry="${.8 + i % 3 * .6}"/>`).join(''), air = snd.loop('bandpass', .9);
+    el.innerHTML = `<div class="bread"><svg viewBox="0 0 240 190" role="button" tabindex="0" aria-label="식빵 스퀴시"><g class="loaf"><path d="M38 176q-14 0-14-14V92Q6 78 14 52 24 22 66 24q54-12 108 0 42-2 52 28 8 26-10 40v70q0 14-14 14z" fill="#a97b4c"/><path d="M48 164q-9 0-9-9V86Q22 74 30 55q9-19 38-17 52-11 104 0 29-2 38 17 8 19-9 31v69q0 9-9 9z" fill="#e6d3ae"/><path d="M48 164q-9 0-9-9v-14q80 14 162 0v14q0 9-9 9z" fill="#d3bb8f" opacity=".6"/><g fill="#c2a675">${dry}</g><g fill="none" stroke="#a98d60" stroke-width="1.500" stroke-linecap="round"><path d="M52 62l9 5 3 9 8 3M188 58l-7 7-9 1M58 148l8-5 10 3M182 150l-6-8-9-1M120 50l3 8-5 6"/><path d="M27 70l6 4M26 120l8-2M206 66l8 5M208 132l8 3M84 27l2 7M150 26l-3 7" stroke="#7d5732"/></g><g fill="#d98e74" opacity=".45"><ellipse cx="72" cy="122" rx="12" ry="7"/><ellipse cx="168" cy="122" rx="12" ry="7"/></g><g class="calm"><circle cx="92" cy="106" r="6" fill="#53331c"/><circle cx="148" cy="106" r="6" fill="#53331c"/><path d="M110 118q10 10 20 0" fill="none" stroke="#53331c" stroke-width="4.500" stroke-linecap="round"/></g><path class="ouch" d="m84 98 14 8-14 8M156 98l-14 8 14 8M112 124h16" fill="none" stroke="#53331c" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></g></svg><b>100%</b></div>`;
     const box = $('.bread'), loaf = $('.loaf'), pct = $('.bread b'); let h = 1, down = false, crush = false, t = 0; this.n = 0; this.full = false;
     const show = () => { loaf.style.transform = `scale(${1 + (1 - h) * .22},${h})`; pct.textContent = Math.round((h - .3) / .7 * 100) + '%'; box.classList.toggle('low', h < .72); };
     const tick = () => { const now = performance.now(), dt = Math.min(.1, (now - t) / 1000); t = now;
+      // 바람 차는 소리: 부푸는 동안 이어지고, 찰수록 높아지며 숨 쉬듯 일렁입니다
+      const rising = this.n && !down && !crush; air.set(rising ? .2 + .07 * Math.sin(now / 260) : 0, 420 + h * h * 1500); if (rising && Math.random() < .035) snd.crumb();
       if (h <= .305) crush = false; // 톡 쳐도 끝까지 눌린 다음에 부풀기 시작
-      if (down || crush) h = Math.max(.3, h - (h - .27) * 14 * dt); else if (this.n) { h = Math.min(1, h + (.075 + .1 * Math.max(0, h - .55)) * dt); if (h >= .999) { h = 1; show(); this.full = true; ui.submit(); return; } }
+      if (down || crush) h = Math.max(.3, h - (h - .27) * 14 * dt); else if (this.n) { h = Math.min(1, h + (.075 + .1 * Math.max(0, h - .55)) * dt); if (h >= .999) { h = 1; show(); this.full = true; snd.pop(); ui.submit(); return; } }
       show(); later(tick, 24); };
-    const press = () => { if (this.full) return; down = crush = true; this.n++; navigator.vibrate?.(15); ui.ready(); if (this.n > 1) ui.say(['아, 처음부터 다시예요.', '또 누르셨네.', '그 마음 알아요. 저도 그래요.', '저 퇴근은 언제 하죠.'][Math.min(this.n - 2, 3)], 'wide'); };
+    const press = () => { if (this.full) return; down = crush = true; this.n++; snd.exhale(); navigator.vibrate?.(15); ui.ready(); if (this.n > 1) ui.say(['아, 처음부터 다시예요.', '또 누르셨네.', '그 마음 알아요. 저도 그래요.', '저 퇴근은 언제 하죠.'][Math.min(this.n - 2, 3)], 'wide'); };
     const up = () => { if (!down) return; down = false; if (this.n === 1) ui.say('이제 진짜 만지지 마세요.', 'side'); };
     const sv = $('.bread svg'); sv.onpointerdown = e => { sv.setPointerCapture(e.pointerId); press(); }; sv.onpointerup = sv.onpointercancel = sv.onblur = sv.onkeyup = up; sv.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } };
     t = performance.now(); tick(); },
@@ -526,6 +567,37 @@ const stages = [
     if (!m) { run.trait.hesitate += .2; return [7, '거의 다 부풀었는데… 아깝다.', '스퀴시가 부푸는 걸 기다리다 포기함', 'side']; }
     run.trait.impulse += .3; return [10, this.full ? `${m}번 더 누르셨어요. 저보단 적네요.` : '네, 그만해요. 저희 둘 다 못 참네요.', `부풀 때까지 만지지 말라는 스퀴시를 ${m}번 더 누름`, 'wide']; } },
 
+{ id:'butter', title:'왁뿌버터를 뿌시세요', sub:'꾹꾹 누르거나 문지르세요. 다 뿌셨으면 제출하세요.', say:'한 번 깨면 끝이에요. 신중하게.',
+  start(el, ui){ el.innerHTML = '<canvas class="mochi butter" width="640" height="500" aria-label="왁스를 입힌 버터 스퀴시" tabindex="0"></canvas>'; const c = $('.butter'), g = c.getContext('2d'), R = Math.random, CX = 320, CY = 215; this.n = 0; this.t = 0;
+    // 왁스 껍질은 삼각형 조각으로 나눠두고, 한 번 누르면 금이 가고 두 번째에 떨어집니다.
+    const X = 9, Y = 4, v = Array.from({ length:(X + 1) * (Y + 1) }, (_, k) => { const i = k % (X + 1), j = Math.floor(k / (X + 1)), ex = !i || i === X, ey = !j || j === Y; return [(i / X - .5) * 444 + (ex ? (ey ? Math.sign(X / 2 - i) * 12 : 0) : (R() - .5) * 26), (j / Y - .5) * 224 + (ey ? (ex ? Math.sign(Y / 2 - j) * 12 : 0) : (R() - .5) * 26)]; }), bits = [];
+    for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const a = v[j * (X + 1) + i], b = v[j * (X + 1) + i + 1], d = v[(j + 1) * (X + 1) + i], e = v[(j + 1) * (X + 1) + i + 1]; (R() < .5 ? [[a, b, d], [b, e, d]] : [[a, b, e], [a, e, d]]).forEach(t => bits.push({ t, hp:2, x:(t[0][0] + t[1][0] + t[2][0]) / 3, y:(t[0][1] + t[1][1] + t[2][1]) / 3, ox:0, oy:0, r:0, vx:0, vy:0, vr:0, lit:R() })); }
+    this.all = this.left = bits.length; const edge = []; [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([sx, sy], q) => { for (let i = 0; i <= 8; i++) { const a = (q + i / 8) * Math.PI / 2; edge.push([sx * 184 + Math.cos(a) * 30, sy * 74 + Math.sin(a) * 30]); } });
+    let a = 0, va = 0, on = false, px = 0, py = 0, last = null, said = 0;
+    const at = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * 640 / b.width - CX, (e.clientY - b.top) * 500 / b.height - CY]; };
+    const bend = (x, y) => { const w = Math.exp(-((x - px) ** 2 + (y - py) ** 2) / 11000) * a * .42; return [(x + (px - x) * w) * (1 + .07 * a), (y + (py - y) * w) * (1 - .13 * a) + 14 * a]; };
+    const hit = (x, y, rad) => { px = clamp(x, -200, 200); py = clamp(y, -95, 95); let k = 0; bits.forEach(b => { if (!b.hp) return; const d = Math.hypot(b.x - px, b.y - py); if (d > rad) return; b.hp -= d < rad * .55 ? 2 : 1; k++; if (b.hp <= 0) { b.hp = 0; this.left--; [b.ox, b.oy] = [0, 0]; b.fall = true; b.vx = (b.x - px) * .05 + (R() - .5) * 5; b.vy = -2 - R() * 5; b.vr = (R() - .5) * .3; b.floor = 218 + R() * 44; } else { b.ox = (b.x - px) * .05; b.oy = (b.y - py) * .05; b.r = (R() - .5) * .16; } });
+      if (k) { snd.crunch(k); navigator.vibrate?.(k > 5 ? [12, 14, 12] : 9); } const p = 1 - this.left / this.all, m = p === 1 ? 4 : p > .85 ? 3 : p > .5 ? 2 : p > .2 ? 1 : 0; if (m > said) { said = m; ui.say(['', '소리 좋죠?', '가루 떨어져요, 가루.', '거의 다 됐다. 구석도요.', '이제 말랑해요. 눌러보세요.'][m], m > 2 ? 'wide' : 'side'); } return k; };
+    const press = p => { on = true; last = p; this.t ||= performance.now(); this.n++; if (!hit(...p, 74)) snd.squish(); ui.ready(); };
+    const up = () => { if (on && !this.left) snd.boing(); on = false; };
+    c.onpointerdown = e => { c.setPointerCapture(e.pointerId); press(at(e)); }; c.onpointermove = e => { if (!on) return; const p = at(e); if (Math.hypot(p[0] - last[0], p[1] - last[1]) > 26) { last = p; hit(...p, 46); } }; c.onpointerup = c.onpointercancel = c.onblur = c.onkeyup = up;
+    c.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); const b = bits.find(b => b.hp) || { x:0, y:0 }; press([b.x, b.y]); } };
+    const tri = b => { g.beginPath(); b.t.forEach(([x, y], i) => { const [u, w] = b.fall ? [x, y] : bend(x, y); g[i ? 'lineTo' : 'moveTo'](u, w); }); g.closePath(); };
+    const frame = () => { if (!c.isConnected) return; const soft = .4 + .6 * (1 - this.left / this.all); va = (va + ((on ? soft : 0) - a) * .2) * .74; a += va;
+      g.clearRect(0, 0, 640, 500); g.save(); g.translate(CX, CY); g.fillStyle = 'rgba(70,50,10,.14)'; g.beginPath(); g.ellipse(0, 124, 232, 20, 0, 0, 7); g.fill();
+      g.beginPath(); edge.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...bend(x, y))); g.closePath(); let f = g.createLinearGradient(0, -104, 0, 118); f.addColorStop(0, '#fff0a3'); f.addColorStop(.22, '#ffdf6b'); f.addColorStop(1, '#f3bd3c'); g.fillStyle = f; g.fill(); g.save(); g.clip();
+      if (a > .02) { f = g.createRadialGradient(px, py + 14 * a, 4, px, py + 14 * a, 120); f.addColorStop(0, `rgba(180,110,10,${clamp(.55 * a, 0, 1)})`); f.addColorStop(1, 'rgba(180,110,10,0)'); g.fillStyle = f; g.fillRect(-260, -160, 520, 320); } g.restore();
+      const [ex, ey] = bend(0, 6); g.save(); g.translate(ex, ey); g.fillStyle = 'rgba(240,120,80,.45)'; [-78, 78].forEach(x => { g.beginPath(); g.ellipse(x, 22, 17, 10, 0, 0, 7); g.fill(); }); g.fillStyle = g.strokeStyle = '#5b3a12'; g.lineWidth = 6; g.lineCap = g.lineJoin = 'round'; g.beginPath(); if (on) { g.moveTo(-58, -12); g.lineTo(-40, 0); g.lineTo(-58, 12); g.moveTo(58, -12); g.lineTo(40, 0); g.lineTo(58, 12); g.moveTo(-8, 24); g.lineTo(8, 24); } else { g.moveTo(-12, 16); g.quadraticCurveTo(0, 30, 12, 16); } g.stroke(); if (!on) [-48, 48].forEach(x => { g.beginPath(); g.arc(x, 0, 8, 0, 7); g.fill(); }); g.restore();
+      g.lineJoin = 'round'; bits.forEach(b => { if (!b.hp) return; g.save(); if (b.hp === 1) { g.translate(b.x + b.ox, b.y + b.oy); g.rotate(b.r); g.scale(.95, .95); g.translate(-b.x, -b.y); } const l = 88 + 6 * b.lit - (b.y + 100) / 40; tri(b); g.fillStyle = b.hp === 2 ? `hsla(46,70%,${91 - (b.y + 100) / 45}%,.93)` : `hsla(46,64%,${l}%,.9)`; g.strokeStyle = b.hp === 2 ? g.fillStyle : 'rgba(160,120,40,.55)'; g.lineWidth = b.hp === 2 ? 1 : 1.5; g.fill(); g.stroke(); g.restore(); });
+      g.save(); g.beginPath(); bits.forEach(b => { if (b.hp === 2) { b.t.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...bend(x, y))); g.closePath(); } }); g.clip(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.ellipse(-120, -78, 72, 9, -.03, 0, 7); g.ellipse(-22, -80, 12, 7, 0, 0, 7); g.fill(); g.restore();
+      bits.forEach(b => { if (!b.fall) return; if (b.y + b.oy < b.floor) { b.vy += .75; b.ox += b.vx; b.oy += b.vy; b.r += b.vr; if (b.y + b.oy >= b.floor) { b.oy = b.floor - b.y; if (R() < .3) snd.crumb(); } } g.save(); g.translate(clamp(b.x + b.ox, -300, 300), b.y + b.oy); g.rotate(b.r); g.scale(.8, .8); g.translate(-b.x, -b.y); tri(b); g.fillStyle = `hsl(46,60%,${86 + 7 * b.lit}%)`; g.strokeStyle = 'rgba(160,120,40,.4)'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore(); });
+      g.restore(); requestAnimationFrame(frame); };
+    frame(); },
+  judge(){ const { left, all } = this, p = Math.round((1 - left / all) * 100);
+    if (!left) { run.trait.impulse += .25; return [10, '가루는 제가 치울게요… 늘 그랬듯이.', `왁뿌버터를 ${sec(performance.now() - this.t)}초 만에 한 조각도 안 남기고 뿌심`, 'wide']; }
+    if (p < 30) { run.trait.hesitate += .3; return [4, '아까워서 그러시죠? 저도 못 깨고 있었어요.', `왁뿌버터를 ${p}%만 뿌시고 아까워함`, 'squint']; }
+    run.trait.hesitate += .15; return [8, `${left}조각 남았는데… 저 이런 거 못 봐요.`, `왁뿌버터 껍질을 ${left}조각 남기고 그냥 감`, 'side']; } },
+
 { id:'runner', title:'아래 칸에 체크하세요', sub:'누르면 됩니다.', say:'이거 체크만 하면 거의 끝이에요.', btn:'포기',
   // n이 0~3이면 도망, 4면 가짜와 섞임, 5~6이면 작아져서 도망, 7이면 지쳐서 멈춤
   start(el, ui){ const btn = (t, k) => `<button class="runner" data-k="${k}"><span class="box"></span>${t}</button>`;
@@ -533,15 +605,15 @@ const stages = [
     const line = n => ['어?', '얘가 왜 이러지.', '아까까진 멀쩡했는데.', '늘어났는데요? 하나만 진짜래요.', '작아졌다. 보이세요?', '아, 거의 다 잡았는데!', '지금! 지금이요!'][n - 1];
     const put = (b, px, py, k = 1) => b.style.transform = `translate(${px}px,${py}px) scale(${k})`;
     const mix = () => { const mx = Math.max(0, a.clientWidth / 2 - 92), ys = shuffle([-88, 0, 88]); $$('.runner', a).forEach((b, i) => put(b, (Math.random() * 2 - 1) * mx, ys[i])); };
-    const flee = () => { const now = performance.now(); if (now - last < 180) return; last = now; this.n++; const n = this.n; ui.say(line(n), n === 4 ? 'wide' : 'side');
-      if (n === 4) { a.insertAdjacentHTML('beforeend', btn('로봇이 맞습니다', 'fake') + btn('로봇일 겁니다', 'fake')); $$('[data-k=fake]', a).forEach(f => f.onclick = () => { if (performance.now() - last < 180) return; last = performance.now(); this.oops++; ui.say(this.oops > 1 ? `또요? 벌써 ${this.oops}번째예요.` : '어, 로봇 맞으시대요.', 'wide'); mix(); }); return mix(); }
+    const flee = () => { const now = performance.now(); if (now - last < 180) return; last = now; this.n++; snd.whoosh(700, 2600); const n = this.n; ui.say(line(n), n === 4 ? 'wide' : 'side');
+      if (n === 4) { a.insertAdjacentHTML('beforeend', btn('로봇이 맞습니다', 'fake') + btn('로봇일 겁니다', 'fake')); $$('[data-k=fake]', a).forEach(f => f.onclick = () => { if (performance.now() - last < 180) return; last = performance.now(); this.oops++; snd.nope(); ui.say(this.oops > 1 ? `또요? 벌써 ${this.oops}번째예요.` : '어, 로봇 맞으시대요.', 'wide'); mix(); }); return mix(); }
       if (n === 5) $$('[data-k=fake]', a).forEach(f => f.remove());
       if (n === 7) return put(r, 0, 0);
       const k = n > 4 ? .55 : 1, mx = Math.max(0, a.clientWidth / 2 - 92 * k), my = 98; let nx, ny, c = 0;
       do { nx = (Math.random() * 2 - 1) * mx; ny = (Math.random() * 2 - 1) * my; } while (Math.hypot(nx - x, ny - y) < 80 && ++c < 30);
       x = nx; y = ny; put(r, x, y, k); };
     r.onpointerenter = e => { if (e.pointerType === 'mouse' && this.n < 7 && this.n !== 4) flee(); };
-    r.onclick = () => { if (this.n < 7) return flee(); if (performance.now() - last < 250 || this.got) return; this.got = true; $('.box', r).textContent = '✓'; ui.submit(); };
+    r.onclick = () => { if (this.n < 7) return flee(); if (performance.now() - last < 250 || this.got) return; this.got = true; $('.box', r).textContent = '✓'; snd.ding(); ui.submit(); };
     ui.ready(); },
   judge(){ const log = this.oops ? `체크박스를 쫓다가 로봇이 맞다고 ${this.oops}번 자백함` : '';
     if (this.got) { run.trait.impulse += .35; return [log ? 10 : 9, log ? '잡긴 했는데, 아까 로봇 맞다고 하셨잖아요.' : '잡았다! 제가 다 후련하네.', log || `도망가는 체크박스를 ${this.n}번 쫓아가 잡음`, 'wide']; }
@@ -551,44 +623,79 @@ const stages = [
   start(el, ui){ el.innerHTML = '<div class="center" style="min-height:290px"><div><button class="red">버튼</button><p class="count">8초</p></div></div>'; const t0 = performance.now(), b = $('.red'); let end = false; this.hit = null;
     b.style.width = b.style.height = '90px'; b.style.transition = 'width .4s,height .4s';
     const done = () => { if (end) return; end = true; ui.submit(); };
-    b.onclick = () => { if (end) return; this.hit = performance.now() - t0; b.classList.add('down'); done(); };
-    for (let i = 1; i <= 8; i++) later(() => { if (end) return; $('.count').textContent = `${8 - i}초`; b.style.width = b.style.height = 90 + i * 16 + 'px'; if (i === 3) ui.say('가만히만 계세요. 제발.', 'side'); if (i === 6) ui.say('거의 다 왔어요…', 'wide'); if (i === 8) done(); }, i * 1000); },
+    b.onclick = () => { if (end) return; this.hit = performance.now() - t0; b.classList.add('down'); snd.thud(); snd.nope(); done(); };
+    for (let i = 1; i <= 8; i++) later(() => { if (end) return; snd.tick(500 + i * 90, .1 + i * .02); if (i < 8) later(() => end || snd.tick(400 + i * 90, .08 + i * .02), 500); $('.count').textContent = `${8 - i}초`; b.style.width = b.style.height = 90 + i * 16 + 'px'; if (i === 3) ui.say('가만히만 계세요. 제발.', 'side'); if (i === 6) ui.say('거의 다 왔어요…', 'wide'); if (i === 8) done(); }, i * 1000); },
   judge(){ if (this.hit !== null) { run.trait.impulse += .5; return [10, `아… ${sec(Math.max(100, 8000 - this.hit))}초만 더 참으면 퇴근이었는데.`, `누르지 말라는 버튼을 ${sec(this.hit)}초 만에 누름`, 'wide']; }
     run.trait.obey += .5; return [2, '감사합니다. 저 먼저 들어가 볼게요.', '누르지 말라는 버튼을 끝까지 안 누름', 'squint']; } }
 ];
 
 // =====================================================================
-// 4. 결과 유형
+// 4. 결과: 인간이 아니면 무엇인가
 // =====================================================================
-const types = {
-  impulse:  ['충동 실행형 로봇', '하지 말라고 하면 이미 하고 있습니다.'],
-  obey:     ['규정 준수형 로봇', '시키는 대로 다 했는데, 그래서 걸렸습니다.'],
-  precise:  ['초정밀 측정형 로봇', '너무 정확해서 걸렸습니다.'],
-  hesitate: ['무한 로딩형 로봇', '아직도 고민 중입니다.'],
-  model:    ['과적합 모범생 로봇', '틀린 게 없어서 걸렸습니다.'],
-  away:     ['몰래 딴짓형 로봇', '시험 보다 말고 어디 다녀왔습니다.'],
-  high:     ['사람 흉내 만렙 로봇', '아깝습니다. 진짜 속을 뻔했습니다.'],
-  low:      ['공장 초기화 로봇', '어디서부터 잘못됐는지 모르겠습니다.']
+const art = inner => `<svg viewBox="0 0 120 100" aria-hidden="true">${inner}</svg>`;
+const eyes = (x, y, d = 14, c = '#16241f') => `<circle cx="${x - d}" cy="${y}" r="3.500" fill="${c}"/><circle cx="${x + d}" cy="${y}" r="3.500" fill="${c}"/><path d="M${x - 5} ${y + 7}q5 5 10 0" fill="none" stroke="${c}" stroke-width="2.500" stroke-linecap="round"/>`;
+// 이름, 설명, 그림, 해당 조건(숫자가 클수록 먼저). s(id)는 이번 판에 나온 문항의 기록입니다.
+const beings = {
+  mannequin: ['마네킹', '거의 사람이었습니다. 옷 가게에서 본인 맞는지 확인해 보세요.', art('<path d="M44 34h32q14 4 14 20v36H30V54q0-16 14-20z" fill="#e8663c"/><path d="M53 24h14v14q-7 6-14 0z" fill="#d9b48f"/><ellipse cx="60" cy="18" rx="13" ry="16" fill="#ecc9a6"/><path d="M60 92v8M44 98h32" stroke="#5a6b64" stroke-width="4"/>'), (r, s, v) => v >= 88 && 9],
+  pigeon: ['비둘기', '잠깐 한눈판 사이에 어디 갔다 옵니다. 그리고 아무 일 없던 척합니다.', art('<path d="M20 74q2-26 28-32l4-18q6-12 18-8 10 4 8 16l-2 16q22 6 26 26-20 12-46 10-24 0-36-10z" fill="#8f9fb0"/><path d="M52 34q12 8 25 4l-1 10q-14 6-27-2z" fill="#5f9c83"/><path d="m79 26 12 5-12 4z" fill="#e0a03a"/><circle cx="69" cy="26" r="3.500" fill="#16241f"/><path d="M52 82v12M66 82v12" stroke="#d8705a" stroke-width="4"/><path d="M30 62q22-10 44 4-20 14-44-4z" fill="#71839a"/>'), r => r.away >= 2 && 8],
+  angler: ['초롱아귀', '남들은 휙 지나가는 바닥을 굳이 뒤져서 남의 지갑을 찾아옵니다.', art('<rect width="120" height="100" rx="8" fill="#123a50"/><path d="M26 60q8-30 46-26 22 4 26 24l14-12v32l-14-10q-10 20-38 18-28-2-34-26z" fill="#4b5f73"/><path d="m28 64 8-7 5 9 7-9 6 9 7-8" fill="none" stroke="#fff" stroke-width="3"/><circle cx="50" cy="48" r="5" fill="#fff"/><path d="M60 34Q48 8 26 16" stroke="#7d92a6" stroke-width="3" fill="none"/><circle cx="24" cy="20" r="13" fill="#ffe88a" opacity=".35"/><circle cx="24" cy="20" r="6" fill="#fff3b0"/>'), (r, s) => (s('well')?.found.has(3) || s('well')?.found.size > 2) && 7],
+  liftbtn: ['닫힘 버튼', '급할 때마다 불려 나오는데, 사실 아무 데도 연결돼 있지 않습니다.', art('<rect x="22" y="4" width="76" height="92" rx="10" fill="#a9b7b1"/><circle cx="60" cy="50" r="30" fill="#fff" stroke="#ff5a2c" stroke-width="5"/>' + eyes(60, 42) + '<path d="m40 66 8-5v10zM80 66l-8-5v10zM60 60v12" fill="#16241f" stroke="#16241f" stroke-width="2"/>'), (r, s) => s('lift')?.n > 5 && 6],
+  bubble: ['뽁뽁이', '스트레스를 푸는 쪽인 줄 알았겠지만, 눌리는 쪽이었습니다.', art('<rect x="12" y="6" width="96" height="88" rx="8" fill="#dcebf0"/>' + [[34, 28], [60, 28], [86, 28], [34, 72], [60, 72], [86, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#b7d0d9"/><circle cx="${x - 3}" cy="${y - 4}" r="3" fill="#fff"/>`).join('') + '<rect x="30" y="38" width="60" height="24" rx="12" fill="#fff"/>' + eyes(60, 47)), (r, s) => s('wrap')?.n > 12 && 6],
+  butter: ['왁뿌버터', '겉은 딱딱한데 속은 말랑합니다. 한 번 깨지면 되돌릴 수 없습니다.', art('<rect x="12" y="28" width="96" height="50" rx="10" fill="#ffd75e"/><path d="M12 38q0-10 10-10h76q10 0 10 10v8l-14 6-12-8-14 9-13-9-13 8-20-8z" fill="#fffaf0" stroke="#d8bd74" stroke-width="1.500"/><path d="m20 88 8-6 4 8zM88 90l6-9 8 6z" fill="#fff6dc" stroke="#d8bd74"/>' + eyes(60, 58)), (r, s) => s('butter') && !s('butter').left && 6],
+  toast: ['식빵', '아무리 눌려도 화 한번 안 내고 혼자 천천히 부풉니다.', art('<path d="M26 92V44Q12 32 24 18q36-14 72 0 12 14-2 26v48z" fill="#a97b4c"/><path d="M33 85V42Q21 32 31 24q29-10 58 0 10 8-2 18v43z" fill="#e6d3ae"/>' + eyes(60, 54)), (r, s) => s('squish')?.full && s('squish').n === 1 && 6],
+  router: ['와이파이 공유기', '문제가 생기면 일단 껐다 켭니다. 신기하게 그러면 됩니다.', art('<path d="M28 56V12M92 56V12" stroke="#16241f" stroke-width="6" stroke-linecap="round"/><path d="M46 30q14-12 28 0M52 38q8-7 16 0" fill="none" stroke="#ff5a2c" stroke-width="4" stroke-linecap="round"/><rect x="10" y="52" width="100" height="36" rx="10" fill="#dfe6e3"/>' + eyes(60, 66) + '<circle cx="24" cy="70" r="3" fill="#e5331b"/><circle cx="96" cy="70" r="3" fill="#1b7f5c"/>'), (r, s) => s('load') && !s('load').stay && 4],
+  light: ['성격 급한 신호등', '초록불이 되기 전에 마음이 먼저 출발합니다.', art('<rect x="8" y="24" width="104" height="48" rx="16" fill="#1d2527"/><circle cx="32" cy="48" r="14" fill="#6b2a22"/><circle cx="60" cy="48" r="14" fill="#f2b632"/><circle cx="88" cy="48" r="14" fill="#1d5138"/>' + eyes(60, 45, 6) + '<path d="M60 72v28" stroke="#4d5a5f" stroke-width="6"/>'), (r, s) => s('react')?.early && 5],
+  level: ['수평계', '1도만 기울어져도 잠을 못 잡니다. 남의 집 액자도 바로잡습니다.', art('<rect x="4" y="30" width="112" height="42" rx="8" fill="#e0a03a"/><rect x="30" y="38" width="60" height="26" rx="13" fill="#c9ec8d"/><path d="M46 38v26M74 38v26" stroke="#16241f" stroke-width="2"/><ellipse cx="60" cy="51" rx="13" ry="10" fill="#f4ffdf"/><circle cx="55" cy="50" r="2" fill="#16241f"/><circle cx="65" cy="50" r="2" fill="#16241f"/>'), (r, s) => r.trait.precise > .6 && 5],
+  vacuum: ['로봇청소기', '도망가는 게 보이면 일단 쫓아갑니다. 문턱에는 약합니다.', art('<ellipse cx="60" cy="66" rx="50" ry="22" fill="#33443d"/><ellipse cx="60" cy="56" rx="50" ry="22" fill="#e9efec"/><ellipse cx="60" cy="48" rx="14" ry="6" fill="#ff5a2c"/>' + eyes(60, 62) + '<path d="m8 84-6 6M16 90l-3 8M112 84l6 6" stroke="#8fa39b" stroke-width="3"/>'), (r, s) => s('runner')?.got && 4],
+  microwave: ['전자레인지', '마지막 3초를 못 기다리고 꼭 문부터 엽니다.', art('<rect x="6" y="16" width="108" height="68" rx="8" fill="#33443d"/><rect x="14" y="24" width="70" height="52" rx="5" fill="#ffe2a0"/>' + eyes(49, 46) + '<text x="99" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#ff5a2c">0:03</text><circle cx="99" cy="60" r="7" fill="#8fa39b"/>'), (r, s) => (s('hold')?.ms < 2650 || s('red')?.hit > 4500) && 4],
+  cat: ['고양이', '하지 말라고 하면 눈을 똑바로 보면서 합니다.', art('<path d="M26 92V34l6-24 18 14h20l18-14 6 24v58z" fill="#e9a35c"/><path d="M60 24v12M50 25v8M70 25v8" stroke="#c47a32" stroke-width="4" stroke-linecap="round"/><path d="M12 56l18 4M12 68l18-1M108 56l-18 4M108 68l-18-1" stroke="#7a5530" stroke-width="2"/>' + eyes(60, 54, 17)), (r, s) => s('red')?.hit && 4],
+  egg: ['계란', '완벽한 동그라미가 되고 싶었습니다. 그런데 계란입니다.', art('<ellipse cx="60" cy="92" rx="34" ry="6" fill="#cdd7d2"/><path d="M60 8C78 8 93 38 93 60 93 80 79 93 60 93S27 80 27 60C27 38 42 8 60 8z" fill="#f3d9b8"/><path d="M42 34q4-10 11-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>' + eyes(60, 58)), (r, s) => s('circle')?.round && s('circle').round < 87 && 3],
+  fridge: ['냉장고', '문 열어놓고 뭐 꺼낼지 고민하다가 삐삐 소리가 납니다.', art('<rect x="30" y="2" width="60" height="94" rx="8" fill="#cfe0dc"/><path d="M30 38h60M80 14v14M80 48v18" stroke="#5a6b64" stroke-width="4"/>' + eyes(56, 62)), r => r.trait.hesitate > .55 && 4],
+  stone: ['돌멩이', '아무것도 안 하는 데 엄청난 재능이 있습니다.', art('<ellipse cx="60" cy="88" rx="50" ry="7" fill="#cdd7d2"/><path d="M12 86q-4-26 18-40 20-24 44-14 32 8 36 54z" fill="#93a09b"/><path d="M34 46q18-16 36-8" stroke="#b9c4bf" stroke-width="5" fill="none" stroke-linecap="round"/>' + eyes(62, 62)), (r, s, v) => (r.trait.obey > 1.1 || v < 40) && 5],
+  toaster: ['토스터', '가만히 있다가 때가 되면 튀어나옵니다. 본인도 깜짝 놀랍니다.', art('<path d="M34 40V14q26-10 52 0v26z" fill="#d9a15e"/><rect x="14" y="34" width="92" height="56" rx="14" fill="#b9c6c1"/><path d="M28 36h64" stroke="#33443d" stroke-width="5" stroke-linecap="round"/>' + eyes(60, 60) + '<path d="M106 50h9v10" stroke="#33443d" stroke-width="5" fill="none"/>'), () => 1]
 };
-// 공유 링크의 ?f=81-impulse 는 "친구가 81%, 충동 실행형" 이라는 뜻입니다. 서버 없이 주소에만 담습니다.
+const raet = w => (w.charCodeAt(w.length - 1) - 44032) % 28 ? '이래' : '래';
+let met = []; try { met = JSON.parse(localStorage.getItem('human-test-met')) || []; } catch {}
+met = met.filter(k => Object.hasOwn(beings, k));
+
+// 이번 판에서 만난 물건들의 진술
+const witness = {
+  slide: s => ['볼륨 37', s.v === 37 ? '계속 저만 찾으셨어요. 조금 부담스러웠어요.' : `${s.v}이랑 저랑 어디가 닮았어요?`],
+  wrap: s => s.n === 3 ? ['살아남은 뽁뽁이 22개', '좋은 분이에요. 저희는 알아요.'] : ['뽁뽁이 4번', '3개라면서요.'],
+  circle: s => s.round === null ? ['도화지', '깨끗하게 쓰셨네요.'] : s.round >= 94 ? ['컴퍼스', '저 이제 뭐 먹고 살아요?'] : ['계란', '저 닮았다는 소리 듣고 왔는데요.'],
+  frame: s => s.touched ? ['액자 속 해', '어지러워요.'] : ['액자 거는 못', '다들 보고만 가세요. 저 힘든데.'],
+  react: s => s.early ? ['빨간불', '저 아직 켜져 있었어요.'] : ['노란불', '저 보고 움찔하신 거 봤어요.'],
+  mid: s => s.d < 4 ? ['정가운데', '어떻게 아셨어요?'] : ['정가운데', '저 여기예요. 여기.'],
+  terms: s => ['약관 제5조', s.found ? '저를 읽어준 사람은 처음이에요.' : '저 거기 있었는데. 못 보셨구나.'],
+  well: s => s.found.has(3) ? ['감독관 지갑', '51m에 혼자 있었어요. 생명의 은인이에요.'] : s.found.has(1) ? ['해파리', '만지지 말랬는데 만지셨어요.'] : ['해파리', '인사도 없이 지나가셨어요.'],
+  lift: s => ['닫힘 버튼', s.n ? `${s.n}번 누르셨는데, 저 연결 안 돼 있어요.` : '한 번을 안 누르시네. 저 싫어하세요?'],
+  load: s => ['로딩 99%', s.stay ? '1%가 진짜 힘들었는데 기다려주셨어요.' : '1%만 더 믿어주시지.'],
+  mochi: s => ['말랑이', s.n > 14 ? '저 원래 동그랬어요.' : '손이 따뜻하셨어요.'],
+  squish: s => ['식빵 스퀴시', s.n > 1 ? '숨 좀 쉬려고 하면 누르세요.' : '바람 빠지는 소리 아니고 한숨이었어요.'],
+  butter: s => ['왁뿌버터', s.left ? `${s.left}조각 남았는데 이걸 그냥 가시네.` : '껍질이 없으니까 춥네요.'],
+  runner: s => ['체크박스', s.got ? '아직도 뒤에서 발소리가 들려요.' : '왜 안 쫓아와요? 저 기다렸는데.'],
+  red: s => ['빨간 버튼', s.hit ? '누르지 말라고 옷에 써놓고 다닐까 봐요.' : '8초 동안 저만 쳐다보셨어요. 설렜어요.']
+};
+const testify = r => shuffle(r.stages.filter(s => witness[s.id])).sort((a, b) => (r.pts[b.id] >= 9) - (r.pts[a.id] >= 9)).slice(0, 3).map(s => witness[s.id](s));
+
+// 공유 링크의 ?f=81-cat 은 "친구가 81%, 고양이" 라는 뜻입니다. 예전 링크(81-impulse 등)도 계속 열립니다. 서버 없이 주소에만 담습니다.
+const oldNames = { impulse:'충동 실행형 로봇', obey:'규정 준수형 로봇', precise:'초정밀 측정형 로봇', hesitate:'무한 로딩형 로봇', model:'과적합 모범생 로봇', away:'몰래 딴짓형 로봇', high:'사람 흉내 만렙 로봇', low:'공장 초기화 로봇' };
 const friend = (() => { const m = /^(\d{1,2})-([a-z]+)$/.exec(new URLSearchParams(location.search).get('f') || '');
-  return m && +m[1] > 0 && Object.hasOwn(types, m[2]) ? { score: +m[1], name: types[m[2]][0] } : null; })();
+  return m && +m[1] > 0 && (beings[m[2]]?.[0] || oldNames[m[2]]) ? { score: +m[1], name: beings[m[2]]?.[0] || oldNames[m[2]] } : null; })();
 const versus = n => { if (!friend) return ''; const d = n - friend.score; return d ? `친구(${friend.score}%)보다 ${Math.abs(d)}%p ${d > 0 ? '높습니다' : '낮습니다'}.` : `친구와 똑같은 ${n}%입니다.`; };
 // 판정 근거를 웃긴 순서로 정렬합니다. 점수가 높은(인간적인) 실수가 먼저입니다.
 function evidence(r) {
-  const order = ['red', 'load', 'squish', 'mochi', 'wrap', 'frame', 'runner', 'lift', 'terms', 'badge', 'react', 'circle', 'slide', 'signal', 'well', 'hold', 'mid'];
+  const order = ['red', 'load', 'butter', 'squish', 'mochi', 'wrap', 'frame', 'runner', 'lift', 'terms', 'badge', 'react', 'circle', 'slide', 'signal', 'well', 'hold', 'mid'];
   const list = [...order.filter(i => r.pts[i] >= 9), ...order.filter(i => r.pts[i] < 9)].map(i => r.log[i]);
   if (r.away) list.splice(r.away > 1 ? 0 : 1, 0, r.away > 2 ? `시험 중에 딴짓을 ${r.away}번 해서 감독관 눈이 빨개짐` : `시험 도중 다른 화면에 ${r.away}번 다녀옴`);
   return list;
 }
 function verdict(r) {
   const score = Math.round(clamp((r.points - 22) / 72 * 94 + 3, 3, 97));
-  // 유형마다 나오기 쉬운 정도가 달라서 기준값을 빼고 비교합니다.
-  const base = { impulse:.7, obey:.85, precise:.48, hesitate:.42 }, over = k => r.trait[k] - base[k];
-  let key = Object.keys(base).sort((a, b) => over(b) - over(a))[0];
-  if (over('obey') > .15 && over('precise') > .15) key = 'model';
-  if (score >= 86) key = 'high'; if (score <= 38) key = 'low'; if (r.away >= 2) key = 'away';
-  return { score, key, name: types[key][0], desc: types[key][1] };
+  // 조건에 맞는 정체 중 아직 안 나온 것, 그다음 더 특이한 것을 고릅니다.
+  const s = id => r.pts[id] === undefined ? undefined : r.stages.find(x => x.id === id);
+  const key = Object.keys(beings).map(k => [k, beings[k][3](r, s, score) || 0]).filter(x => x[1]).map(([k, n]) => [k, n + Math.random() * 5]).sort((a, b) => (b[1] - 10 * met.includes(b[0])) - (a[1] - 10 * met.includes(a[0])))[0][0];
+  return { score, key, name: beings[key][0], desc: beings[key][1], art: beings[key][2] };
 }
 
 // =====================================================================
@@ -597,10 +704,10 @@ function verdict(r) {
 function showGate() {
   stopTimers(); document.body.classList.remove('mad'); exam = null; document.body.style.background = '';
   app.innerHTML = `<div class="card"><button class="gate"><span class="box"></span><span class="txt">로봇이 아닙니다</span>${face()}</button></div>
-    <p class="under" aria-live="polite">${visits ? '어, 또 오셨네요.<br>문제 몇 개 바꿔놨어요.' : friend ? `친구는 인간력 ${friend.score}%, "${friend.name}"으로 불합격했습니다.<br>당신도 확인해보세요. 10문항, 약 2분.` : '계속하려면 인간임을 증명하세요.<br>10문항, 약 2분. 재미로 하는 테스트입니다.'}</p>`;
+    <p class="under" aria-live="polite">${visits ? '어, 또 오셨네요.<br>문제 몇 개 바꿔놨어요.' : friend ? `친구는 인간력 ${friend.score}%, 정체는 "${friend.name}"였습니다.<br>당신도 확인해보세요. 10문항, 약 2분.` : '계속하려면 인간임을 증명하세요.<br>10문항, 약 2분. 재미로 하는 테스트입니다.'}</p>`;
   $('.gate').onclick = () => { $('.gate').disabled = true; $('.box').classList.add('load'); const u = $('.under'); u.textContent = '확인하는 중입니다.';
     later(() => { u.textContent = '음… 잘 모르겠는데요.'; $('.gate svg').outerHTML = face('squint'); }, 1100);
-    later(() => { u.textContent = '죄송한데 시험 하나만 볼게요.'; u.classList.add('bad'); $('.card').classList.add('shake'); }, 2300);
+    later(() => { u.textContent = '죄송한데 시험 하나만 볼게요.'; u.classList.add('bad'); snd.nope(); $('.card').classList.add('shake'); }, 2300);
     later(() => { run = newRun(); visits++; showStage(0); }, 3600); };
 }
 
@@ -612,7 +719,7 @@ function showStage(i) {
     <div class="foot"><span class="fc" style="display:flex">${face()}</span><p class="say" aria-live="polite">${s.say || '측정 중'}</p><button class="go" disabled>${s.btn || '제출'}</button></div></div>`;
   const go = $('.go'); let judged = false;
   const ui = {
-    say(t, f = 'idle') { if (judged) return; $('.say').textContent = t; $('.fc').innerHTML = face(f); },
+    say(t, f = 'idle') { if (judged) return; if (t !== $('.say').textContent && !/^\d+(m|개\.)$/.test(t)) snd.talk(t); $('.say').textContent = t; $('.fc').innerHTML = face(f); },
     ready(on = true) { go.disabled = !on; },
     submit() { if (judged || s.block?.()) return;
       const [p, t, log, f] = s.judge(); ui.say(t, f); judged = true; stopTimers();
@@ -624,39 +731,55 @@ function showStage(i) {
   exam = ui;
   // 아무 설명 없이 떠 있는 빨간 알림. 누르면 기록만 하고 사라집니다.
   const bd = $('.badge'); if (bd) { run.badge ||= performance.now(); bd.onclick = () => { const t = sec(performance.now() - run.badge);
-    run.log.badge = `아무도 시키지 않은 빨간 알림 1을 ${t}초 만에 누름`; run.pts.badge = 9; bd.remove(); $('.say').textContent = '아, 그거 제 거예요.'; }; }
+    run.log.badge = `아무도 시키지 않은 빨간 알림 1을 ${t}초 만에 누름`; run.pts.badge = 9; bd.remove(); snd.ding(); $('.say').textContent = '아, 그거 제 거예요.'; }; }
   go.onclick = ui.submit; s.start($('.play'), ui); scrollTo(0, 0);
 }
 
 function showScan() {
   stopTimers(); exam = null; if (!run.log.badge) { run.log.badge = '빨간 알림 1을 끝까지 못 본 척함'; run.pts.badge = 5; } document.body.style.background = '#16241f';
   app.innerHTML = '<div class="scan"><h1>기록을 대조하고 있습니다</h1><ul aria-live="polite"></ul></div>';
-  const pick = [...evidence(run).slice(0, 3), '판정 완료'];
-  pick.forEach((t, i) => later(() => $('.scan ul').insertAdjacentHTML('beforeend', `<li class="come">${t}</li>`), 350 + i * 750));
+  const pick = [...evidence(run).slice(0, 3), '인간은 아닌 것으로 확인됨'];
+  pick.forEach((t, i) => later(() => { snd.tick(i > 2 ? 400 : 1200, .25); $('.scan ul').insertAdjacentHTML('beforeend', `<li class="come">${t}</li>`); }, 350 + i * 750));
   later(showResult, 4700);
 }
 
+// 긁는 복권. 절반 가까이 긁으면 나머지는 저절로 벗겨집니다.
+function scratch(box, done) {
+  const c = $('canvas', box), g = c.getContext('2d'), W = c.width = box.clientWidth * 2, H = c.height = box.clientHeight * 2, cell = 40, seenCells = new Set(), total = Math.ceil(W / cell) * Math.ceil(H / cell), rub = snd.loop('bandpass', 1.2); let last = null, ended = false;
+  g.fillStyle = '#9aaaa3'; g.fillRect(0, 0, W, H); g.save(); g.fillStyle = 'rgba(255,255,255,.2)'; g.translate(W / 2, H / 2); g.rotate(-.35); for (let y = -W; y < W; y += 44) g.fillRect(-W, y, W * 2, 18); g.restore();
+  g.fillStyle = '#16241f'; g.textAlign = 'center'; g.font = "700 46px 'IBM Plex Sans KR',sans-serif"; g.fillText('여기를 긁어보세요', W / 2, H / 2 + 6); g.font = "500 28px 'IBM Plex Sans KR',sans-serif"; g.fillText('당신의 정체가 나옵니다', W / 2, H / 2 + 56); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 84; g.lineCap = g.lineJoin = 'round';
+  const open = () => { if (ended) return; ended = true; rub.off(); c.classList.add('gone'); done(); }, at = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * 2, (e.clientY - b.top) * 2]; };
+  const rubTo = p => { const [x0, y0] = last || p, d = Math.hypot(p[0] - x0, p[1] - y0); g.beginPath(); g.moveTo(x0, y0); g.lineTo(p[0] + .1, p[1]); g.stroke(); rub.set(clamp(.15 + d / 120, .15, .5), 2400 + Math.random() * 1200); clearTimeout(rub.t); rub.t = setTimeout(() => rub.set(0, 2400), 60);
+    for (let k = 0; k <= d; k += 20) { const x = x0 + (p[0] - x0) * (d ? k / d : 0), y = y0 + (p[1] - y0) * (d ? k / d : 0); for (const [i, j] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) { const X = Math.floor(x / cell) + i, Y = Math.floor(y / cell) + j; if (X >= 0 && Y >= 0 && X * cell < W && Y * cell < H) seenCells.add(X + ',' + Y); } } last = p; if (seenCells.size > total * .5) open(); };
+  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); last = null; rubTo(at(e)); }; c.onpointermove = e => last && rubTo(at(e)); c.onpointerup = c.onpointercancel = () => last = null;
+  return open;
+}
+
 function showResult() {
-  stopTimers(); const v = verdict(run), T = run.trait, pct = n => Math.round(clamp(n, .04, 1) * 100);
-  const ev = evidence(run);
-  const bars = [['충동성', T.impulse], ['말 잘 들음', T.obey], ['정밀함', T.precise], ['망설임', T.hesitate]];
+  stopTimers(); const v = verdict(run), fresh = !met.includes(v.key), said = testify(run);
+  const ev = evidence(run), li = a => a.map(t => `<li>${t}</li>`).join('');
+
 
   app.innerHTML = `<div class="card come"><div class="res"><p class="small">인간 인증 시험 판정서</p><h1>당신은<br>인간이 아닙니다</h1><div class="stamp">불합격</div>
-    <p class="score"><small>인간력</small><span id="num">${v.score}%</span></p>${friend ? `<p class="vs">${versus(v.score)}</p>` : ''}<div class="type"><b>${v.name}</b><p>${v.desc}</p></div>
-    <h2>판정 근거</h2><ul class="ev">${ev.map(t => `<li>${t}</li>`).join('')}</ul>
-    <h2>정밀 검사</h2>${bars.map(([n, x]) => `<div class="bar"><span>${n}</span><i style="--v:${pct(x)}%"></i><em>${pct(x)}</em></div>`).join('')}
+    <p class="score"><small>인간력</small><span id="num">${v.score}%</span></p>${friend ? `<p class="vs">${versus(v.score)}</p>` : ''}
+    <h2>그럼 뭔데요?</h2><div class="reveal"><div class="who" aria-live="polite">${v.art}<p>정밀 감식 결과, 당신은</p><b>${v.name}</b><p>${v.desc}</p></div><canvas aria-hidden="true"></canvas></div><button class="lazy">긁기 귀찮아요</button>
+    <h2>참고인 진술</h2><ul class="wit">${said.map(([w, t]) => `<li><b>${w}</b><q>${t}</q></li>`).join('')}</ul>
+    <h2>판정 근거</h2><ul class="ev">${li(ev.slice(0, 4))}</ul><details><summary>나머지 ${ev.length - 4}개도 보기</summary><ul class="ev">${li(ev.slice(4))}</ul></details>
     <div class="acts"><button class="main" id="share">친구도 검사시키기</button><button id="again" class="wide">${visits > 1 ? '이번엔 진짜 인간으로 재응시' : '인간으로 재응시하기 (기회 1번 더)'}</button><button id="appeal" class="wide">이의 제기하기</button></div><p class="appeal" aria-live="polite"></p>
-    <p class="note">재미로 하는 테스트입니다. 답은 저장되지 않습니다.<br>재응시하면 다른 문항이 섞여 나옵니다.</p></div></div>`;
-  scrollTo(0, 0);
+    <p class="note">재미로 하는 테스트입니다. 답은 어디에도 보내지 않습니다.<br>재응시하면 다른 문항과 다른 정체가 나옵니다.</p></div></div>`;
+  scrollTo(0, 0); later(snd.stamp, 560); later(snd.sad, 900);
+  const open = scratch($('.reveal'), () => { $('.lazy').remove(); snd.fanfare(); if (fresh) { met.push(v.key); try { localStorage.setItem('human-test-met', JSON.stringify(met)); } catch {} }
+    $('.reveal').insertAdjacentHTML('afterend', `<p class="found come">${fresh ? '새로운 정체를 찾았습니다.' : '또 나왔습니다. 이 정도면 확실합니다.'} 지금까지 ${met.length} / ${Object.keys(beings).length}</p>`); });
+  $('.lazy').onclick = open;
   let n = 0;
   $('#appeal').onclick = () => { n++;
-    $('.appeal').textContent = ['기각이에요.', '위에 물어봤는데 기각이래요.', '저 퇴근했는데요.', '자꾸 그러셔서 1% 깎였어요.'][n - 1];
+    snd.knock(); $('.appeal').textContent = ['기각이에요.', '위에 물어봤는데 기각이래요.', '저 퇴근했는데요.', '자꾸 그러셔서 1% 깎였어요.'][n - 1];
     if (n < 4) return;
     v.score--; $('#num').textContent = v.score + '%'; if (friend) $('.vs').textContent = versus(v.score);
     ev.unshift('이의를 4번 제기했다가 인간력이 1% 깎임'); $('.ev').insertAdjacentHTML('afterbegin', `<li class="come">${ev[0]}</li>`);
     $('#appeal').disabled = true; $('#appeal').textContent = '이의 제기 종료'; };
   $('#again').onclick = showGate;
-  $('#share').onclick = () => openShare(v, ev);
+  $('#share').onclick = () => { open(); openShare(v, ev); };
 }
 
 // =====================================================================
@@ -668,7 +791,7 @@ async function copy(all) {
 }
 // 브라우저 기본 공유창 대신, 친구에게 보일 카드를 먼저 보여주고 사유를 고르게 합니다.
 function openShare(v, ev) {
-  let i = 0; const url = `${location.origin}${location.pathname}?f=${v.score}-${v.key}`, text = () => `나 인간 아니래. 인간력 ${v.score}%.\n사유: ${ev[i]}\n너는 인간 맞아?`;
+  let i = 0; const url = `${location.origin}${location.pathname}?f=${v.score}-${v.key}`, text = () => `나 인간 아니고 ${v.name}${raet(v.name)}. 인간력 ${v.score}%.\n사유: ${ev[i]}\n너는 인간 맞아?`;
   const draw = async () => { const now = i, src = await makeCard(v, ev[i]); if (now !== i) return; $('#dlgImg').src = $('#dlgSave').href = src; $('#dlgImg').alt = text(); };
   $('#dlgWhy').onclick = () => { i = (i + 1) % ev.length; draw(); };
   $('#dlgCopy').textContent = '링크 복사';
@@ -694,11 +817,14 @@ async function makeCard(v, reason) {
   let svg = face('squint').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="440" ').replace(/(<rect class="eye"[^>]*?)y="19"([^>]*?)height="8"/g, '$1y="21.5"$2height="3"');
   if (mad) svg = svg.replace('class="visor" x="9" y="16" width="26" height="14" rx="5" fill="#16241f"', 'x="9" y="16" width="26" height="14" rx="5" fill="#4a0010"').replace(/(class="(?:eye|ant)"[^>]*?)#ff5a2c/g, '$1#ff0026'); else svg = svg.replace(/(class="ant"[^>]*?)#ff5a2c/, '$1#16241f');
   img.src = 'data:image/svg+xml,' + encodeURIComponent(svg); await img.decode().catch(() => {}); g.drawImage(img, 660, 742, 440, 440);
-  put(v.name, 64, 826, 700, 48); put('너는 인간 맞아?', 64, 900, 500, 42); put((location.host + location.pathname).replace(/\/(index\.html)?$/, ''), 64, 1010, 500, 28);
+  put('정체: ' + v.name, 64, 826, 700, 48); put('너는 인간 맞아?', 64, 900, 500, 42); put((location.host + location.pathname).replace(/\/(index\.html)?$/, ''), 64, 1010, 500, 28);
   return c.toDataURL('image/png');
 }
 $('#dlg').onclick = e => { if (e.target.id === 'dlg') $('#dlg').close(); };
 $('#dlgClose').onclick = () => $('#dlg').close();
+
+const muteIcon = () => { $('#mute').innerHTML = `<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 14h9l11-9v30l-11-9H4z" fill="currentColor"/><path d="${snd.on ? 'M31 13q6 7 0 14M37 8q11 12 0 24' : 'm31 14 12 12m0-12L31 26'}" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>소리 ${snd.on ? '켬' : '끔'}`; $('#mute').setAttribute('aria-pressed', snd.on); };
+$('#mute').onclick = () => { snd.toggle(); muteIcon(); }; muteIcon();
 
 showGate();
 </script>
