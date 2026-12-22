@@ -226,15 +226,44 @@ const pic = inner => `<svg viewBox="0 0 80 80" aria-hidden="true">${inner}</svg>
 const sky = c => `<rect width="80" height="80" fill="${c}"/>`;
 const signalTiles = [
   { k:'real', t:'가로 신호등', s: pic(sky('#bcd6e4')+'<path d="M0 68h80v12H0z" fill="#8a979c"/><path d="M8 80V20h30" stroke="#4d5a5f" stroke-width="4" fill="none"/><rect x="24" y="14" width="48" height="19" rx="5" fill="#1d2527"/><circle cx="34" cy="23.500" r="6" fill="#ef3e2d"/><circle cx="48" cy="23.500" r="6" fill="#6b5a1c"/><circle cx="62" cy="23.500" r="6" fill="#1d5138"/>') },
-  { k:'dango', t:'삼색 경단', s: pic(sky('#f2ddd6')+'<path d="M40 8v68" stroke="#b98a55" stroke-width="4"/><circle cx="40" cy="20" r="12" fill="#ee8d92"/><circle cx="40" cy="39" r="12" fill="#fff5dd"/><circle cx="40" cy="58" r="12" fill="#92b56b"/>') },
-  { k:'lamp', t:'가로등', s: pic(sky('#33415c')+'<path d="M26 80V20q0-8 9-8h15" stroke="#8b98b3" stroke-width="4" fill="none"/><path d="M44 16h22L78 80H30z" fill="#ffe9a3" opacity=".28"/><path d="M44 10h22v7H44z" fill="#ffe18a"/>') },
-  { k:'cat', t:'어둠 속 고양이', s: pic(sky('#1a2230')+'<path d="M16 80V34l6-17 12 11h12l12-11 6 17v46z" fill="#0b0f16"/><ellipse cx="30" cy="45" rx="6" ry="7" fill="#f2c531"/><ellipse cx="50" cy="45" rx="6" ry="7" fill="#f2c531"/><path d="M30 39v12M50 39v12" stroke="#0b0f16" stroke-width="2.500"/>') },
+  { k:'no', say:'아니 그거 경단이에요.', log:'경단을 신호등으로 고름', t:'삼색 경단', s: pic(sky('#f2ddd6')+'<path d="M40 8v68" stroke="#b98a55" stroke-width="4"/><circle cx="40" cy="20" r="12" fill="#ee8d92"/><circle cx="40" cy="39" r="12" fill="#fff5dd"/><circle cx="40" cy="58" r="12" fill="#92b56b"/>') },
+  { k:'no', say:'가로등이요. 저건 빨간불이 없어요.', log:'가로등을 신호등으로 고름', t:'가로등', s: pic(sky('#33415c')+'<path d="M26 80V20q0-8 9-8h15" stroke="#8b98b3" stroke-width="4" fill="none"/><path d="M44 16h22L78 80H30z" fill="#ffe9a3" opacity=".28"/><path d="M44 10h22v7H44z" fill="#ffe18a"/>') },
+  { k:'no', say:'고양이예요. 방금 눈 마주쳤어요.', log:'고양이를 신호등으로 고름', t:'어둠 속 고양이', s: pic(sky('#1a2230')+'<path d="M16 80V34l6-17 12 11h12l12-11 6 17v46z" fill="#0b0f16"/><ellipse cx="30" cy="45" rx="6" ry="7" fill="#f2c531"/><ellipse cx="50" cy="45" rx="6" ry="7" fill="#f2c531"/><path d="M30 39v12M50 39v12" stroke="#0b0f16" stroke-width="2.500"/>') },
   { k:'real', t:'보행자 신호등', s: pic(sky('#d6dfd4')+'<path d="M40 60v20" stroke="#4d5a5f" stroke-width="5"/><rect x="25" y="8" width="30" height="54" rx="5" fill="#1d2527"/><rect x="29" y="12" width="22" height="21" fill="#3a1713"/><rect x="29" y="37" width="22" height="21" fill="#0f3d2a"/><circle cx="40" cy="41" r="3" fill="#47e39b"/><path d="M40 44v6l-5 6m5-6 5 6m-10-9 5-3 5 3" stroke="#47e39b" stroke-width="2.600" fill="none"/>') },
-  { k:'ice', t:'삼색 아이스바', s: pic(sky('#cfe5e6')+'<rect x="36" y="56" width="8" height="20" rx="4" fill="#d3a971"/><path d="M25 22a15 15 0 0 1 30 0v3H25z" fill="#ec4b3c"/><path d="M25 25h30v16H25z" fill="#f7c33f"/><path d="M25 41h30v15a4 4 0 0 1-4 4H29a4 4 0 0 1-4-4z" fill="#49a867"/>') },
-  { k:'shirt', t:'단추 셔츠', s: pic(sky('#e5dccb')+'<path d="M24 14 8 26l7 14 7-4v44h36V36l7 4 7-14-16-12-8 6H32z" fill="#59708f"/><path d="M40 20v60" stroke="#465a75" stroke-width="1.500"/><circle cx="40" cy="33" r="4" fill="#ef6a5b"/><circle cx="40" cy="48" r="4" fill="#f3cf5b"/><circle cx="40" cy="63" r="4" fill="#69bb83"/>') },
+  { k:'no', say:'그거 아이스크림인데…', log:'아이스바를 신호등으로 고름', t:'삼색 아이스바', s: pic(sky('#cfe5e6')+'<rect x="36" y="56" width="8" height="20" rx="4" fill="#d3a971"/><path d="M25 22a15 15 0 0 1 30 0v3H25z" fill="#ec4b3c"/><path d="M25 25h30v16H25z" fill="#f7c33f"/><path d="M25 41h30v15a4 4 0 0 1-4 4H29a4 4 0 0 1-4-4z" fill="#49a867"/>') },
+  { k:'no', say:'그건 단추예요.', log:'셔츠 단추를 신호등으로 고름', t:'단추 셔츠', s: pic(sky('#e5dccb')+'<path d="M24 14 8 26l7 14 7-4v44h36V36l7 4 7-14-16-12-8 6H32z" fill="#59708f"/><path d="M40 20v60" stroke="#465a75" stroke-width="1.500"/><circle cx="40" cy="33" r="4" fill="#ef6a5b"/><circle cx="40" cy="48" r="4" fill="#f3cf5b"/><circle cx="40" cy="63" r="4" fill="#69bb83"/>') },
   { k:'real', t:'아주 먼 신호등', s: pic(sky('#cadbe0')+'<path d="M0 50h80v30H0z" fill="#9fae9d"/><path d="M36 50h8l22 30H14z" fill="#76817f"/><path d="M47 52V38" stroke="#444" stroke-width="1"/><rect x="45" y="33" width="4" height="8" fill="#1d2527"/><circle cx="47" cy="34.700" r=".9" fill="#ef3e2d"/><circle cx="47" cy="37" r=".9" fill="#f3b62b"/><circle cx="47" cy="39.300" r=".9" fill="#34c77b"/>') },
   { k:'back', t:'신호등 뒷면', s: pic(sky('#e8cdb4')+'<path d="M40 60v20" stroke="#4d5a5f" stroke-width="5"/><rect x="28" y="8" width="24" height="54" rx="5" fill="#2b3638"/><path d="M33 18h14M33 35h14M33 52h14" stroke="#46555a" stroke-width="3"/>') }
 ];
+const bars = (n, f) => Array.from({ length:n }, (_, i) => f(i)).join('');
+const crossTiles = [
+  { k:'no', t:'피아노 건반', say:'그거 피아노예요. 밟으면 소리 나요.', log:'피아노 건반을 횡단보도로 고름', s: pic(sky('#4a2f27')+'<path d="M4 18h72v50H4z" fill="#fff"/>'+bars(6, i => `<path d="M${16 + i * 12} 18v50" stroke="#999" stroke-width="1"/>`)+[12, 24, 48, 60].map(x => `<path d="M${x} 18h8v30h-8z" fill="#181818"/>`).join('')) },
+  { k:'real', t:'횡단보도', s: pic(sky('#59636a')+bars(5, i => `<path d="M${7 + i * 14} 14h8v52h-8z" fill="#f4f4ee"/>`)) },
+  { k:'no', t:'얼룩말', say:'얼룩말이잖아요. 건너가면 안 돼요.', log:'얼룩말을 횡단보도로 고름', s: pic(sky('#cfe0b4')+'<path d="M20 34h34l8-20 12 10-4 10-6 2v16l-2 22h-7V56H31v18h-7l-6-24z" fill="#fff" stroke="#222" stroke-width="2"/><path d="M27 35v14M34 35v18M41 35v18M48 35v16M57 27l9 4M60 20l8 4M20 40l4 10M26 60h5M56 60h7" stroke="#222" stroke-width="3.5"/><circle cx="67" cy="22" r="1.6" fill="#222"/>') },
+  { k:'no', t:'바코드', say:'바코드예요. 찍으면 1,200원이에요.', log:'바코드를 횡단보도로 고름', s: pic(sky('#fff')+'<path d="M10 14h5v44h-5zM18 14h2v44h-2zM23 14h7v44h-7zM33 14h2v44h-2zM38 14h4v44h-4zM45 14h2v44h-2zM50 14h7v44h-7zM60 14h3v44h-3zM66 14h5v44h-5z" fill="#151515"/><path d="M12 66h56" stroke="#151515" stroke-width="4" stroke-dasharray="4 3"/>') },
+  { k:'real', t:'비스듬한 횡단보도', s: pic(sky('#a7b7a0')+'<path d="M0 26 80 8v52L0 80z" fill="#59636a"/>'+bars(5, i => `<path d="m${6 + i * 15} ${32 - i * 3.4} 8-1.800 -3 34 -8 2z" fill="#f4f4ee"/>`)) },
+  { k:'no', t:'사다리', say:'사다리를 눕혀 놓으면 비슷하긴 해요.', log:'사다리를 횡단보도로 고름', s: pic(sky('#dfd3c2')+'<path d="M26 4v74M54 4v74" stroke="#a8692f" stroke-width="6"/><path d="M26 14h28M26 27h28M26 40h28M26 53h28M26 66h28" stroke="#c98544" stroke-width="5"/>') },
+  { k:'no', t:'줄무늬 티셔츠', say:'그건 옷이에요. 누가 입고 있을 수도 있어요.', log:'줄무늬 티셔츠를 횡단보도로 고름', s: pic(sky('#e9c9bd')+'<path d="m26 14-18 12 7 14 8-4v34h34V36l8 4 7-14-18-12q-14 10-28 0z" fill="#fff"/><path d="M23 32h34M23 43h34M23 54h34M23 65h34" stroke="#26375c" stroke-width="5"/>') },
+  { k:'no', t:'블라인드', say:'블라인드예요. 저기로는 못 건너요.', log:'창문 블라인드를 횡단보도로 고름', s: pic(sky('#8fb4c4')+bars(6, i => `<path d="M10 ${10 + i * 10}h60v6H10z" fill="#f3efe4"/>`)+'<path d="M62 8v64" stroke="#8a8272" stroke-width="1.500"/><circle cx="62" cy="73" r="3" fill="#8a8272"/>') },
+  { k:'real', t:'아주 먼 횡단보도', s: pic(sky('#c5d9e0')+'<path d="M0 42h80v38H0z" fill="#9fae9d"/><path d="M36 42h8l26 38H10z" fill="#6a7478"/>'+bars(5, i => `<path d="M${34.6 + i * 2.4} 48h1.300v3h-1.300z" fill="#fff"/>`)+'<path d="M6 42V26h14v16M58 42V20h16v22" fill="#8b9aa3"/>') }
+];
+const moonTiles = [
+  { k:'no', t:'단무지', say:'그거 단무지예요.', log:'단무지를 보름달로 고름', s: pic(sky('#f1f1ec')+'<ellipse cx="40" cy="44" rx="32" ry="28" fill="#dfe3e2"/><circle cx="40" cy="41" r="21" fill="#f7d92b"/><circle cx="40" cy="41" r="17" fill="none" stroke="#e3bf14" stroke-width="1.500"/><path d="M40 30v22M29 41h22M32 33l16 16M48 33 32 49" stroke="#ecca1c" stroke-width="1"/>') },
+  { k:'real', t:'밤하늘의 보름달', s: pic(sky('#16203c')+'<circle cx="42" cy="36" r="20" fill="#f6e6a6"/><g fill="#dcc77f"><circle cx="35" cy="31" r="4"/><circle cx="48" cy="42" r="5"/><circle cx="46" cy="27" r="2.500"/></g><g fill="#fff"><circle cx="10" cy="14" r="1"/><circle cx="70" cy="12" r="1.200"/><circle cx="14" cy="60" r="1.200"/><circle cx="70" cy="66" r="1"/></g>') },
+  { k:'no', t:'호떡', say:'호떡이에요. 천 원이요.', log:'호떡을 보름달로 고름', s: pic(sky('#3a3532')+'<circle cx="40" cy="40" r="25" fill="#e0a350"/><path d="M27 30q12-10 25 0t2 20q-12 12-26 2t-1-22z" fill="#b8712b"/><path d="M33 38q6-6 13 0" stroke="#e9b66a" stroke-width="3" fill="none"/>') },
+  { k:'no', t:'계란 프라이', say:'노른자가 예쁘긴 하네요.', log:'계란 노른자를 보름달로 고름', s: pic(sky('#2c3138')+'<path d="M18 26q10-18 26-10t24 12-2 26-24 14-26-8-10-20 12-14z" fill="#fff"/><circle cx="41" cy="40" r="13" fill="#f8b52a"/><ellipse cx="37" cy="35" rx="4" ry="2.500" fill="#ffe08a"/>') },
+  { k:'real', t:'구름에 가린 보름달', s: pic(sky('#24304f')+'<circle cx="40" cy="34" r="19" fill="#efe3b4"/><circle cx="34" cy="28" r="4" fill="#d6c78f"/><path d="M6 56a10 10 0 0 1 12-11 14 14 0 0 1 25-3 12 12 0 0 1 18 5 9 9 0 0 1 12 9z" fill="#56658a"/>') },
+  { k:'no', t:'오백 원 동전', say:'오백 원이에요. 떨어뜨리셨어요?', log:'오백 원짜리를 보름달로 고름', s: pic(sky('#6e7f74')+'<circle cx="40" cy="40" r="25" fill="#c9ced1"/><circle cx="40" cy="40" r="21" fill="none" stroke="#9aa1a5" stroke-width="2"/><text x="40" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="#7c8488">500</text>') },
+  { k:'no', t:'탁구공', say:'탁구공이요. 달은 저렇게 안 튀어요.', log:'탁구공을 보름달로 고름', s: pic(sky('#1f5c46')+'<path d="M0 60h80" stroke="#fff" stroke-width="3"/><ellipse cx="42" cy="58" rx="13" ry="3" fill="#123c2d"/><circle cx="42" cy="36" r="15" fill="#fbf6e6"/><path d="M12 14q8 6 12 14" stroke="#fff" stroke-width="2" stroke-dasharray="3 4" fill="none"/>') },
+  { k:'no', t:'둥근 조명', say:'저거 거실 등이에요. 스위치는 문 옆에요.', log:'거실 조명을 보름달로 고름', s: pic(sky('#3d3a4a')+'<path d="M40 0v20" stroke="#17151d" stroke-width="2.500"/><path d="M34 18h12v6H34z" fill="#17151d"/><circle cx="40" cy="42" r="29" fill="#ffe9a8" opacity=".18"/><circle cx="40" cy="42" r="19" fill="#ffeeb8"/>') },
+  { k:'real', t:'아주 작은 보름달', s: pic(sky('#1a2340')+'<circle cx="60" cy="14" r="2.600" fill="#f6e6a6"/><path d="M0 80V52h14V40h16v18h12V34h14v22h10V46h14v34z" fill="#0c1122"/><g fill="#f3c85a"><path d="M18 46h3v3h-3zM24 52h3v3h-3zM46 40h3v3h-3zM46 50h3v3h-3zM70 54h3v3h-3z"/></g>') }
+];
+// 첫 문항은 이 셋 중 하나. 재응시하면 다음 종류로 넘어갑니다.
+const captchas = shuffle([
+  { name:'신호등', title:'신호등을 모두 고르세요', sub:'신호등이 있는 칸을 전부 누르세요.', say:'신호등만 고르시면 돼요. 쉬워요.', far:'점만 한 신호등까지 전부 찾음', tiles:signalTiles },
+  { name:'횡단보도', title:'횡단보도를 모두 고르세요', sub:'횡단보도가 있는 칸을 전부 누르세요.', say:'줄무늬라고 다 누르시면 안 돼요.', far:'먼지만 한 횡단보도까지 전부 찾음', tiles:crossTiles },
+  { name:'보름달', title:'보름달을 모두 고르세요', sub:'보름달이 있는 칸을 전부 누르세요.', say:'동그랗다고 다 달은 아니에요.', far:'점만 한 보름달까지 전부 찾음', tiles:moonTiles }
+]);
 const tileGrid = list => `<div class="grid">${list.map((t, i) =>
   `<button class="tile" data-i="${i}" aria-pressed="false" aria-label="${t.t}">${t.s}${t.show ? `<span>${t.t}</span>` : ''}</button>`).join('')}</div>`;
 function bindTiles(el, onChange) {
@@ -286,13 +315,13 @@ function draw() {
 }
 
 const stages = [
-{ id:'signal', title:'신호등을 모두 고르세요', sub:'신호등이 있는 칸을 전부 누르세요.', say:'신호등만 고르시면 돼요. 쉬워요.',
-  start(el, ui){ el.innerHTML = tileGrid(signalTiles); ui.ready(); this.p = bindTiles(el, p => ui.say(p.size > 5 ? '그렇게 많진 않은데…' : `${p.size}개요?`)); },
-  judge(){ const ks = [...this.p].map(i => signalTiles[i].k), real = ks.filter(k => k === 'real').length, wrong = ks.length - real, res = `3개 중에 ${real}개… 뒤에 줄 서 계시니까 그냥 넘어갈게요.`;
-    if (ks.includes('dango')) return [10, '아니 그거 경단이에요.', '경단을 신호등으로 고름', 'wide'];
-    if (ks.includes('ice')) return [10, '그거 아이스크림인데…', '아이스바를 신호등으로 고름', 'wide'];
-    if (real === 3 && !wrong) { run.trait.precise += .3; return [2, '저 멀리 있는 게 보여요? 전 안 보이던데.', '점만 한 신호등까지 전부 찾음', 'squint']; }
-    return [7, res, `신호등 3개 중 ${real}개만 찾음`, 'side']; } },
+{ id:'signal', title:'', sub:'',
+  start(el, ui){ const c = this.c = captchas[visits % captchas.length]; $('.q h1').textContent = c.title; $('.q p').textContent = c.sub; ui.say(c.say); c.tiles = shuffle(c.tiles);
+    el.innerHTML = tileGrid(c.tiles); ui.ready(); this.p = bindTiles(el, p => ui.say(p.size > 5 ? '그렇게 많진 않은데…' : `${p.size}개요?`)); },
+  judge(){ const c = this.c, got = [...this.p].map(i => c.tiles[i]), real = got.filter(t => t.k === 'real').length, wrong = got.filter(t => t.k !== 'real' && t.k !== 'back'), odd = wrong.find(t => t.say);
+    if (odd) return [10, odd.say, odd.log, 'wide'];
+    if (real === 3 && !wrong.length) { run.trait.precise += .3; return [2, '저 멀리 있는 게 보여요? 전 안 보이던데.', c.far, 'squint']; }
+    return [7, `3개 중에 ${real}개… 뒤에 줄 서 계시니까 그냥 넘어갈게요.`, `${c.name} 3개 중 ${real}개만 찾음`, 'side']; } },
 
 { id:'slide', title:'볼륨을 37에 맞추세요', sub:'맞췄으면 제출하세요.', say:'이거 좀 미끄러워요.',
   start(el, ui){ el.innerHTML = `<div class="vol"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 14h9l11-9v30l-11-9H4z" fill="currentColor"/><path class="w1" d="M30 14q5 6 0 12"/><path class="w2" d="M35 9q9 11 0 22"/><path class="w3" d="M40 4q13 16 0 32"/></svg><b>0</b></div><input type="range" min="0" max="100" value="0" aria-label="볼륨"><div class="ends"><span>0</span><span id="bk">목표 37</span><span>100</span></div>`;
