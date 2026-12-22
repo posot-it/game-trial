@@ -680,8 +680,8 @@ const testify = r => shuffle(r.stages.filter(s => witness[s.id])).sort((a, b) =>
 
 // 공유 링크의 ?f=81-cat 은 "친구가 81%, 고양이" 라는 뜻입니다. 예전 링크(81-impulse 등)도 계속 열립니다. 서버 없이 주소에만 담습니다.
 const oldNames = { impulse:'충동 실행형 로봇', obey:'규정 준수형 로봇', precise:'초정밀 측정형 로봇', hesitate:'무한 로딩형 로봇', model:'과적합 모범생 로봇', away:'몰래 딴짓형 로봇', high:'사람 흉내 만렙 로봇', low:'공장 초기화 로봇' };
-const friend = (() => { const m = /^(\d{1,2})-([a-z]+)$/.exec(new URLSearchParams(location.search).get('f') || '');
-  return m && +m[1] > 0 && (beings[m[2]]?.[0] || oldNames[m[2]]) ? { score: +m[1], name: beings[m[2]]?.[0] || oldNames[m[2]] } : null; })();
+const friend = (() => { const m = /^(\d{1,2})-([a-z]+)$/.exec(new URLSearchParams(location.search).get('f') || ''); if (!m || !+m[1]) return null;
+  const name = Object.hasOwn(beings, m[2]) ? beings[m[2]][0] : Object.hasOwn(oldNames, m[2]) ? oldNames[m[2]] : ''; return name ? { score: +m[1], name } : null; })();
 const versus = n => { if (!friend) return ''; const d = n - friend.score; return d ? `친구(${friend.score}%)보다 ${Math.abs(d)}%p ${d > 0 ? '높습니다' : '낮습니다'}.` : `친구와 똑같은 ${n}%입니다.`; };
 // 판정 근거를 웃긴 순서로 정렬합니다. 점수가 높은(인간적인) 실수가 먼저입니다.
 function evidence(r) {
