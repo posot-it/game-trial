@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>인간 인증 시험 | 로봇이 아닙니다?</title>
 <meta name="description" content="10문항으로 확인하는 인간력. 아직 합격자가 없습니다.">
-<!-- 배포 후 아래 두 줄의 my-site.vercel.app 을 내 주소로 바꾸세요 -->
-<meta property="og:url" content="https://my-site.vercel.app/">
-<meta property="og:image" content="https://my-site.vercel.app/og.png">
+<!-- 사이트 주소를 옮기면 아래 og:image 주소도 바꾸세요 -->
+<meta property="og:image" content="https://posot-it.github.io/game-trial/human-test/og.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="당신은 인간이 아닙니다">
 <meta property="og:description" content="억울하면 직접 증명해보세요. 10문항, 약 3분.">
@@ -147,6 +146,9 @@ input[type=range]{width:100%;height:40px;margin:12px 0 0;accent-color:var(--hot)
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
 .acts button{padding:14px 8px;border-radius:10px;font-weight:700;font-size:15px;background:var(--soft)}
 .acts .main{grid-column:1/-1;background:var(--hot);color:#16100d}
+.vs{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--hot-dark)}
+.acts .wide{grid-column:1/-1}
+.appeal{margin:10px 0 0;min-height:24px;text-align:center;font-size:14px;font-weight:700;color:var(--hot-dark)}
 .note{text-align:center;font-size:13px;color:var(--sub);margin:16px 0 0}
 dialog{border:0;border-radius:14px;padding:16px;max-width:min(380px,92vw);text-align:center}
 dialog::backdrop{background:rgba(8,16,13,.78)}
@@ -193,7 +195,13 @@ const face = (mode = 'idle') => `
 
 // 시험 한 번의 기록. 서버로 보내지 않고, 새로고침하면 사라집니다.
 let run, visits = 0;
-const newRun = () => ({ points: 0, log: [], trait: { impulse: 0, obey: 0, tired: 0, precise: 0, hesitate: 0, social: 0 } });
+let exam = null;                       // 시험 중일 때만 현재 문항의 도구가 들어 있음
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+document.addEventListener('visibilitychange', () => {
+  if (!exam) return;
+  if (document.hidden) run.away++; else exam.say('어디 다녀오셨습니까? 기록했습니다.', 'squint');
+});
+const newRun = () => ({ points: 0, log: [], pts: [], away: 0, trait: { impulse: 0, obey: 0, tired: 0, precise: 0, hesitate: 0, social: 0 } });
 
 // =====================================================================
 // 2. 그림 타일
@@ -255,8 +263,23 @@ const quick = [
   ['냉장고를 열었는데 먹을 게 없습니다. 3분 뒤?', '열지 않는다. 내용물은 같으니까', '다시 연다. 뭐가 생겼을 수도 있다'],
   ['엘리베이터 닫힘 버튼은?', '한 번 누르고 기다린다', '빨라질 때까지 누른다'],
   ['"거의 다 왔어"라고 보낸 지금, 당신은?', '정말 거의 다 왔다', '양말을 찾고 있다'],
-  ['중요한 파일을 저장했습니다.', '저장됐으니 닫는다', '불안해서 두 번 더 저장한다']
+  ['중요한 파일을 저장했습니다.', '저장됐으니 닫는다', '불안해서 두 번 더 저장한다'],
+  ['답장하기 애매한 카톡이 왔습니다.', '바로 답한다', '이따 답하려다 사흘이 지난다'],
+  ['영상 하나만 보고 자려고 합니다.', '하나만 보고 잔다', '새벽 2시에 심해어를 보고 있다'],
+  ['반대 방향으로 걷고 있었습니다.', '바로 뒤로 돈다', '휴대폰을 보는 척하고 돈다'],
+  ['3만 원 담았는데 무료배송은 5만 원부터입니다.', '배송비 3천 원을 낸다', '2만 원어치를 더 산다'],
+  ['방에 들어왔는데 왜 왔는지 모르겠습니다.', '기억해낸다', '일단 휴대폰을 본다'],
+  ['미용실에서 "마음에 드세요?"라고 묻습니다.', '별로라고 말한다', '"네 좋아요" 하고 집에서 다시 감는다'],
+  ['상대 말을 두 번이나 못 알아들었습니다.', '한 번 더 물어본다', '웃으면서 "아 네네" 한다']
 ];
+// 재시험 때 다른 농담이 나오도록 섞어서 하나씩 꺼냅니다.
+const jokes = shuffle([
+  ['세상에서 제일 뜨거운 과일이 뭔지 알아?', '천도복숭아'],
+  ['왕이 넘어지면 뭔지 알아?', '킹콩'],
+  ['딸기가 직장을 잃으면 뭔지 알아?', '딸기시럽'],
+  ['소금이 죽으면 뭔지 알아?', '죽염'],
+  ['세상에서 제일 가난한 왕이 누군지 알아?', '최저임금']
+]);
 const fishParts = {
   head: ['머리', 5, '처음부터 정면 승부. 로봇의 전면 센서와 위치가 같습니다.'],
   belly: ['팥이 꽉 찬 배', 8, '속이 꽉 찼다고 주장하시는군요. 뜨거우니 조심하겠습니다.'],
@@ -277,11 +300,11 @@ const stages = [
     return [7, '조금 틀리셨습니다. 인간적이지만 봐드리진 않습니다.', `신호등 3개 중 ${real}개만 찾음`, 'side']; } },
 
 { title:'친구에게 답장하세요', sub:'인간은 재미없어도 웃을 수 있습니다.', say:'ㅋ의 개수를 셀 예정입니다.',
-  start(el, ui){ el.innerHTML = `<div class="chat"><div class="who">친구</div><div class="bubble">세상에서 제일 뜨거운 과일이 뭔지 알아?</div><br><div class="bubble">천도복숭아</div>
+  start(el, ui){ const [q, a] = jokes[visits % jokes.length]; this.a = a; el.innerHTML = `<div class="chat"><div class="who">친구</div><div class="bubble">${q}</div><br><div class="bubble">${a}</div>
       <input id="reply" maxlength="60" autocomplete="off" placeholder="답장 입력" aria-label="답장 입력"></div>`;
     const inp = $('#reply'); inp.oninput = () => { this.v = inp.value; ui.ready(!!inp.value.trim()); };
     inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ui.submit(); } }; this.v = ''; },
-  judge(){ const n = (this.v.match(/ㅋ|크(?=크|$)/g) || []).length, log = `천도복숭아 농담에 ㅋ를 ${n}개 보냄`;
+  judge(){ const n = (this.v.match(/ㅋ|크(?=크|$)/g) || []).length, log = `${this.a} 농담에 ㅋ를 ${n}개 보냄`;
     if (!n) return /ㅎ|하하/.test(this.v) ? (run.trait.social += .7, [6, 'ㅎ는 웃음이 아니라 예의입니다.', '재미없는 농담에 ㅎ로 예의를 지킴', 'side'])
       : [5, '웃지 않으셨습니다. 정직하지만 친구는 잃었습니다.', '친구의 농담에 끝까지 웃지 않음', 'wide'];
     if (n === 1) return [7, 'ㅋ 한 개. 싸우자는 뜻으로 접수했습니다.', log, 'wide'];
@@ -339,9 +362,9 @@ const stages = [
     run.trait.hesitate += .15; return [9, `${s}초. 중간에 딴생각하셨죠?`, log, 'side']; } },
 
 { title:'고민하지 말고 고르세요', sub:'질문 5개, 하나에 6초입니다.', say:'생각하면 티가 납니다.',
-  start(el, ui){ let n = 0; this.h = 0; this.miss = 0;
-    const ask = () => { if (n === quick.length) { el.innerHTML = '<div class="quick center"><strong>응답 끝</strong></div>'; ui.submit(); return; }
-      const [q, a, b] = quick[n], flip = n % 2; const opts = flip ? [[b, 1], [a, 0]] : [[a, 0], [b, 1]];
+  start(el, ui){ const qs = shuffle(quick).slice(0, 5); let n = 0; this.h = 0; this.miss = 0;
+    const ask = () => { if (n === qs.length) { el.innerHTML = '<div class="quick center"><strong>응답 끝</strong></div>'; ui.submit(); return; }
+      const [q, a, b] = qs[n], flip = n % 2; const opts = flip ? [[b, 1], [a, 0]] : [[a, 0], [b, 1]];
       el.innerHTML = `<div class="fuse"><i></i></div><div class="quick come"><strong>${q}</strong>${opts.map(([t, h]) => `<button class="opt" data-h="${h}">${t}</button>`).join('')}</div>`;
       $('.fuse i').animate([{ transform:'scaleX(1)' }, { transform:'scaleX(0)' }], { duration:6000, fill:'forwards' });
       const my = ++n; let used = false;
@@ -397,25 +420,39 @@ const types = {
   precise:  ['초정밀 측정형 로봇', '눈과 시계가 지나치게 정확합니다. 사람인 척하려면 좀 틀리세요.'],
   hesitate: ['무한 로딩형 로봇', '결정하는 중입니다. 결정하는 중입니다. 다시 처음부터 결정합니다.'],
   social:   ['자동 응답형 로봇', '상황에 맞는 ㅋ를 정확한 개수로 보냅니다. 표정은 따로 움직입니다.'],
+  away:     ['몰래 딴짓형 로봇', '시험 중에도 다른 화면을 보고 옵니다. 뒤에서 돌아가는 앱이 너무 많습니다.'],
   high:     ['사람 흉내 만렙 로봇', '거의 속을 뻔했습니다. 너무 인간 같아서 오히려 들켰습니다.'],
   low:      ['공장 초기화 로봇', '방금 상자에서 나온 상태입니다. 비닐도 아직 안 뜯었습니다.']
 };
+// 공유 링크의 ?f=81-impulse 는 "친구가 81%, 충동 실행형" 이라는 뜻입니다. 서버 없이 주소에만 담습니다.
+const friend = (() => { const m = /^(\d{1,2})-([a-z]+)$/.exec(new URLSearchParams(location.search).get('f') || '');
+  return m && +m[1] > 0 && Object.hasOwn(types, m[2]) ? { score: +m[1], name: types[m[2]][0] } : null; })();
+const versus = n => { if (!friend) return ''; const d = n - friend.score;
+  if (!d) return `친구와 똑같은 ${n}%입니다. 같은 공장에서 나오셨습니까?`;
+  return d > 0 ? `친구(${friend.score}%)보다 ${d}%p 더 인간입니다. 그래도 불합격입니다.` : `친구(${friend.score}%)보다 ${-d}%p 덜 인간입니다. 친구가 알면 좋아하겠네요.`; };
+// 판정 근거를 웃긴 순서로 정렬합니다. 점수가 높은(인간적인) 실수가 먼저입니다.
+function evidence(r) {
+  const order = [9, 4, 0, 8, 1, 5, 3, 2, 6, 7];
+  const list = [...order.filter(i => r.pts[i] >= 9), ...order.filter(i => r.pts[i] < 9)].map(i => r.log[i]);
+  if (r.away) list.splice(r.away > 1 ? 0 : 1, 0, `시험 도중 다른 화면에 ${r.away}번 다녀옴`);
+  return list;
+}
 function verdict(r) {
   const score = Math.round(clamp((r.points - 18) / 78 * 94 + 3, 3, 97));
   // 유형마다 나오기 쉬운 정도가 달라서 기준값을 빼고 비교합니다.
   const base = { impulse:.5, obey:.45, tired:.46, precise:.25, hesitate:.4, social:.66 };
   let key = Object.keys(base).sort((a, b) => (r.trait[b] - base[b]) - (r.trait[a] - base[a]))[0];
-  if (score >= 86) key = 'high'; if (score <= 22) key = 'low';
-  return { score, name: types[key][0], desc: types[key][1] };
+  if (score >= 86) key = 'high'; if (score <= 22) key = 'low'; if (r.away >= 2) key = 'away';
+  return { score, key, name: types[key][0], desc: types[key][1] };
 }
 
 // =====================================================================
 // 5. 화면 전환
 // =====================================================================
 function showGate() {
-  stopTimers(); document.body.style.background = '';
+  stopTimers(); exam = null; document.body.style.background = '';
   app.innerHTML = `<div class="card"><button class="gate"><span class="box"></span><span class="txt">로봇이 아닙니다</span>${face()}</button></div>
-    <p class="under" aria-live="polite">${visits ? '또 오셨네요. 이번엔 다를 것 같습니까?' : '계속하려면 인간임을 증명하세요.<br>10문항, 약 3분. 재미로 하는 테스트입니다.'}</p>`;
+    <p class="under" aria-live="polite">${visits ? '또 오셨네요. 이번엔 다를 것 같습니까?' : friend ? `친구는 인간력 ${friend.score}%, "${friend.name}"으로 불합격했습니다.<br>당신은 다를 것 같습니까? 10문항, 약 3분.` : '계속하려면 인간임을 증명하세요.<br>10문항, 약 3분. 재미로 하는 테스트입니다.'}</p>`;
   $('.gate').onclick = () => { $('.gate').disabled = true; $('.box').classList.add('load'); const u = $('.under'); u.textContent = '확인하는 중입니다.';
     later(() => { u.textContent = '방금 클릭, 망설임이 없었습니다.'; $('.gate svg').outerHTML = face('squint'); }, 1100);
     later(() => { u.textContent = '의심스럽습니다. 추가 시험을 시작합니다.'; u.classList.add('bad'); $('.card').classList.add('shake'); }, 2300);
@@ -434,34 +471,44 @@ function showStage(i) {
     ready(on = true) { go.disabled = !on; },
     submit() { if (judged || (go.disabled && s.title === stages[1].title)) return;
       const [p, t, log, f] = s.judge(); ui.say(t, f); judged = true; stopTimers();
-      run.points += p; run.log.push(log); $('.play').classList.add('locked'); $('.play').inert = true;
+      run.points += p; run.pts.push(p); run.log.push(log); $('.play').classList.add('locked'); $('.play').inert = true;
       const up = susp + 7; $('.meter i').style.width = up + '%'; $('.toprow b').textContent = up + '%';
       go.disabled = false; go.textContent = i + 1 < stages.length ? '다음' : '결과'; go.onclick = () => i + 1 < stages.length ? showStage(i + 1) : showScan(); 
       if (i !== 8 || s.got) { go.style.pointerEvents = 'none'; setTimeout(() => go.style.pointerEvents = '', 350); } go.focus({ preventScroll:true }); }
   };
+  exam = ui;
+  // 시간이 걸리는 문항(약관, 빠른 질문, 빨간 버튼)은 빼고, 20초 동안 아무것도 안 하면 말을 겁니다.
+  let touched = false; $('.card').addEventListener('pointerdown', () => touched = true); $('.card').addEventListener('input', () => touched = true);
+  if (![4, 6, 9].includes(i)) later(() => touched || ui.say('주무십니까? 로봇은 절전 모드라고 합니다만.', 'squint'), 20000);
   go.onclick = ui.submit; s.start($('.play'), ui); scrollTo(0, 0);
 }
 
 function showScan() {
-  stopTimers(); document.body.style.background = '#16241f';
+  stopTimers(); exam = null; document.body.style.background = '#16241f';
   app.innerHTML = '<div class="scan"><h1>기록을 대조하고 있습니다</h1><ul aria-live="polite"></ul></div>';
-  const pick = [run.log[1], run.log[4], run.log[9], '인간일 가능성을 찾는 중', '찾지 못함'];
+  const pick = [...evidence(run).slice(0, 3), '인간일 가능성을 찾는 중', '찾지 못함'];
   pick.forEach((t, i) => later(() => $('.scan ul').insertAdjacentHTML('beforeend', `<li class="come">${t}</li>`), 350 + i * 750));
   later(showResult, 4700);
 }
 
 function showResult() {
   stopTimers(); const v = verdict(run), T = run.trait, pct = n => Math.round(clamp(n, .04, 1) * 100);
-  // 가장 의미 있는 기록 5개: 답장, 약관, 3초, 체크박스, 빨간 버튼
-  const ev = [9, 4, 1, 5, 8].map(i => run.log[i]), rest = [0, 2, 3, 6, 7].map(i => run.log[i]);
+  const ev = evidence(run); v.reason = ev[0];
   const bars = [['충동성', T.impulse], ['월요일 방전도', T.tired], ['망설임', T.hesitate], ['사회생활 연기', T.social]];
   app.innerHTML = `<div class="card come"><div class="res"><p class="small">인간 인증 시험 판정서</p><h1>당신은<br>인간이 아닙니다</h1><div class="stamp">불합격</div>
-    <p class="score"><small>인간력</small>${v.score}%</p><div class="type"><b>${v.name}</b><p>${v.desc}</p></div>
-    <h2>판정 근거</h2><ul class="ev">${ev.concat(rest).map(t => `<li>${t}</li>`).join('')}</ul>
+    <p class="score"><small>인간력</small><span id="num">${v.score}%</span></p>${friend ? `<p class="vs">${versus(v.score)}</p>` : ''}<div class="type"><b>${v.name}</b><p>${v.desc}</p></div>
+    <h2>판정 근거</h2><ul class="ev">${ev.map(t => `<li>${t}</li>`).join('')}</ul>
     <h2>정밀 검사</h2>${bars.map(([n, x]) => `<div class="bar"><span>${n}</span><i style="--v:${pct(x)}%"></i><em>${pct(x)}</em></div>`).join('')}
-    <div class="acts"><button class="main" id="share">친구도 검사시키기</button><button id="img">이미지로 저장</button><button id="again">재시험 보기</button></div>
+    <div class="acts"><button class="main" id="share">친구도 검사시키기</button><button id="img">이미지로 저장</button><button id="again">재시험 보기</button><button id="appeal" class="wide">억울합니다. 이의 제기</button></div><p class="appeal" aria-live="polite"></p>
     <p class="note">웃자고 만든 테스트입니다. 답은 어디에도 저장되지 않아요.</p></div></div>`;
   scrollTo(0, 0);
+  let n = 0;
+  $('#appeal').onclick = () => { n++;
+    $('.appeal').textContent = ['접수되었습니다. 기각되었습니다.', '재심사했습니다. 심사 시간 0.1초. 기각입니다.', '상급 로봇에게 넘겼습니다. 상급 로봇이 웃었습니다.', '이의 제기 4회. 집착이 확인되어 인간력을 1% 깎았습니다.'][n - 1];
+    if (n < 4) return;
+    v.score--; $('#num').textContent = v.score + '%'; if (friend) $('.vs').textContent = versus(v.score);
+    v.reason = '이의를 4번 제기했다가 인간력이 1% 깎임'; ev.unshift(v.reason); $('.ev').insertAdjacentHTML('afterbegin', `<li class="come">${v.reason}</li>`);
+    $('#appeal').disabled = true; $('#appeal').textContent = '이의 제기 종료'; };
   $('#again').onclick = showGate;
   $('#share').onclick = () => share(v);
   $('#img').onclick = () => makeImage(v, ev);
@@ -472,7 +519,7 @@ function showResult() {
 // =====================================================================
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2200); }
 async function share(v) {
-  const text = `인간력 ${v.score}%, 나는 "${v.name}"이래. 너는 인간 맞아?`, url = location.href.split('#')[0];
+  const text = `나 인간 아니래. 인간력 ${v.score}%.\n사유: ${v.reason}\n너는 인간 맞아?`, url = `${location.origin}${location.pathname}?f=${v.score}-${v.key}`;
   if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const all = `${text}\n${url}`; let ok = false;
   try { await navigator.clipboard.writeText(all); ok = true; } catch {
@@ -492,7 +539,7 @@ async function makeImage(v, ev) {
   g.fillStyle = '#16241f'; g.fillRect(110, 650, 860, 240); put(v.name, 150, 724, 700, 50, '#ff8a66'); F(400, 34); g.fillStyle = '#fff'; wrap(v.desc, 150, 784, 780, 48);
   put('판정 근거', 110, 966, 700, 36, '#16241f'); ev.slice(0, 3).forEach((t, i) => { const y = 1034 + i * 66; put(t, 110, y, 400, 32, '#33443d'); g.fillStyle = '#cdd7d2'; g.fillRect(110, y + 19, 860, 2); });
   put('너는 인간 맞아?', 110, 1278, 700, 30, '#c23a12');
-  if (location.host) { g.textAlign = 'right'; put(location.host, 970, 1278, 500, 28, '#5a6b64'); }
+  if (location.host) { g.textAlign = 'right'; put((location.host + location.pathname).replace(/\/(index\.html)?$/, ''), 970, 1278, 500, 24, '#5a6b64'); }
   const src = c.toDataURL('image/png'); $('#dlgImg').src = src; $('#dlgSave').href = src; $('#dlg').showModal();
 }
 $('#dlgClose').onclick = () => $('#dlg').close();
