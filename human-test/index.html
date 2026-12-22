@@ -160,7 +160,12 @@ input[type=range]{width:100%;height:40px;margin:12px 0 0;accent-color:var(--hot)
 .draw{width:100%;display:block;background:var(--soft);border-radius:10px;touch-action:none;cursor:crosshair}
 .loading{position:relative;width:168px;height:168px;display:grid;place-items:center}.loading b{font-size:38px;font-variant-numeric:tabular-nums}
 .loading::before{content:'';position:absolute;inset:0;border-radius:50%;border:11px solid var(--soft);border-top-color:var(--hot);border-right-color:var(--hot);animation:spin 1s linear infinite}
-.loadtxt{margin:16px 0 0;font-size:15px;color:var(--sub)}
+.loading.stuck::before{animation-play-state:paused;border-color:var(--soft)}.loading.stuck b{color:#9aa8a2}
+.mochi{width:100%;display:block;background:#dcebe4;border-radius:10px;touch-action:none;cursor:grab}.mochi:active{cursor:grabbing}
+.bread{background:#cfe3e8;border-radius:10px;padding:18px 0 12px;text-align:center}.bread svg{width:min(240px,82%);display:block;margin:auto;touch-action:none;cursor:pointer;overflow:visible}
+.bread svg:focus{outline:none}.bread svg:focus-visible{outline:3px solid var(--hot)}
+.bread .loaf{transform-origin:50% 93%}.bread .ouch,.bread.low .calm{display:none}.bread.low .ouch{display:block}.bread b{display:block;margin-top:6px;font-size:22px;font-variant-numeric:tabular-nums}
+.loadtxt{min-height:48px;margin:16px 0 0;font-size:15px;color:var(--sub)}
 .vs{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--hot-dark)}
 .acts .wide{grid-column:1/-1}
 .appeal{margin:10px 0 0;min-height:24px;text-align:center;font-size:14px;font-weight:700;color:var(--hot-dark)}
@@ -306,13 +311,13 @@ function roundness(raw) {
   return { x, y, r, score: Math.round(clamp(100 - wobble * 230 - Math.max(0, gap - .08) * 14, 5, 100)) };
 }
 
-// 매번 나오는 7문항 사이에 pool:true 문항 3개를 섞어 10문항을 만듭니다.
-// 재응시하면 아직 안 나온 문항부터 꺼냅니다.
-let deck = [];
+// 매번 나오는 7문항에 pool:true 문항 2개, squishy:true 문항 1개를 섞어 10문항을 만듭니다.
+// 재응시하면 아직 안 나온 문항부터 꺼내고, 말랑이와 스퀴시는 번갈아 나옵니다.
+let deck = [], soft = Math.random() < .5 ? 0 : 1;
 function draw() {
-  if (deck.length < 3) deck = [...deck, ...shuffle(stages.filter(s => s.pool && !deck.includes(s)))];
-  const x = deck.splice(0, 3), by = id => stages.find(s => s.id === id);
-  return [by('signal'), by('slide'), x[0], by('wrap'), by('circle'), x[1], by('hold'), x[2], by('runner'), by('red')];
+  if (deck.length < 2) deck = [...deck, ...shuffle(stages.filter(s => s.pool && !deck.includes(s)))];
+  const x = deck.splice(0, 2), by = id => stages.find(s => s.id === id);
+  return [by('signal'), by('slide'), x[0], by('wrap'), by('circle'), x[1], by('hold'), stages.filter(s => s.squishy)[soft++ % 2], by('runner'), by('red')];
 }
 
 const stages = [
@@ -436,13 +441,63 @@ const stages = [
     if (n > 5) run.trait.impulse += .3; return [n > 5 ? 10 : 7, n > 5 ? `${n}번 누르셨어요. 제가 세고 있었어요.` : `${n}번. 그 마음 알아요.`, `기다리면 닫히는 문의 닫힘 버튼을 ${n}번 누름`, 'wide']; } },
 
 { id:'load', pool:true, title:'다음 문항을 불러오고 있습니다', sub:'잠시만 기다려 주세요.', say:'여기 와이파이가 좀 느려요.', btn:'새로고침',
-  start(el, ui){ el.innerHTML = '<div class="center"><div><div class="loading"><b>0%</b></div><p class="loadtxt">불러오는 중</p></div></div>'; const b = $('.loading b'), txt = $('.loadtxt'); let k = 0;
-    const dots = () => { txt.textContent = '불러오는 중' + '.'.repeat(++k % 4); later(dots, 450); }; dots(); this.t = 0; this.stay = false; 
-    [[200, 18], [700, 41], [1100, 67], [1700, 88], [2300, 99]].forEach(([ms, v]) => later(() => { b.textContent = v + '%'; if (v === 99) { this.t = performance.now(); ui.ready(); } }, ms));
-    later(() => { b.textContent = '98%'; ui.say('어? 내려갔다.', 'wide'); }, 8000); later(() => { b.textContent = '99%'; ui.say('됐다. 아, 아니네.', 'side'); }, 11000);
-    later(() => { this.stay = true; b.textContent = '100%'; ui.submit(); }, 15000); },
-  judge(){ if (this.stay) { run.trait.obey += .4; return [3, '오, 됐다. 저도 될 줄 몰랐어요.', '99%에서 멈춘 화면을 끝까지 기다림', 'squint']; }
-    const s = sec(performance.now() - this.t); if (s < 3) run.trait.impulse += .3; return [s < 3 ? 10 : 7, s < 3 ? `${s}초 만에 누르시네. 저도 그래요.` : '아, 거의 다 됐었는데.', `로딩 99%에서 ${s}초 만에 새로고침함`, 'side']; } },
+  start(el, ui){ el.innerHTML = '<div class="center"><div><div class="loading"><b>0%</b></div><p class="loadtxt">불러오는 중</p></div></div>'; const b = $('.loading b'), box = $('.loading'), txt = $('.loadtxt'), go = $('.go'); let k = 0, stuck = false; this.t = 0; this.stay = false; go.style.visibility = 'hidden';
+    const dots = () => { if (!stuck) txt.textContent = '불러오는 중' + '.'.repeat(++k % 4); later(dots, 450); }; dots();
+    [[200, 18], [700, 41], [1100, 67], [1700, 88], [2300, 99]].forEach(([ms, v]) => later(() => b.textContent = v + '%', ms));
+    later(() => ui.say('어… 왜 이러지.', 'side'), 5000);
+    later(() => { stuck = true; box.classList.add('stuck'); txt.textContent = '응답이 없습니다.'; }, 7000);
+    later(() => { txt.innerHTML = '연결이 끊어졌습니다.<br>페이지를 새로고침해 주세요.'; ui.say('아, 또 이러네. 죄송해요.', 'wide'); go.style.visibility = ''; this.t = performance.now(); ui.ready(); }, 8500);
+    later(() => { stuck = false; box.classList.remove('stuck'); ui.say('어? 잠깐만요. 되는 것 같은데.', 'wide'); }, 14500);
+    later(() => { this.stay = true; b.textContent = '100%'; ui.submit(); }, 17000); },
+  judge(){ if (this.stay) { run.trait.obey += .4; return [3, '오, 됐다. 저도 될 줄 몰랐어요.', '연결이 끊겼다는데도 새로고침을 안 하고 버팀', 'squint']; }
+    const s = sec(performance.now() - this.t); if (s < 3) run.trait.impulse += .3; return [s < 3 ? 10 : 7, '사실 고장 난 거 아니었어요. 이것도 문제예요.', `가짜 새로고침 버튼에 ${s}초 만에 속음`, 'wide']; } },
+
+{ id:'mochi', squishy:true, title:'말랑이를 만져보세요', sub:'누르고, 잡아당겨도 됩니다. 다 만졌으면 제출하세요.', say:'조금만 만지세요. 제 거라서.',
+  start(el, ui){ el.innerHTML = '<canvas class="mochi" width="640" height="560" aria-label="고양이 말랑이" tabindex="0"></canvas>'; const c = $('.mochi'), g = c.getContext('2d'); this.n = 0; this.t = 0;
+    // 테두리 점 48개를 각각 용수철에 매달아 말랑거리게 합니다.
+    const N = 48, CX = 320, CY = 320, base = Array.from({ length:N }, (_, i) => { const a = i / N * 2 * Math.PI, ear = Math.exp(-(((a - 4.05) / .17) ** 2)) + Math.exp(-(((a - 5.375) / .17) ** 2)); return [Math.cos(a) * (168 + 46 * ear), Math.sin(a) * (132 + 62 * ear) + 14]; });
+    const pt = base.map(([x, y]) => ({ x, y, vx:0, vy:0 })), eye = { x:0, y:0, vx:0, vy:0 }; let from = null, dx = 0, dy = 0, warned = false;
+    const at = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * 640 / b.width - CX, (e.clientY - b.top) * 560 / b.height - CY]; };
+    const step = (p, tx, ty, k, d) => { p.vx = (p.vx + (tx - p.x) * k) * d; p.vy = (p.vy + (ty - p.y) * k) * d; p.x += p.vx; p.y += p.vy; };
+    const frame = () => { if (!c.isConnected) return;
+      const sx = from ? 1.14 : 1, sy = from ? .76 : 1, k = from ? .22 : .11, d = from ? .72 : .885;
+      pt.forEach((p, i) => { const [bx, by] = base[i], w = from ? Math.exp(-((bx - from[0]) ** 2 + (by - from[1]) ** 2) / 15000) : 0; step(p, bx * sx + dx * (w + .12), by * sy + 34 * (1 - sy) * 4 + dy * (w + .12), k, d); });
+      const w = from ? Math.exp(-(from[0] ** 2 + from[1] ** 2) / 30000) : 0; step(eye, dx * (w * .8 + .12), (from ? 26 : 0) + dy * (w * .8 + .12), k, d);
+      g.clearRect(0, 0, 640, 560); g.save(); g.translate(CX, CY); g.fillStyle = 'rgba(60,40,45,.13)'; g.beginPath(); g.ellipse(dx * .12, 158, 170 * sx, 22, 0, 0, 7); g.fill();
+      g.beginPath(); pt.forEach((p, i) => { const q = pt[(i + 1) % N]; g[i ? 'quadraticCurveTo' : 'moveTo'](...(i ? [p.x, p.y, (p.x + q.x) / 2, (p.y + q.y) / 2] : [(p.x + q.x) / 2, (p.y + q.y) / 2])); }); g.quadraticCurveTo(pt[0].x, pt[0].y, (pt[0].x + pt[1].x) / 2, (pt[0].y + pt[1].y) / 2); g.closePath();
+      const f = g.createRadialGradient(eye.x - 50, eye.y - 60, 20, eye.x, eye.y + 10, 240); f.addColorStop(0, '#fffaf4'); f.addColorStop(.6, '#fde3dc'); f.addColorStop(1, '#f2b8b5'); g.fillStyle = f; g.fill();
+      g.save(); g.clip(); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(eye.x * .6 - 82, eye.y * .6 - 62, 34, 15, -.5, 0, 7); g.fill(); g.restore();
+      g.translate(eye.x, eye.y + 22); g.fillStyle = 'rgba(244,120,130,.45)'; [-92, 92].forEach(x => { g.beginPath(); g.ellipse(x, 26, 22, 13, 0, 0, 7); g.fill(); });
+      g.strokeStyle = g.fillStyle = '#4b2f33'; g.lineWidth = 7; g.lineCap = g.lineJoin = 'round';
+      if (from) { g.beginPath(); g.moveTo(-68, -14); g.lineTo(-46, 0); g.lineTo(-68, 14); g.moveTo(68, -14); g.lineTo(46, 0); g.lineTo(68, 14); g.stroke(); g.beginPath(); g.ellipse(0, 28, 9, 11, 0, 0, 7); g.fill(); }
+      else { [-56, 56].forEach(x => { g.beginPath(); g.arc(x, 0, 9, 0, 7); g.fill(); }); g.beginPath(); g.moveTo(-18, 20); g.quadraticCurveTo(-9, 32, 0, 20); g.quadraticCurveTo(9, 32, 18, 20); g.stroke(); }
+      g.restore(); requestAnimationFrame(frame); };
+    const press = p => { from = p; dx = dy = 0; warned = false; this.t ||= performance.now(); this.n++; navigator.vibrate?.(10); ui.ready(); const l = { 3:'말랑하죠?', 8:'네, 이제 그만…', 15:'저도 만지고 싶어요.', 25:'새로 사 오셔야 돼요, 그거.' }[this.n]; l && ui.say(l, 'side'); };
+    c.onpointerdown = e => { c.setPointerCapture(e.pointerId); press(at(e)); };
+    c.onpointermove = e => { if (!from) return; const [x, y] = at(e), L = Math.hypot(x - from[0], y - from[1]) || 1, m = 125 * (1 - Math.exp(-L / 125)) / L; dx = (x - from[0]) * m; dy = (y - from[1]) * m; if (L > 210 && !warned) { warned = true; ui.say('어어, 늘어나요!', 'wide'); } };
+    const up = () => { from = null; dx = dy = 0; }; c.onpointerup = c.onpointercancel = c.onblur = c.onkeyup = up; c.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press([0, 0]); } };
+    frame(); },
+  judge(){ const n = this.n, t = sec(performance.now() - this.t), log = `말랑이를 ${t}초 동안 ${n}번 주무름`;
+    if (n < 3) { run.trait.obey += .2; return [4, '벌써요? 저는 아까 한참 만졌는데.', `말랑이를 ${n}번만 만지고 내려놓음`, 'squint']; }
+    if (n > 14) { run.trait.impulse += .3; return [10, '손때 다 탔네… 괜찮아요. 저도 그랬어요.', log, 'wide']; }
+    return [8, '촉감 좋죠? 제가 줄 서서 산 거예요.', log, 'side']; } },
+
+{ id:'squish', squishy:true, title:'스퀴시가 다 부풀 때까지 기다리세요', sub:'한 번 꾹 누른 다음, 만지지 마세요.', say:'꾹 눌러보세요. 한 번만요.', btn:'그만하기',
+  start(el, ui){ el.innerHTML = `<div class="bread"><svg viewBox="0 0 240 190" role="button" tabindex="0" aria-label="식빵 스퀴시"><g class="loaf"><path d="M38 176q-14 0-14-14V92Q6 78 14 52 24 22 66 24q54-12 108 0 42-2 52 28 8 26-10 40v70q0 14-14 14z" fill="#c9803a"/><path d="M48 164q-9 0-9-9V86Q22 74 30 55q9-19 38-17 52-11 104 0 29-2 38 17 8 19-9 31v69q0 9-9 9z" fill="#ffe9bf"/><ellipse cx="78" cy="56" rx="22" ry="7" fill="#fff" opacity=".7" transform="rotate(-9 78 56)"/><g fill="#f59a86" opacity=".6"><ellipse cx="72" cy="122" rx="12" ry="7"/><ellipse cx="168" cy="122" rx="12" ry="7"/></g><g class="calm"><circle cx="92" cy="106" r="6" fill="#53331c"/><circle cx="148" cy="106" r="6" fill="#53331c"/><path d="M110 118q10 10 20 0" fill="none" stroke="#53331c" stroke-width="4.500" stroke-linecap="round"/></g><path class="ouch" d="m84 98 14 8-14 8M156 98l-14 8 14 8M112 124h16" fill="none" stroke="#53331c" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></g></svg><b>100%</b></div>`;
+    const box = $('.bread'), loaf = $('.loaf'), pct = $('.bread b'); let h = 1, down = false, crush = false, t = 0; this.n = 0; this.full = false;
+    const show = () => { loaf.style.transform = `scale(${1 + (1 - h) * .22},${h})`; pct.textContent = Math.round((h - .3) / .7 * 100) + '%'; box.classList.toggle('low', h < .72); };
+    const tick = () => { const now = performance.now(), dt = Math.min(.1, (now - t) / 1000); t = now;
+      if (h <= .305) crush = false; // 톡 쳐도 끝까지 눌린 다음에 부풀기 시작
+      if (down || crush) h = Math.max(.3, h - (h - .27) * 14 * dt); else if (this.n) { h = Math.min(1, h + (.075 + .1 * Math.max(0, h - .55)) * dt); if (h >= .999) { h = 1; show(); this.full = true; ui.submit(); return; } }
+      show(); later(tick, 24); };
+    const press = () => { if (this.full) return; down = crush = true; this.n++; navigator.vibrate?.(15); ui.ready(); if (this.n > 1) ui.say(['아, 처음부터 다시예요.', '또 누르셨네.', '그 마음 알아요. 저도 그래요.', '저 퇴근은 언제 하죠.'][Math.min(this.n - 2, 3)], 'wide'); };
+    const up = () => { if (!down) return; down = false; if (this.n === 1) ui.say('이제 진짜 만지지 마세요.', 'side'); };
+    const sv = $('.bread svg'); sv.onpointerdown = e => { sv.setPointerCapture(e.pointerId); press(); }; sv.onpointerup = sv.onpointercancel = sv.onblur = sv.onkeyup = up; sv.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } };
+    t = performance.now(); tick(); },
+  judge(){ const m = this.n - 1;
+    if (this.full && !m) { run.trait.obey += .4; return [2, '이걸 참으시네. 저는 한 번도 못 참았어요.', '스퀴시가 다 부풀 때까지 안 건드림', 'squint']; }
+    if (!m) { run.trait.hesitate += .2; return [7, '거의 다 부풀었는데… 아깝다.', '스퀴시가 부푸는 걸 기다리다 포기함', 'side']; }
+    run.trait.impulse += .3; return [10, this.full ? `${m}번 더 누르셨어요. 저보단 적네요.` : '네, 그만해요. 저희 둘 다 못 참네요.', `부풀 때까지 만지지 말라는 스퀴시를 ${m}번 더 누름`, 'wide']; } },
 
 { id:'runner', title:'아래 칸에 체크하세요', sub:'누르면 됩니다.', say:'이거 체크만 하면 거의 끝이에요.', btn:'포기',
   // n이 0~3이면 도망, 4면 가짜와 섞임, 5~6이면 작아져서 도망, 7이면 지쳐서 멈춤
@@ -494,7 +549,7 @@ const friend = (() => { const m = /^(\d{1,2})-([a-z]+)$/.exec(new URLSearchParam
 const versus = n => { if (!friend) return ''; const d = n - friend.score; return d ? `친구(${friend.score}%)보다 ${Math.abs(d)}%p ${d > 0 ? '높습니다' : '낮습니다'}.` : `친구와 똑같은 ${n}%입니다.`; };
 // 판정 근거를 웃긴 순서로 정렬합니다. 점수가 높은(인간적인) 실수가 먼저입니다.
 function evidence(r) {
-  const order = ['red', 'wrap', 'frame', 'runner', 'lift', 'terms', 'badge', 'react', 'circle', 'slide', 'signal', 'load', 'well', 'hold', 'mid'];
+  const order = ['red', 'load', 'squish', 'mochi', 'wrap', 'frame', 'runner', 'lift', 'terms', 'badge', 'react', 'circle', 'slide', 'signal', 'well', 'hold', 'mid'];
   const list = [...order.filter(i => r.pts[i] >= 9), ...order.filter(i => r.pts[i] < 9)].map(i => r.log[i]);
   if (r.away) list.splice(r.away > 1 ? 0 : 1, 0, r.away > 2 ? `시험 중에 딴짓을 ${r.away}번 해서 감독관 눈이 빨개짐` : `시험 도중 다른 화면에 ${r.away}번 다녀옴`);
   return list;
