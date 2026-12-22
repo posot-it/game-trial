@@ -440,17 +440,17 @@ const stages = [
   judge(){ const n = this.n; if (!n) { run.trait.obey += .4; return [2, '한 번도 안 누르셨어요? 대단하다.', '닫힘 버튼을 한 번도 안 누르고 기다림', 'squint']; }
     if (n > 5) run.trait.impulse += .3; return [n > 5 ? 10 : 7, n > 5 ? `${n}번 누르셨어요. 제가 세고 있었어요.` : `${n}번. 그 마음 알아요.`, `기다리면 닫히는 문의 닫힘 버튼을 ${n}번 누름`, 'wide']; } },
 
-{ id:'load', pool:true, title:'다음 문항을 불러오고 있습니다', sub:'잠시만 기다려 주세요.', say:'여기 와이파이가 좀 느려요.', btn:'새로고침',
+{ id:'load', pool:true, title:'다음 문항을 불러오고 있습니다', sub:'잠시만 기다려 주세요.', say:'여기 와이파이가 좀 느려요.', btn:'다시 시도',
   start(el, ui){ el.innerHTML = '<div class="center"><div><div class="loading"><b>0%</b></div><p class="loadtxt">불러오는 중</p></div></div>'; const b = $('.loading b'), box = $('.loading'), txt = $('.loadtxt'), go = $('.go'); let k = 0, stuck = false; this.t = 0; this.stay = false; go.style.visibility = 'hidden';
     const dots = () => { if (!stuck) txt.textContent = '불러오는 중' + '.'.repeat(++k % 4); later(dots, 450); }; dots();
-    [[200, 18], [700, 41], [1100, 67], [1700, 88], [2300, 99]].forEach(([ms, v]) => later(() => b.textContent = v + '%', ms));
-    later(() => ui.say('어… 왜 이러지.', 'side'), 5000);
-    later(() => { stuck = true; box.classList.add('stuck'); txt.textContent = '응답이 없습니다.'; }, 7000);
-    later(() => { txt.innerHTML = '연결이 끊어졌습니다.<br>페이지를 새로고침해 주세요.'; ui.say('아, 또 이러네. 죄송해요.', 'wide'); go.style.visibility = ''; this.t = performance.now(); ui.ready(); }, 8500);
-    later(() => { stuck = false; box.classList.remove('stuck'); ui.say('어? 잠깐만요. 되는 것 같은데.', 'wide'); }, 14500);
-    later(() => { this.stay = true; b.textContent = '100%'; ui.submit(); }, 17000); },
-  judge(){ if (this.stay) { run.trait.obey += .4; return [3, '오, 됐다. 저도 될 줄 몰랐어요.', '연결이 끊겼다는데도 새로고침을 안 하고 버팀', 'squint']; }
-    const s = sec(performance.now() - this.t); if (s < 3) run.trait.impulse += .3; return [s < 3 ? 10 : 7, '사실 고장 난 거 아니었어요. 이것도 문제예요.', `가짜 새로고침 버튼에 ${s}초 만에 속음`, 'wide']; } },
+    [[150, 23], [450, 58], [800, 86], [1200, 99]].forEach(([ms, v]) => later(() => b.textContent = v + '%', ms));
+    later(() => ui.say('어… 왜 이러지.', 'side'), 2400);
+    later(() => { stuck = true; box.classList.add('stuck'); txt.textContent = '연결이 끊어졌습니다.'; }, 3400);
+    later(() => { ui.say('아, 또 이러네. 죄송해요.', 'wide'); go.style.visibility = ''; this.t = performance.now(); ui.ready(); }, 4200);
+    later(() => { stuck = false; box.classList.remove('stuck'); ui.say('어? 잠깐만요. 되는 것 같은데.', 'wide'); }, 8200);
+    later(() => { this.stay = true; b.textContent = '100%'; ui.submit(); }, 9400); },
+  judge(){ if (this.stay) { run.trait.obey += .4; return [3, '오, 됐다. 저도 될 줄 몰랐어요.', '연결이 끊겼다는데도 아무것도 안 하고 버팀', 'squint']; }
+    const s = sec(performance.now() - this.t); if (s < 3) run.trait.impulse += .3; return [s < 3 ? 10 : 7, '사실 고장 난 거 아니었어요. 이것도 문제예요.', `가짜 연결 오류에 ${s}초 만에 속음`, 'wide']; } },
 
 { id:'mochi', squishy:true, title:'말랑이를 만져보세요', sub:'누르고, 잡아당겨도 됩니다. 다 만졌으면 제출하세요.', say:'조금만 만지세요. 제 거라서.',
   start(el, ui){ el.innerHTML = '<canvas class="mochi" width="640" height="560" aria-label="고양이 말랑이" tabindex="0"></canvas>'; const c = $('.mochi'), g = c.getContext('2d'); this.n = 0; this.t = 0;
