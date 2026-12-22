@@ -88,6 +88,7 @@ main{width:100%;max-width:430px}
 
 
 .vol{display:flex;align-items:center;justify-content:center;gap:18px;height:150px;background:var(--soft);border-radius:10px}
+.vol.slip b{color:var(--hot-dark);animation:mad .12s infinite}
 .vol svg{width:64px}.vol path[class]{fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;opacity:.15}
 .vol:not([data-l="0"]) .w1,.vol[data-l="2"] .w2,.vol[data-l="3"] .w2,.vol[data-l="3"] .w3{opacity:1}.vol:not([data-l]) .w1{opacity:.15}
 .vol b{font-size:64px;line-height:1;min-width:116px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -330,9 +331,14 @@ const stages = [
     r.oninput = () => { show(); const v = this.v; ui.ready();
       if (!back) { hi = Math.max(hi, v); if (v <= hi - 2) { back = true; lo = v; this.b++; if (this.b === 3) ui.say('되게 안 맞죠?', 'side'); if (this.b === 7) ui.say('이거 하다 하루 다 가겠어요.', 'wide'); } }
       else { lo = Math.min(lo, v); if (v >= lo + 2) { back = false; hi = v; this.b++; } } };
-    // 딱 맞추고 손을 떼면 두 번까지는 살짝 밀립니다.
-    r.onchange = () => { if (this.v !== 37) return; if (slips > 1) return ui.say('어, 됐다. 이제 만지지 마세요.', 'wide');
-      slips++; later(() => { if (+r.value !== 37) return; r.value = slips === 1 ? 40 : 35; show(); hi = lo = this.v; back = false; ui.say(slips === 1 ? '어, 밀렸다. 이거 원래 좀 그래요.' : '아 또. 살살 놓아보세요.', 'wide'); }, 350); }; },
+    // 37에서 손을 떼는 순간 주르륵 밀리고, 다시 맞추면 이번엔 제출을 누르는 순간 밀립니다.
+    let sliding = 0;
+    const slide = (to, line) => { const id = ++sliding, step = Math.sign(to - this.v); $('.vol').classList.add('slip'); navigator.vibrate?.(30); ui.say(line, 'wide');
+      const tick = () => { if (id !== sliding) return; r.value = this.v + step; show(); hi = lo = this.v; back = false; if (this.v !== to) later(tick, 45); else stop(); }; tick(); };
+    const stop = () => { sliding++; $('.vol').classList.remove('slip'); };
+    r.onpointerdown = stop;
+    r.onchange = () => { if (this.v !== 37) return; if (!slips) { slips = 1; slide(43, '어어, 밀린다.'); } else if (slips > 1) ui.say('됐다. 숨 쉬지 마세요.', 'wide'); };
+    this.block = () => { if (this.v !== 37 || slips !== 1) return $('.vol').classList.contains('slip'); slips = 2; slide(32, '아, 버튼 누르는 진동 때문에…'); return true; }; },
   judge(){ const { b, v } = this; run.trait.hesitate += clamp(b / 10, 0, 1) * .8;
     if (v !== 37) { run.trait.impulse += .15; return [Math.abs(v - 37) < 4 ? 9 : 10, v % 2 ? `${v}이요? 뭐, 비슷하네요.` : `${v}… 혹시 홀수 싫어하세요?`, `볼륨을 37에 맞추라는데 ${v}에서 끝냄`, 'side']; }
     run.trait.precise += .2; return [b < 4 ? 4 : 9, b < 4 ? '금방 맞추시네. 저는 십 분 걸렸는데.' : '드디어. 고생하셨어요.', b ? `볼륨 37을 맞추느라 ${b}번 왔다 갔다 함` : '볼륨 37을 한 번에 맞춤', b < 4 ? 'squint' : 'side']; } },
@@ -526,7 +532,7 @@ function showStage(i) {
   const ui = {
     say(t, f = 'idle') { if (judged) return; $('.say').textContent = t; $('.fc').innerHTML = face(f); },
     ready(on = true) { go.disabled = !on; },
-    submit() { if (judged) return;
+    submit() { if (judged || s.block?.()) return;
       const [p, t, log, f] = s.judge(); ui.say(t, f); judged = true; stopTimers();
       run.points += p; run.pts[s.id] = p; run.log[s.id] = log; $('.play').classList.add('locked'); $('.play').inert = true;
       const up = susp + 7; $('.meter i').style.width = up + '%'; $('.toprow span b').textContent = up + '%';
