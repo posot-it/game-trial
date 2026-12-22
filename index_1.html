@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인간 인증 시험 | 로봇이 아닙니다?</title>
+<meta name="description" content="10문항으로 확인하는 인간력. 아직 합격자가 없습니다.">
+<!-- 배포 후 아래 두 줄의 my-site.vercel.app 을 내 주소로 바꾸세요 -->
+<meta property="og:url" content="https://my-site.vercel.app/">
+<meta property="og:image" content="https://my-site.vercel.app/og.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="당신은 인간이 아닙니다">
+<meta property="og:description" content="억울하면 직접 증명해보세요. 10문항, 약 3분.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dfe6e3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='26' height='20' rx='6' fill='%2316241f'/%3E%3Crect x='9' y='14' width='4' height='6' fill='%23ff5a2c'/%3E%3Crect x='19' y='14' width='4' height='6' fill='%23ff5a2c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. 색과 기본 설정 ===== */
+:root{
+  --bg:#dfe6e3; --card:#fff; --ink:#16241f; --sub:#5a6b64; --line:#cdd7d2;
+  --soft:#eef2f0; --hot:#ff5a2c; --hot-dark:#c23a12; --ok:#1b7f5c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px;
+  background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif;
+  line-height:1.5;word-break:keep-all;overflow-x:hidden;transition:background 1s}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{width:100%;max-width:430px}
+.card{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(10,30,22,.55)}
+
+/* ===== 2. 시작 화면 ===== */
+.gate{display:flex;align-items:center;gap:14px;padding:22px 20px;width:100%;text-align:left}
+.gate .txt{flex:1;font-size:18px;font-weight:500}
+.box{width:32px;height:32px;border:2px solid #7f908a;border-radius:6px;flex:none;display:grid;place-items:center;background:#fff}
+.gate:hover .box{border-color:var(--ink)}
+.box.load{border-color:transparent}
+.box.load::after{content:'';width:24px;height:24px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--hot);animation:spin .8s linear infinite}
+.gate svg{width:46px;height:46px}
+.under{text-align:center;font-size:14px;color:var(--sub);margin:16px 0 0;min-height:44px}
+.under.bad{color:var(--hot-dark);font-weight:700}
+
+/* ===== 3. 시험지 틀 ===== */
+.top{padding:16px 20px 0}
+.toprow{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.toprow b{color:var(--hot-dark)}
+.meter{height:6px;background:var(--soft);border-radius:3px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--hot);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.q{padding:18px 20px 14px}
+.q h1{margin:0;font-size:23px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
+.q p{margin:6px 0 0;font-size:15px;color:var(--sub)}
+.play{padding:0 20px 18px}
+.foot{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--ink);color:#fff;min-height:88px}
+.foot svg{width:44px;height:44px;flex:none}
+.say{flex:1;font-size:14px;line-height:1.45;margin:0}
+.go{background:var(--hot);color:#16100d;font-weight:700;font-size:15px;padding:12px 18px;border-radius:9px;flex:none;white-space:nowrap}
+.go:active{transform:translateY(1px)}
+.go:disabled{background:#3b4a44;color:#9fb0a9;cursor:not-allowed}
+.locked{pointer-events:none}
+
+/* 감독관 얼굴 */
+.eye{transform-box:fill-box;transform-origin:center;transition:transform .2s}
+[data-face=squint] .eye{transform:scaleY(.28)}
+[data-face=wide] .eye{transform:scale(1.35)}
+[data-face=side] .eye{transform:translateX(3px) scaleY(.6)}
+.blink .eye{animation:blink 4.5s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@keyframes come{from{opacity:0;transform:translateY(8px)}}
+.shake{animation:shake .35s}
+.come{animation:come .35s both}
+
+/* ===== 4. 문항별 부품 ===== */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--soft)}
+.tile svg{display:block;width:100%;height:100%;transition:transform .15s}
+.tile[aria-pressed=true]{box-shadow:0 0 0 3px var(--hot)}
+.tile[aria-pressed=true] svg{transform:scale(.88)}
+.tile[aria-pressed=true]::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--hot);font-size:13px;font-weight:700;line-height:22px;text-align:center}
+.tile span{position:absolute;left:0;right:0;bottom:0;padding:3px 2px;font-size:12px;font-weight:500;background:rgba(255,255,255,.9)}
+
+.chat{background:var(--soft);border-radius:10px;padding:14px}
+.who{font-size:13px;color:var(--sub);margin-bottom:4px}
+.bubble{background:#fff;display:inline-block;padding:9px 13px;border-radius:4px 14px 14px 14px;font-size:15px;margin-bottom:6px}
+.chat input{width:100%;margin-top:12px;border:1.5px solid var(--line);border-radius:9px;padding:11px 12px;font-size:16px;background:#fff}
+
+.trace{width:100%;height:130px;display:block;background:var(--soft);border-radius:10px}
+input[type=range]{width:100%;height:40px;margin:12px 0 0;accent-color:var(--hot);touch-action:none}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+
+.terms{height:250px;overflow-y:auto;border:1.5px solid var(--line);border-radius:10px;padding:14px;font-size:14px;color:#33443d}
+.terms h2{font-size:14px;margin:14px 0 2px}.terms h2:first-child{margin-top:0}.terms p{margin:0}
+
+.center{display:grid;place-items:center;min-height:230px;text-align:center}
+.hold{width:168px;height:168px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:17px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;transition:transform .15s,background .15s}
+.hold.on{transform:scale(.93);background:var(--hot-dark)}
+
+.fuse{height:4px;background:var(--soft);border-radius:2px;overflow:hidden;margin-bottom:16px}
+.fuse i{display:block;height:100%;background:var(--ink);transform-origin:left}
+.quick{min-height:226px}
+.quick strong{display:block;font-size:18px;margin-bottom:14px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:14px;font-size:15px;font-weight:500;margin-top:8px}
+.opt:hover{border-color:var(--ink)}
+
+.fish{width:100%;display:block}
+.part{cursor:pointer;outline:none}
+.part .f{transition:fill .15s}
+.part:hover .f,.part:focus-visible .f{fill:#e9ad5e}
+.part[aria-pressed=true] .f{fill:var(--hot)}
+.pick{text-align:center;font-weight:700;font-size:16px;margin:8px 0 0;min-height:24px}
+
+.arena{position:relative;height:260px;background:var(--soft);border-radius:10px;overflow:hidden}
+.runner{position:absolute;left:50%;top:50%;width:176px;margin:-28px 0 0 -88px;height:56px;background:#fff;border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 13px;font-size:15px;font-weight:500;box-shadow:0 3px 10px rgba(10,30,22,.18);transition:transform .22s cubic-bezier(.2,.9,.3,1.2)}
+.runner .box{width:26px;height:26px;font-weight:700;color:var(--ok)}
+
+.red{width:172px;height:172px;border-radius:50%;background:#e5331b;color:#fff;font-weight:700;font-size:20px;box-shadow:0 12px 0 #951d0c,0 22px 26px -6px rgba(100,20,5,.5);transition:.08s}
+.red:active,.red.down{transform:translateY(9px);box-shadow:0 3px 0 #951d0c}
+.count{font-size:15px;color:var(--sub);margin:30px 0 0;font-variant-numeric:tabular-nums}
+
+/* ===== 5. 분석과 결과 ===== */
+.scan{color:#fff;padding:20px}
+.scan h1{font-size:24px;margin:0 0 18px}
+.scan li{list-style:none;padding:7px 0;font-size:15px;color:#b9c8c1;border-bottom:1px solid #31423b}
+.scan ul{margin:0;padding:0;min-height:260px}
+.res{padding:24px 20px 20px;position:relative}
+.res .small{font-size:13px;color:var(--sub);margin:0}
+.res h1{font-size:27px;line-height:1.25;letter-spacing:-.03em;margin:6px 0 0}
+.stamp{position:absolute;right:18px;top:92px;border:4px solid var(--hot-dark);color:var(--hot-dark);border-radius:8px;font-weight:700;font-size:23px;padding:3px 11px;transform:rotate(-11deg);animation:stamp .35s .5s both cubic-bezier(.2,1.4,.4,1)}
+@keyframes stamp{from{opacity:0;transform:rotate(-11deg) scale(2.2)}}
+.score{font-size:68px;font-weight:700;letter-spacing:-.05em;line-height:1;margin:20px 0 0;font-variant-numeric:tabular-nums}
+.score small{font-size:16px;font-weight:500;letter-spacing:0;color:var(--sub);margin-right:8px}
+.type{background:var(--ink);color:#fff;border-radius:10px;padding:16px;margin:18px 0 0}
+.type b{font-size:19px;color:#ff8a66}.type p{margin:4px 0 0;font-size:15px}
+.res h2{font-size:16px;margin:24px 0 6px}
+.ev{margin:0;padding:0;list-style:none;font-size:14px}
+.ev li{padding:8px 0;border-bottom:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:112px 1fr 40px;gap:10px;align-items:center;font-size:14px;margin-top:8px}
+.bar i{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar i::after{content:'';display:block;height:100%;width:var(--v);background:var(--hot);border-radius:4px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
+.acts button{padding:14px 8px;border-radius:10px;font-weight:700;font-size:15px;background:var(--soft)}
+.acts .main{grid-column:1/-1;background:var(--hot);color:#16100d}
+.note{text-align:center;font-size:13px;color:var(--sub);margin:16px 0 0}
+dialog{border:0;border-radius:14px;padding:16px;max-width:min(380px,92vw);text-align:center}
+dialog::backdrop{background:rgba(8,16,13,.78)}
+dialog img{width:100%;max-height:62vh;object-fit:contain;display:block}
+dialog p{font-size:14px;color:var(--sub);margin:10px 0}
+dialog div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog a,dialog button{padding:12px;border-radius:9px;background:var(--soft);font-weight:700;font-size:15px;color:var(--ink);text-decoration:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:9px;padding:11px 18px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg" aria-label="결과 이미지">
+  <img id="dlgImg" alt="인간 인증 시험 결과 이미지">
+  <p>저장이 안 되면 이미지를 길게 눌러보세요.</p>
+  <div><a id="dlgSave" download="human-test.png">저장</a><button id="dlgClose">닫기</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+// =====================================================================
+// 1. 공통 도구
+// =====================================================================
+const app = document.getElementById('app');
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+let timers = [];                       // 화면이 바뀌면 한꺼번에 끄는 타이머 목록
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const stopTimers = () => { timers.forEach(clearTimeout); timers = []; };
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const sec = ms => (ms / 1000).toFixed(1);
+
+const face = (mode = 'idle') => `
+  <svg viewBox="0 0 44 44" data-face="${mode}" class="${mode === 'idle' ? 'blink' : ''}" aria-hidden="true">
+    <path d="M22 10V5" stroke="#8fa39b" stroke-width="2.5"/><circle cx="22" cy="4" r="3" fill="#ff5a2c"/>
+    <rect x="4" y="10" width="36" height="29" rx="8" fill="#e9efec"/>
+    <rect x="9" y="16" width="26" height="14" rx="5" fill="#16241f"/>
+    <rect class="eye" x="14" y="19" width="5" height="8" rx="1.5" fill="#ff5a2c"/>
+    <rect class="eye" x="25" y="19" width="5" height="8" rx="1.5" fill="#ff5a2c"/>
+    <path d="M16 34.5h12" stroke="#8fa39b" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+
+// 시험 한 번의 기록. 서버로 보내지 않고, 새로고침하면 사라집니다.
+let run, visits = 0;
+const newRun = () => ({ points: 0, log: [], trait: { impulse: 0, obey: 0, tired: 0, precise: 0, hesitate: 0, social: 0 } });
+
+// =====================================================================
+// 2. 그림 타일
+// =====================================================================
+const pic = inner => `<svg viewBox="0 0 80 80" aria-hidden="true">${inner}</svg>`;
+const sky = c => `<rect width="80" height="80" fill="${c}"/>`;
+const signalTiles = [
+  { k:'real', t:'가로 신호등', s: pic(sky('#bcd6e4')+'<path d="M0 68h80v12H0z" fill="#8a979c"/><path d="M8 80V20h30" stroke="#4d5a5f" stroke-width="4" fill="none"/><rect x="24" y="14" width="48" height="19" rx="5" fill="#1d2527"/><circle cx="34" cy="23.500" r="6" fill="#ef3e2d"/><circle cx="48" cy="23.500" r="6" fill="#6b5a1c"/><circle cx="62" cy="23.500" r="6" fill="#1d5138"/>') },
+  { k:'dango', t:'삼색 경단', s: pic(sky('#f2ddd6')+'<path d="M40 8v68" stroke="#b98a55" stroke-width="4"/><circle cx="40" cy="20" r="12" fill="#ee8d92"/><circle cx="40" cy="39" r="12" fill="#fff5dd"/><circle cx="40" cy="58" r="12" fill="#92b56b"/>') },
+  { k:'lamp', t:'가로등', s: pic(sky('#33415c')+'<path d="M26 80V20q0-8 9-8h15" stroke="#8b98b3" stroke-width="4" fill="none"/><path d="M44 16h22L78 80H30z" fill="#ffe9a3" opacity=".28"/><path d="M44 10h22v7H44z" fill="#ffe18a"/>') },
+  { k:'cat', t:'어둠 속 고양이', s: pic(sky('#1a2230')+'<path d="M16 80V34l6-17 12 11h12l12-11 6 17v46z" fill="#0b0f16"/><ellipse cx="30" cy="45" rx="6" ry="7" fill="#f2c531"/><ellipse cx="50" cy="45" rx="6" ry="7" fill="#f2c531"/><path d="M30 39v12M50 39v12" stroke="#0b0f16" stroke-width="2.500"/>') },
+  { k:'real', t:'보행자 신호등', s: pic(sky('#d6dfd4')+'<path d="M40 60v20" stroke="#4d5a5f" stroke-width="5"/><rect x="25" y="8" width="30" height="54" rx="5" fill="#1d2527"/><rect x="29" y="12" width="22" height="21" fill="#3a1713"/><rect x="29" y="37" width="22" height="21" fill="#0f3d2a"/><circle cx="40" cy="41" r="3" fill="#47e39b"/><path d="M40 44v6l-5 6m5-6 5 6m-10-9 5-3 5 3" stroke="#47e39b" stroke-width="2.600" fill="none"/>') },
+  { k:'ice', t:'삼색 아이스바', s: pic(sky('#cfe5e6')+'<rect x="36" y="56" width="8" height="20" rx="4" fill="#d3a971"/><path d="M25 22a15 15 0 0 1 30 0v3H25z" fill="#ec4b3c"/><path d="M25 25h30v16H25z" fill="#f7c33f"/><path d="M25 41h30v15a4 4 0 0 1-4 4H29a4 4 0 0 1-4-4z" fill="#49a867"/>') },
+  { k:'shirt', t:'단추 셔츠', s: pic(sky('#e5dccb')+'<path d="M24 14 8 26l7 14 7-4v44h36V36l7 4 7-14-16-12-8 6H32z" fill="#59708f"/><path d="M40 20v60" stroke="#465a75" stroke-width="1.500"/><circle cx="40" cy="33" r="4" fill="#ef6a5b"/><circle cx="40" cy="48" r="4" fill="#f3cf5b"/><circle cx="40" cy="63" r="4" fill="#69bb83"/>') },
+  { k:'real', t:'아주 먼 신호등', s: pic(sky('#cadbe0')+'<path d="M0 50h80v30H0z" fill="#9fae9d"/><path d="M36 50h8l22 30H14z" fill="#76817f"/><path d="M47 52V38" stroke="#444" stroke-width="1"/><rect x="45" y="33" width="4" height="8" fill="#1d2527"/><circle cx="47" cy="34.700" r=".9" fill="#ef3e2d"/><circle cx="47" cy="37" r=".9" fill="#f3b62b"/><circle cx="47" cy="39.300" r=".9" fill="#34c77b"/>') },
+  { k:'back', t:'신호등 뒷면', s: pic(sky('#e8cdb4')+'<path d="M40 60v20" stroke="#4d5a5f" stroke-width="5"/><rect x="28" y="8" width="24" height="54" rx="5" fill="#2b3638"/><path d="M33 18h14M33 35h14M33 52h14" stroke="#46555a" stroke-width="3"/>') }
+];
+const mondayTiles = [
+  { t:'식은 커피', s: pic(sky('#e9dfd2')+'<path d="M18 26h36v22a12 12 0 0 1-12 12H30a12 12 0 0 1-12-12z" fill="#fff"/><path d="M54 31h6a8 8 0 0 1 0 16h-6" stroke="#fff" stroke-width="5" fill="none"/><ellipse cx="36" cy="27" rx="18" ry="5" fill="#5d3c28"/>') },
+  { t:'배터리 2%', s: pic(sky('#dfe4e2')+'<rect x="12" y="20" width="50" height="28" rx="6" fill="none" stroke="#33423c" stroke-width="4"/><path d="M66 29v10" stroke="#33423c" stroke-width="5" stroke-linecap="round"/><rect x="18" y="26" width="5" height="16" fill="#e5331b"/>') },
+  { t:'녹는 얼굴', s: pic(sky('#f6e7b8')+'<path d="M16 34a24 22 0 0 1 48 0c0 13-3 11 1 20 3 7-10 7-13 2-4 6-14 7-17 0-4 6-17 6-18-1-1-8-1-9-1-21z" fill="#f4b82e"/><circle cx="32" cy="32" r="3" fill="#3c2c08"/><circle cx="48" cy="35" r="3" fill="#3c2c08"/><path d="M32 44q8 5 15 1" stroke="#3c2c08" stroke-width="3" fill="none" stroke-linecap="round"/>') },
+  { t:'비 오는 창문', s: pic(sky('#6d8291')+'<path d="M22 8v50M58 8v44M12 22v20M34 16v22M48 26v26M70 14v26" stroke="#c7d8e0" stroke-width="2.500" stroke-linecap="round" stroke-dasharray="9 7"/><path d="M40 0v80M0 32h80" stroke="#eef2f3" stroke-width="5"/>') },
+  { t:'돌멩이', s: pic(sky('#d9ddd0')+'<path d="M12 56c0-18 12-34 29-34s28 17 28 34z" fill="#8c918c"/><path d="M28 42h7M46 42h7M36 50h9" stroke="#3d423e" stroke-width="3" stroke-linecap="round"/>') },
+  { t:'해맑은 고양이', cat:1, s: pic(sky('#cfe3ea')+'<path d="M18 40V14l12 9h20l12-9v26a22 19 0 0 1-44 0z" fill="#ef9f4a"/><path d="M27 36q4-6 8 0M45 36q4-6 8 0M34 44q6 7 12 0" stroke="#42260d" stroke-width="3" fill="none" stroke-linecap="round"/>') },
+  { t:'8:55 시계', s: pic(sky('#e8d6d2')+'<circle cx="40" cy="34" r="23" fill="#fff" stroke="#a4402d" stroke-width="5"/><path d="M40 34 27 40M40 34l-8-14" stroke="#2a1713" stroke-width="4" stroke-linecap="round"/>') },
+  { t:'안 읽음 99+', s: pic(sky('#d3dce8')+'<rect x="13" y="20" width="50" height="34" rx="4" fill="#fff"/><path d="m14 23 24 18 24-18" stroke="#7f8fa8" stroke-width="3" fill="none"/><circle cx="62" cy="20" r="12" fill="#e5331b"/><text x="62" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">99+</text>') },
+  { t:'만원 지하철', s: pic(sky('#c8d0ce')+'<rect x="8" y="8" width="64" height="54" rx="8" fill="#577f73"/><rect x="14" y="15" width="52" height="28" rx="3" fill="#e4f0ec"/><g fill="#33423c"><circle cx="21" cy="29" r="6"/><circle cx="33" cy="25" r="6"/><circle cx="46" cy="29" r="6"/><circle cx="58" cy="25" r="6"/><path d="M14 43V36h52v7z"/></g><path d="M40 8v54" stroke="#3f6157" stroke-width="2"/>') }
+];
+const tileGrid = list => `<div class="grid">${list.map((t, i) =>
+  `<button class="tile" data-i="${i}" aria-pressed="false" aria-label="${t.t}">${t.s}${t.show ? `<span>${t.t}</span>` : ''}</button>`).join('')}</div>`;
+function bindTiles(el, onChange) {
+  const picked = new Set();
+  $$('.tile', el).forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    picked.has(i) ? picked.delete(i) : picked.add(i);
+    b.setAttribute('aria-pressed', picked.has(i));
+    onChange(picked, i);
+  });
+  return picked;
+}
+
+// =====================================================================
+// 3. 문항 10개
+//    start(칸, 도구) : 문항을 그리고 조작을 연결
+//    judge()         : [점수 0~10, 감독관 한마디, 결과에 남길 기록, 표정]
+// =====================================================================
+const terms = [
+  ['제1조 (목적)', '이 약관은 귀하가 약관을 읽지 않는다는 사실을 확인하기 위해 작성되었습니다.'],
+  ['제2조 (인간의 정의)', '인간이란 할 일을 앞두고 갑자기 책상을 정리하는 존재를 말합니다. 정리 후 할 일을 하지 않은 경우에도 인간으로 봅니다.'],
+  ['제3조 (수면)', '귀하는 "오늘은 일찍 자야지"라고 말한 뒤 새벽 2시까지 휴대폰을 볼 권리를 가집니다.'],
+  ['제4조 (배달)', '최소 주문 금액을 맞추려고 담은 음료는 귀하의 선택이 아니라 운명으로 간주합니다.'],
+  ['제5조 (운동)', '헬스장 등록은 운동으로 인정하지 않습니다. 다만 등록한 날의 뿌듯함은 인정합니다.'],
+  ['제6조 (비밀번호)', '비밀번호를 재설정할 때 "이전과 같은 비밀번호는 쓸 수 없습니다"라는 말을 들은 귀하의 분노는 보호받습니다.'],
+  ['제7조 (여기까지 읽은 경우)', '정말로 읽고 계시다면 의심도가 올라갑니다. 지금이라도 대충 내리시기 바랍니다.'],
+  ['제8조 (면책)', '감독관은 귀하의 월요일에 대해 책임지지 않습니다.']
+];
+const quick = [
+  ['내일 7시에 일어나야 합니다. 알람은?', '7시 하나면 충분하다', '6시 30분부터 5분 간격으로'],
+  ['냉장고를 열었는데 먹을 게 없습니다. 3분 뒤?', '열지 않는다. 내용물은 같으니까', '다시 연다. 뭐가 생겼을 수도 있다'],
+  ['엘리베이터 닫힘 버튼은?', '한 번 누르고 기다린다', '빨라질 때까지 누른다'],
+  ['"거의 다 왔어"라고 보낸 지금, 당신은?', '정말 거의 다 왔다', '양말을 찾고 있다'],
+  ['중요한 파일을 저장했습니다.', '저장됐으니 닫는다', '불안해서 두 번 더 저장한다']
+];
+const fishParts = {
+  head: ['머리', 5, '처음부터 정면 승부. 로봇의 전면 센서와 위치가 같습니다.'],
+  belly: ['팥이 꽉 찬 배', 8, '속이 꽉 찼다고 주장하시는군요. 뜨거우니 조심하겠습니다.'],
+  fin: ['등지느러미', 7, '굳이 등지느러미를요. 아무도 안 물어본 디테일입니다.'],
+  tail: ['팥 없는 꼬리', 9, '겉은 바삭하고 속은 비었다. 자기소개서로 접수하겠습니다.'],
+  crumb: ['삐져나온 반죽', 10, '틀 밖으로 나온 반죽이라니. 제조사에 문의해보겠습니다.']
+};
+
+const stages = [
+{ title:'신호등을 모두 고르세요', sub:'처음이니까 쉬운 것부터 합니다.', say:'편하게 하세요. 전부 기록하고 있습니다.',
+  start(el, ui){ el.innerHTML = tileGrid(signalTiles); ui.ready();
+    this.p = bindTiles(el, p => ui.say(p.size ? `${p.size}개 골랐습니다. 확신하십니까?` : '전부 취소하셨군요. 망설임도 기록됩니다.', 'side')); },
+  judge(){ const ks = [...this.p].map(i => signalTiles[i].k), real = ks.filter(k => k === 'real').length, wrong = ks.filter(k => k !== 'real' && k !== 'back');
+    if (!ks.length) return [8, '하나도 안 고르셨네요. 반항으로 접수했습니다.', '신호등을 한 개도 찾지 못함', 'wide'];
+    if (wrong.includes('dango')) return [10, '그건 경단입니다. 배고프셨군요.', '경단을 신호등으로 분류함', 'wide'];
+    if (wrong.includes('ice')) return [10, '그건 아이스바입니다. 건너지 말고 드세요.', '아이스바를 신호등으로 분류함', 'wide'];
+    if (real === 3 && !wrong.length) { run.trait.precise += .5; return [2, '먼 것까지 다 맞혔습니다. 사람 눈으로요?', '점처럼 작은 신호등까지 전부 찾아냄', 'squint']; }
+    return [7, '조금 틀리셨습니다. 인간적이지만 봐드리진 않습니다.', `신호등 3개 중 ${real}개만 찾음`, 'side']; } },
+
+{ title:'친구에게 답장하세요', sub:'인간은 재미없어도 웃을 수 있습니다.', say:'ㅋ의 개수를 셀 예정입니다.',
+  start(el, ui){ el.innerHTML = `<div class="chat"><div class="who">친구</div><div class="bubble">세상에서 제일 뜨거운 과일이 뭔지 알아?</div><br><div class="bubble">천도복숭아</div>
+      <input id="reply" maxlength="60" autocomplete="off" placeholder="답장 입력" aria-label="답장 입력"></div>`;
+    const inp = $('#reply'); inp.oninput = () => { this.v = inp.value; ui.ready(!!inp.value.trim()); };
+    inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ui.submit(); } }; this.v = ''; },
+  judge(){ const n = (this.v.match(/ㅋ|크(?=크|$)/g) || []).length, log = `천도복숭아 농담에 ㅋ를 ${n}개 보냄`;
+    if (!n) return /ㅎ|하하/.test(this.v) ? (run.trait.social += .7, [6, 'ㅎ는 웃음이 아니라 예의입니다.', '재미없는 농담에 ㅎ로 예의를 지킴', 'side'])
+      : [5, '웃지 않으셨습니다. 정직하지만 친구는 잃었습니다.', '친구의 농담에 끝까지 웃지 않음', 'wide'];
+    if (n === 1) return [7, 'ㅋ 한 개. 싸우자는 뜻으로 접수했습니다.', log, 'wide'];
+    if (n < 7) { run.trait.social += 1; return [n === 2 ? 7 : 4, `ㅋ ${n}개. 자동응답과 구분이 안 됩니다.`, log, 'squint']; }
+    run.trait.social += .5; return [9, `ㅋ ${n}개. 실제 표정은 무표정이었을 겁니다.`, log, 'side']; } },
+
+{ title:'월요일 오전 8시 55분이 느껴지는 것을 모두 고르세요', sub:'정답은 가슴이 알고 있습니다.', say:'감정 회로를 확인합니다.',
+  start(el, ui){ mondayTiles.forEach(t => t.show = 1); el.innerHTML = tileGrid(mondayTiles); ui.ready();
+    const lines = ['방금 한숨 쉬셨습니까?', '공감 신호가 잡힙니다.', '어깨가 2cm 내려갔을 것으로 추정됩니다.', '이건 시험입니다. 울지 마세요.'];
+    this.p = bindTiles(el, (p, i) => ui.say(mondayTiles[i].cat && p.has(i) ? '고양이는 월요일을 모릅니다만.' : lines[p.size % 4], 'side')); },
+  judge(){ const n = this.p.size; run.trait.tired = n / 9;
+    if (!n) return [1, '아무 느낌이 없으시다고요. 그게 로봇입니다.', '월요일 아침에 아무것도 느끼지 못함', 'wide'];
+    if (n === 9) return [10, '전부 다요? 오늘은 쉬셔야겠습니다.', '모든 사물에서 월요일을 느낌', 'wide'];
+    if (this.p.has(5) && n < 4) return [3, '월요일에 해맑은 분은 처음 봅니다.', '월요일 아침에 해맑음', 'squint'];
+    return [n > 5 ? 9 : 6, n > 5 ? '방전 직전입니다. 충전기는 제공하지 않습니다.' : '적당히 지치셨군요. 연기일 수도 있고요.', `사물 9개 중 ${n}개에서 월요일을 느낌`, 'side']; } },
+
+{ title:'인간답게 망설이며 끝까지 미세요', sub:'로봇은 한 번에 갑니다. 인간은 괜히 돌아갑니다.', say:'손끝의 고민을 그래프로 그리고 있습니다.',
+  start(el, ui){ el.innerHTML = `<canvas class="trace" width="780" height="260" aria-hidden="true"></canvas><input type="range" min="0" max="100" value="0" aria-label="망설임 막대"><div class="ends"><span>출발</span><span id="bk">되돌아감 0회</span><span>도착</span></div>`;
+    const c = $('canvas', el), g = c.getContext('2d'), r = $('input', el); let pts = [], t0 = 0, peak = 0, low = 0, back = false; this.b = 0; this.ms = 0;
+    const draw = () => { g.clearRect(0, 0, 780, 260); g.strokeStyle = '#cdd7d2'; g.lineWidth = 2; g.setLineDash([8, 10]); g.beginPath(); g.moveTo(20, 240); g.lineTo(760, 20); g.stroke();
+      g.setLineDash([]); g.fillStyle = '#5a6b64'; g.font = '24px sans-serif'; g.fillText('점선: 로봇의 경로', 24, 40);
+      if (pts.length < 2) return; const T = Math.max(1500, pts.at(-1)[0]); g.strokeStyle = '#ff5a2c'; g.lineWidth = 6; g.lineJoin = g.lineCap = 'round'; g.beginPath();
+      pts.forEach(([t, v], i) => g[i ? 'lineTo' : 'moveTo'](20 + 740 * t / T, 240 - 2.2 * v)); g.stroke(); };
+    draw();
+    r.oninput = () => { const v = +r.value, now = performance.now(); t0 ||= now; this.ms = now - t0; pts.push([this.ms, v]); draw();
+      if (!back) { peak = Math.max(peak, v); if (v <= peak - 3) { back = true; low = v; this.b++; $('#bk').textContent = `되돌아감 ${this.b}회`; ui.say(['오, 돌아가셨네요.', '또요? 인상적입니다.', '점심 메뉴는 고르셨습니까?'][Math.min(this.b - 1, 2)], 'side'); } }
+      else { low = Math.min(low, v); if (v >= low + 3) { back = false; peak = v; } }
+      if (v >= 99) { r.oninput = null; r.style.pointerEvents = 'none'; r.blur(); ui.say('도착했습니다. 채점하겠습니다.'); ui.ready(); } }; },
+  judge(){ const b = this.b; run.trait.hesitate += clamp(b / 6, 0, 1);
+    if (!b) return [this.ms < 1500 ? 1 : 3, '직선입니다. 자로 그은 것처럼요.', '망설이라고 했는데 한 번에 직진함', 'squint'];
+    if (b < 3) return [7, '적당한 망설임입니다. 연습하셨습니까?', `막대 하나를 밀면서 ${b}번 되돌아감`, 'side'];
+    return [10, b > 7 ? '배달 앱만 40분 보시는 분이군요.' : '훌륭한 우유부단입니다. 너무 훌륭합니다.', `막대 하나를 밀면서 ${b}번 되돌아감`, 'wide']; } },
+
+{ title:'약관을 읽고 동의하세요', sub:'꼼꼼히 읽으셔야 합니다.', say:'다 읽으시면 눌러주세요. 시간은 안 잽니다.', btn:'다 읽었습니다',
+  start(el, ui){ el.innerHTML = `<div class="terms" tabindex="0" aria-label="약관">${terms.map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join('')}</div>`; this.t = performance.now(); this.end = false;
+    const b = $('.terms'); b.onscroll = () => { if (b.scrollTop + b.clientHeight > b.scrollHeight - 12) this.end = true; }; ui.ready(); },
+  judge(){ const ms = performance.now() - this.t, n = terms.flat().join('').length, log = `약관 ${n}자를 ${sec(ms)}초 만에 읽었다고 주장함`;
+    if (ms < 6000) return [10, `시간을 쟀습니다. ${sec(ms)}초. 거짓말이시군요.`, log, 'squint'];
+    if (this.end && ms > 18000) { run.trait.obey += .4; return [2, '정말 읽으셨어요? 쓴 사람도 다시 안 읽었는데요.', '약관을 진짜로 끝까지 읽음', 'wide']; }
+    return [7, '읽는 척이 자연스러웠습니다.', log, 'side']; } },
+
+{ title:'속으로 3초를 세고 떼세요', sub:'누르고 있다가 3초가 됐다 싶으면 손을 떼면 됩니다.', say:'시계는 보지 마세요. 저만 봅니다.',
+  start(el, ui){ el.innerHTML = '<div class="center"><button class="hold">누르고 있기</button></div>'; const b = $('.hold'); let t = 0;
+    const down = () => { if (t || this.done) return; t = performance.now(); b.classList.add('on'); b.textContent = '세는 중'; ui.say('하나… 아, 방해했습니까?', 'side'); };
+    const up = () => { if (!t) return; const ms = performance.now() - t; t = 0; b.classList.remove('on');
+      if (ms < 400) { b.textContent = '누르고 있기'; ui.say('톡 치지 말고 꾹 누르고 계세요.'); return; }
+      this.done = true; this.ms = ms; b.textContent = `${(ms / 1000).toFixed(2)}초`; b.disabled = true; ui.submit(); };
+    this.done = false; b.oncontextmenu = e => e.preventDefault();
+    b.onpointerdown = e => { b.setPointerCapture(e.pointerId); down(); }; b.onpointerup = b.onpointercancel = up;
+    b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); down(); } }; b.onkeyup = up; b.onblur = up; },
+  judge(){ const d = Math.abs(this.ms - 3000), s = (this.ms / 1000).toFixed(2), log = `마음속 3초가 실제로는 ${s}초`;
+    if (d <= 80) { run.trait.precise += .6; return [1, `${s}초. 몸에 시계가 들어 있습니까?`, log, 'wide']; }
+    if (d <= 350) { run.trait.precise += .3; return [5, `${s}초. 꽤 정확해서 불편합니다.`, log, 'squint']; }
+    if (this.ms < 3000) { run.trait.impulse += .15; return [9, `${s}초. 성격이 급하시군요.`, log, 'side']; }
+    run.trait.hesitate += .15; return [9, `${s}초. 중간에 딴생각하셨죠?`, log, 'side']; } },
+
+{ title:'고민하지 말고 고르세요', sub:'질문 5개, 하나에 6초입니다.', say:'생각하면 티가 납니다.',
+  start(el, ui){ let n = 0; this.h = 0; this.miss = 0;
+    const ask = () => { if (n === quick.length) { el.innerHTML = '<div class="quick center"><strong>응답 끝</strong></div>'; ui.submit(); return; }
+      const [q, a, b] = quick[n], flip = n % 2; const opts = flip ? [[b, 1], [a, 0]] : [[a, 0], [b, 1]];
+      el.innerHTML = `<div class="fuse"><i></i></div><div class="quick come"><strong>${q}</strong>${opts.map(([t, h]) => `<button class="opt" data-h="${h}">${t}</button>`).join('')}</div>`;
+      $('.fuse i').animate([{ transform:'scaleX(1)' }, { transform:'scaleX(0)' }], { duration:6000, fill:'forwards' });
+      const my = ++n; let used = false;
+      $$('.opt', el).forEach(o => o.onclick = () => { if (used) return; used = true; this.h += +o.dataset.h; ui.say(+o.dataset.h ? '솔직하시네요.' : '모범 답안이군요. 의심스럽습니다.', +o.dataset.h ? 'side' : 'squint'); ask(); });
+      later(() => { if (n === my && !used) { used = true; this.miss++; ui.say('시간 초과. 로딩 중이셨습니까?', 'wide'); ask(); } }, 6000); };
+    ask(); },
+  judge(){ run.trait.hesitate += this.miss * .2; if (this.h <= 1) run.trait.obey += .3;
+    if (this.miss > 2) return [6, `${this.miss}번이나 멈추셨습니다. 재부팅을 권합니다.`, `6초짜리 질문 앞에서 ${this.miss}번 멈춤`, 'wide'];
+    return [this.h * 2, this.h > 3 ? '비효율적입니다. 그런데 왜 공감이 되죠.' : this.h > 1 ? '반은 인간, 반은 설명서 같습니다.' : '너무 바르게 사십니다. 누가 설정했습니까?', `생활 질문 5개 중 ${this.h}개에서 비효율을 선택`, this.h > 3 ? 'side' : 'squint']; } },
+
+{ title:'자신과 가장 닮은 붕어빵 부위를 고르세요', sub:'그림을 직접 누르면 됩니다.', say:'철학 문항입니다. 정답은 없고 오답은 있습니다.',
+  start(el, ui){ const part = (k, d) => `<g class="part" data-k="${k}" role="button" tabindex="0" aria-pressed="false" aria-label="${fishParts[k][0]}">${d}</g>`;
+    el.innerHTML = `<svg class="fish" viewBox="0 0 360 200"><rect width="360" height="200" rx="10" fill="#eef2f0"/><g stroke="#7d4a1b" stroke-width="4" stroke-linejoin="round">
+      ${part('tail', '<path class="f" d="M252 100 326 42q10 28-6 58 16 30 6 58z" fill="#d58f3f"/><path d="m280 100 32-32M284 104l30 28M282 101h30" fill="none" stroke-width="3"/>')}
+      ${part('fin', '<path class="f" d="M128 50q32-42 84-26-10 14-4 36z" fill="#d58f3f"/><path d="m152 44 18-16M178 46l12-20" fill="none" stroke-width="3"/>')}
+      ${part('belly', '<path class="f" d="M112 48q80-20 146 52-66 72-146 52 24-52 0-104z" fill="#dd9a4a"/><path d="M142 76q12 10 0 22M168 74q12 10 0 22M194 80q12 10 0 22M142 108q12 10 0 22M168 106q12 10 0 22M194 108q10 8 0 18" fill="none" stroke-width="3"/>')}
+      ${part('head', '<path class="f" d="M112 48q24 52 0 104-60-6-80-52 20-46 80-52z" fill="#d58f3f"/><circle cx="78" cy="84" r="8" fill="#7d4a1b" stroke="none"/><path d="M38 108q16 6 24-4" fill="none" stroke-width="3"/>')}
+      ${part('crumb', '<path class="f" d="M150 158q8 24 26 18 10 14 24-2 12-2 10-20-30 8-60 4z" fill="#efc27e"/><path d="M130 160h100v36H130z" fill="transparent" stroke="none"/>')}
+      </g></svg><p class="pick" aria-live="polite">아직 고르지 않음</p>`;
+    $$('.part', el).forEach(p => { p.onclick = () => { $$('.part', el).forEach(x => x.setAttribute('aria-pressed', x === p)); this.k = p.dataset.k; $('.pick').textContent = fishParts[this.k][0]; ui.say('그쪽이시군요. 이유는 묻지 않겠습니다.', 'side'); ui.ready(); };
+      p.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.onclick(); } }; }); },
+  judge(){ const [n, p, s] = fishParts[this.k]; return [p, s, `자신을 붕어빵의 "${n}"으로 소개함`.replace('리"으로', '리"로').replace('배"으로', '배"로').replace('미"으로', '미"로'), 'side']; } },
+
+{ title:'아래 칸에 체크하세요', sub:'간단합니다. 누르기만 하면 됩니다.', say:'안 되면 포기하셔도 됩니다. 다들 그러십니다.', btn:'포기하기',
+  start(el, ui){ el.innerHTML = '<div class="arena"><button class="runner"><span class="box"></span>로봇이 아닙니다</button></div>'; const a = $('.arena'), r = $('.runner'); this.n = 0; this.got = false; let x = 0, y = 0, last = 0;
+    const lines = ['어라, 움직이네요.', '조금만 더 빨리요.', '손이 느리신 편이군요.', '칸도 지쳐 보입니다.', '거의 다 됐습니다. 아마도요.', '칸이 포기했습니다. 지금입니다.'];
+    const flee = () => { const now = performance.now(); if (now - last < 180) return; last = now; const mx = a.clientWidth / 2 - 92, my = 98; let nx, ny, k = 0;
+      do { nx = (Math.random() * 2 - 1) * mx; ny = (Math.random() * 2 - 1) * my; } while (Math.hypot(nx - x, ny - y) < 80 && ++k < 30);
+      x = nx; y = ny; r.style.transform = `translate(${x}px,${y}px)`; ui.say(lines[Math.min(this.n, 5)], 'side'); this.n++; };
+    r.onpointerenter = e => { if (e.pointerType === 'mouse' && this.n < 6) flee(); };
+    r.onclick = () => { if (this.n < 6) return flee(); if (performance.now() - last < 250 || this.got) return; this.got = true; $('.box', r).textContent = '✓'; ui.submit(); };
+    ui.ready(); },
+  judge(){ if (this.got) { run.trait.impulse += .35; return [9, '결국 잡으셨네요. 집착은 인간의 특징이긴 합니다.', `도망가는 체크박스를 ${this.n}번 쫓아가 잡음`, 'wide']; }
+    run.trait.obey += .3; return this.n < 3 ? [4, '빠른 포기. 계산이 빠르십니다.', '체크박스 하나를 금방 포기함', 'squint'] : [8, '쫓다가 포기하셨군요. 아주 인간적입니다.', `체크박스를 ${this.n}번 쫓다가 포기함`, 'side']; } },
+
+{ title:'절대 누르지 마세요', sub:'8초만 참으면 시험이 끝납니다.', say:'아무것도 안 하시면 됩니다.',
+  start(el, ui){ el.innerHTML = '<div class="center"><div><button class="red">누르지 마</button><p class="count">남은 시간 8초</p></div></div>'; const t0 = performance.now(); let end = false; this.hit = null;
+    const done = () => { if (end) return; end = true; ui.submit(); };
+    $('.red').onclick = () => { if (end) return; this.hit = performance.now() - t0; $('.red').classList.add('down'); done(); };
+    ['', '', '누르면 어떻게 되는지는 말씀드릴 수 없습니다.', '', '촉감이 좋다고는 합니다.', '', '아무도 안 봅니다. 저 빼고요.'].forEach((s, i) => s && later(() => ui.say(s, 'side'), i * 1000));
+    for (let i = 1; i <= 8; i++) later(() => { if (end) return; $('.count').textContent = `남은 시간 ${8 - i}초`; if (i === 8) done(); }, i * 1000); },
+  judge(){ if (this.hit !== null) { run.trait.impulse += .6; return [10, `${sec(this.hit)}초 만에 누르셨습니다. 부탁까지 드렸는데요.`, `누르지 말라는 버튼을 ${sec(this.hit)}초 만에 누름`, 'wide']; }
+    run.trait.obey += .5; return [2, '시키는 대로 하셨군요. 그게 제일 수상합니다.', '누르지 말라는 버튼을 끝까지 안 누름', 'squint']; } }
+];
+
+// =====================================================================
+// 4. 결과 유형
+// =====================================================================
+const types = {
+  impulse:  ['충동 실행형 로봇', '"하지 마"를 실행 명령으로 읽습니다. 설명서는 고장 난 뒤에 폅니다.'],
+  obey:     ['규정 준수형 로봇', '시키는 대로 합니다. 인간이라면 한 번쯤은 말을 안 들었어야 합니다.'],
+  tired:    ['월요일 방전형 로봇', '충전은 되는데 월요일만 되면 2%입니다. 부품 문제는 아닙니다.'],
+  precise:  ['초정밀 측정형 로봇', '눈과 시계가 지나치게 정확합니다. 사람인 척하려면 좀 틀리세요.'],
+  hesitate: ['무한 로딩형 로봇', '결정하는 중입니다. 결정하는 중입니다. 다시 처음부터 결정합니다.'],
+  social:   ['자동 응답형 로봇', '상황에 맞는 ㅋ를 정확한 개수로 보냅니다. 표정은 따로 움직입니다.'],
+  high:     ['사람 흉내 만렙 로봇', '거의 속을 뻔했습니다. 너무 인간 같아서 오히려 들켰습니다.'],
+  low:      ['공장 초기화 로봇', '방금 상자에서 나온 상태입니다. 비닐도 아직 안 뜯었습니다.']
+};
+function verdict(r) {
+  const score = Math.round(clamp((r.points - 18) / 78 * 94 + 3, 3, 97));
+  // 유형마다 나오기 쉬운 정도가 달라서 기준값을 빼고 비교합니다.
+  const base = { impulse:.5, obey:.45, tired:.46, precise:.25, hesitate:.4, social:.66 };
+  let key = Object.keys(base).sort((a, b) => (r.trait[b] - base[b]) - (r.trait[a] - base[a]))[0];
+  if (score >= 86) key = 'high'; if (score <= 22) key = 'low';
+  return { score, name: types[key][0], desc: types[key][1] };
+}
+
+// =====================================================================
+// 5. 화면 전환
+// =====================================================================
+function showGate() {
+  stopTimers(); document.body.style.background = '';
+  app.innerHTML = `<div class="card"><button class="gate"><span class="box"></span><span class="txt">로봇이 아닙니다</span>${face()}</button></div>
+    <p class="under" aria-live="polite">${visits ? '또 오셨네요. 이번엔 다를 것 같습니까?' : '계속하려면 인간임을 증명하세요.<br>10문항, 약 3분. 재미로 하는 테스트입니다.'}</p>`;
+  $('.gate').onclick = () => { $('.gate').disabled = true; $('.box').classList.add('load'); const u = $('.under'); u.textContent = '확인하는 중입니다.';
+    later(() => { u.textContent = '방금 클릭, 망설임이 없었습니다.'; $('.gate svg').outerHTML = face('squint'); }, 1100);
+    later(() => { u.textContent = '의심스럽습니다. 추가 시험을 시작합니다.'; u.classList.add('bad'); $('.card').classList.add('shake'); }, 2300);
+    later(() => { run = newRun(); visits++; showStage(0); }, 3600); };
+}
+
+const bgs = ['#dfe6e3','#d8e1dd','#d0dbd8','#c6d2d1','#bac7c8','#abb9bd','#98a7ad','#82929a','#6a7982','#545f68'];
+function showStage(i) {
+  stopTimers(); const s = stages[i], susp = 12 + i * 8; document.body.style.background = bgs[i];
+  app.innerHTML = `<div class="card"><div class="top"><div class="toprow"><span>문항 ${i + 1} / ${stages.length}</span><span>의심도 <b>${susp}%</b></span></div><div class="meter"><i style="width:${susp}%"></i></div></div>
+    <div class="q come"><h1 tabindex="-1" style="outline:0">${s.title}</h1><p>${s.sub}</p></div><div class="play come"></div>
+    <div class="foot"><span class="fc" style="display:flex">${face()}</span><p class="say" aria-live="polite">${s.say}</p><button class="go" disabled>${s.btn || '제출'}</button></div></div>`;
+  const go = $('.go'); let judged = false;
+  const ui = {
+    say(t, f = 'idle') { if (judged) return; $('.say').textContent = t; $('.fc').innerHTML = face(f); },
+    ready(on = true) { go.disabled = !on; },
+    submit() { if (judged || (go.disabled && s.title === stages[1].title)) return;
+      const [p, t, log, f] = s.judge(); ui.say(t, f); judged = true; stopTimers();
+      run.points += p; run.log.push(log); $('.play').classList.add('locked'); $('.play').inert = true;
+      const up = susp + 7; $('.meter i').style.width = up + '%'; $('.toprow b').textContent = up + '%';
+      go.disabled = false; go.textContent = i + 1 < stages.length ? '다음' : '결과'; go.onclick = () => i + 1 < stages.length ? showStage(i + 1) : showScan(); 
+      if (i !== 8 || s.got) { go.style.pointerEvents = 'none'; setTimeout(() => go.style.pointerEvents = '', 350); } go.focus({ preventScroll:true }); }
+  };
+  go.onclick = ui.submit; s.start($('.play'), ui); scrollTo(0, 0);
+}
+
+function showScan() {
+  stopTimers(); document.body.style.background = '#16241f';
+  app.innerHTML = '<div class="scan"><h1>기록을 대조하고 있습니다</h1><ul aria-live="polite"></ul></div>';
+  const pick = [run.log[1], run.log[4], run.log[9], '인간일 가능성을 찾는 중', '찾지 못함'];
+  pick.forEach((t, i) => later(() => $('.scan ul').insertAdjacentHTML('beforeend', `<li class="come">${t}</li>`), 350 + i * 750));
+  later(showResult, 4700);
+}
+
+function showResult() {
+  stopTimers(); const v = verdict(run), T = run.trait, pct = n => Math.round(clamp(n, .04, 1) * 100);
+  // 가장 의미 있는 기록 5개: 답장, 약관, 3초, 체크박스, 빨간 버튼
+  const ev = [9, 4, 1, 5, 8].map(i => run.log[i]), rest = [0, 2, 3, 6, 7].map(i => run.log[i]);
+  const bars = [['충동성', T.impulse], ['월요일 방전도', T.tired], ['망설임', T.hesitate], ['사회생활 연기', T.social]];
+  app.innerHTML = `<div class="card come"><div class="res"><p class="small">인간 인증 시험 판정서</p><h1>당신은<br>인간이 아닙니다</h1><div class="stamp">불합격</div>
+    <p class="score"><small>인간력</small>${v.score}%</p><div class="type"><b>${v.name}</b><p>${v.desc}</p></div>
+    <h2>판정 근거</h2><ul class="ev">${ev.concat(rest).map(t => `<li>${t}</li>`).join('')}</ul>
+    <h2>정밀 검사</h2>${bars.map(([n, x]) => `<div class="bar"><span>${n}</span><i style="--v:${pct(x)}%"></i><em>${pct(x)}</em></div>`).join('')}
+    <div class="acts"><button class="main" id="share">친구도 검사시키기</button><button id="img">이미지로 저장</button><button id="again">재시험 보기</button></div>
+    <p class="note">웃자고 만든 테스트입니다. 답은 어디에도 저장되지 않아요.</p></div></div>`;
+  scrollTo(0, 0);
+  $('#again').onclick = showGate;
+  $('#share').onclick = () => share(v);
+  $('#img').onclick = () => makeImage(v, ev);
+}
+
+// =====================================================================
+// 6. 공유와 이미지 저장
+// =====================================================================
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2200); }
+async function share(v) {
+  const text = `인간력 ${v.score}%, 나는 "${v.name}"이래. 너는 인간 맞아?`, url = location.href.split('#')[0];
+  if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const all = `${text}\n${url}`; let ok = false;
+  try { await navigator.clipboard.writeText(all); ok = true; } catch {
+    const a = document.createElement('textarea'); a.value = all; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); }
+  toast(ok ? '결과와 링크를 복사했어요' : '복사하지 못했어요. 주소창의 링크를 보내주세요');
+}
+async function makeImage(v, ev) {
+  await document.fonts.ready;
+  const c = document.createElement('canvas'), W = c.width = 1080, H = c.height = 1350, g = c.getContext('2d');
+  const F = (w, s) => g.font = `${w} ${s}px 'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif`;
+  const put = (t, x, y, w, s, col) => { F(w, s); g.fillStyle = col; g.fillText(t, x, y); };
+  const wrap = (t, x, y, max, lh) => { let l = ''; for (const w of t.split(' ')) { if (l && g.measureText(l + ' ' + w).width > max) { g.fillText(l, x, y); y += lh; l = w; } else l = l ? l + ' ' + w : w; } g.fillText(l, x, y); return y; };
+  g.fillStyle = '#16241f'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.beginPath(); g.roundRect ? g.roundRect(50, 50, 980, 1250, 32) : g.rect(50, 50, 980, 1250); g.fill();
+  put('인간 인증 시험 판정서', 110, 140, 500, 34, '#5a6b64'); put('당신은', 110, 236, 700, 82, '#16241f'); put('인간이 아닙니다', 110, 338, 700, 82, '#16241f');
+  g.save(); g.translate(830, 480); g.rotate(-.19); g.strokeStyle = '#c23a12'; g.lineWidth = 10; g.strokeRect(-135, -58, 270, 112); g.textAlign = 'center'; put('불합격', 0, 24, 700, 72, '#c23a12'); g.restore();
+  put('인간력', 110, 430, 500, 36, '#5a6b64'); put(v.score + '%', 104, 590, 700, 176, '#16241f');
+  g.fillStyle = '#16241f'; g.fillRect(110, 650, 860, 240); put(v.name, 150, 724, 700, 50, '#ff8a66'); F(400, 34); g.fillStyle = '#fff'; wrap(v.desc, 150, 784, 780, 48);
+  put('판정 근거', 110, 966, 700, 36, '#16241f'); ev.slice(0, 3).forEach((t, i) => { const y = 1034 + i * 66; put(t, 110, y, 400, 32, '#33443d'); g.fillStyle = '#cdd7d2'; g.fillRect(110, y + 19, 860, 2); });
+  put('너는 인간 맞아?', 110, 1278, 700, 30, '#c23a12');
+  if (location.host) { g.textAlign = 'right'; put(location.host, 970, 1278, 500, 28, '#5a6b64'); }
+  const src = c.toDataURL('image/png'); $('#dlgImg').src = src; $('#dlgSave').href = src; $('#dlg').showModal();
+}
+$('#dlgClose').onclick = () => $('#dlg').close();
+
+showGate();
+</script>
+</body>
+</html>
