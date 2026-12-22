@@ -704,7 +704,7 @@ function verdict(r) {
 function showGate() {
   stopTimers(); document.body.classList.remove('mad'); exam = null; document.body.style.background = '';
   app.innerHTML = `<div class="card"><button class="gate"><span class="box"></span><span class="txt">로봇이 아닙니다</span>${face()}</button></div>
-    <p class="under" aria-live="polite">${visits ? '어, 또 오셨네요.<br>문제 몇 개 바꿔놨어요.' : friend ? `친구는 인간력 ${friend.score}%, 정체는 "${friend.name}"였습니다.<br>당신도 확인해보세요. 10문항, 약 2분.` : '계속하려면 인간임을 증명하세요.<br>10문항, 약 2분. 재미로 하는 테스트입니다.'}</p>`;
+    <p class="under" aria-live="polite">${visits ? '어, 또 오셨네요.<br>문제 몇 개 바꿔놨어요.' : friend ? `친구는 인간력 ${friend.score}%, 정체는 "${friend.name}"${raet(friend.name)}요.<br>당신도 확인해보세요. 10문항, 약 2분.` : '계속하려면 인간임을 증명하세요.<br>10문항, 약 2분. 재미로 하는 테스트입니다.'}</p>`;
   $('.gate').onclick = () => { $('.gate').disabled = true; $('.box').classList.add('load'); const u = $('.under'); u.textContent = '확인하는 중입니다.';
     later(() => { u.textContent = '음… 잘 모르겠는데요.'; $('.gate svg').outerHTML = face('squint'); }, 1100);
     later(() => { u.textContent = '죄송한데 시험 하나만 볼게요.'; u.classList.add('bad'); snd.nope(); $('.card').classList.add('shake'); }, 2300);
