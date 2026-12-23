@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>이불 밖은 금지 (3:00 AM)</title>
+  <meta name="description" content="새벽 3시, 방문 밖이 조용해질 때까지 이불 밖으로 나오지 마세요. 약 1분의 3D 브라우저 호러." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="이불 밖은 금지 (3:00 AM)" />
+  <meta property="og:description" content="새벽 3시, 방문 밖이 조용해질 때까지 이불 밖으로 나오지 마세요." />
+  <meta property="og:url" content="https://posot-it.github.io/game-trial/horror-blanket/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Serif+KR:wght@200;300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+
+  <!-- Three.js (빌드 없이 바로 쓰는 ES 모듈) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D 방 -->
+  <div id="canvas-wrap"></div>
+
+  <!-- 비네팅 & 심박 긴장도 & 필름 그레인 -->
+  <div class="cinema-vignette"></div>
+  <div id="tension-vignette"></div>
+  <div class="film-grain"></div>
+
+  <!-- 이불 속 오버레이 & 스마트폰 잠금화면 -->
+  <div id="blanket-overlay">
+    <div id="phone-card">
+      <div class="phone-status">
+        <span>LTE</span>
+        <span class="battery">
+          <span id="phone-battery-text">16%</span>
+          <span class="battery-box"><span id="phone-battery-bar" style="width: 100%;"></span></span>
+        </span>
+      </div>
+      <div id="phone-time" class="mono">03:00</div>
+      <div class="phone-date">12월 23일 수요일</div>
+      <div class="phone-notif">
+        <div class="phone-notif-head mono"><span id="phone-notif-sender">알림</span><span>지금</span></div>
+        <div id="phone-notif-text">이불 속은 안전합니다.</div>
+      </div>
+      <p class="phone-tip">손을 떼면 이불 밖을 확인합니다</p>
+    </div>
+  </div>
+
+  <!-- 1. 타이틀 -->
+  <section id="screen-title" class="ui-layer">
+    <div class="corner tl">헤드폰 권장 (Web Audio)</div>
+    <button id="open-codex-title" class="corner tr link">기척 도감 <span id="title-codex-count" class="mono">(0 / 10)</span></button>
+    <button id="sound-toggle-title" class="corner bl link">음향 켜짐</button>
+    <div id="title-best" class="corner br mono">최고 기록 —</div>
+
+    <div class="kicker mono">3:00 AM</div>
+    <h1 class="serif">이불 밖은 금지</h1>
+    <p class="serif lead">새벽 3시, 방문 밖이 조용해질 때까지 이불 밖으로 나오지 마세요.</p>
+    <button id="start-btn" class="underlined-btn serif">[잠자리에 들기]</button>
+    <div id="loader" class="mono">방 준비 중…</div>
+  </section>
+
+  <!-- 2. 인게임 HUD -->
+  <section id="screen-play" class="ui-layer ui-hidden">
+    <button id="sound-toggle-play" class="corner tr link">음향 켜짐</button>
+    <button id="hold-blanket-btn">길게 눌러 이불 덮기 (Space)</button>
+  </section>
+
+  <!-- 3. 결과 -->
+  <section id="screen-result" class="ui-layer ui-hidden">
+    <p id="result-kicker" class="kicker mono">04:00 AM</p>
+    <h2 id="result-title" class="serif">새벽이 밝았습니다</h2>
+    <p id="result-desc" class="serif lead"></p>
+    <div class="stats">
+      <div><div class="stat-label">이불 걷은 횟수</div><div id="stat-peeks" class="mono">0회</div></div>
+      <div><div class="stat-label">발견한 기척</div><div id="stat-anomalies" class="mono">0 / 10</div></div>
+      <div><div class="stat-label">최고 기록</div><div id="stat-best" class="mono">—</div></div>
+    </div>
+    <div class="result-actions serif">
+      <button id="retry-btn" class="underlined-btn">다시 잠들기</button>
+      <button id="open-codex-result" class="underlined-btn dim">기척 도감</button>
+      <button id="to-title-btn" class="underlined-btn dimmer">타이틀</button>
+    </div>
+  </section>
+
+  <!-- 4. 기척 도감 -->
+  <div id="codex-modal" hidden>
+    <div class="codex-box">
+      <div class="codex-head">
+        <div>
+          <h3 class="serif">기척 도감</h3>
+          <p id="codex-sub" class="mono">발견 0 / 10</p>
+        </div>
+        <button id="close-codex-btn" aria-label="닫기">×</button>
+      </div>
+      <div id="codex-list" class="thin-scroll"></div>
+    </div>
+  </div>
+
+  <div id="webgl-error" hidden>3D 방을 표시할 수 없습니다. WebGL이 켜진 브라우저로 다시 열어 주세요.</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
