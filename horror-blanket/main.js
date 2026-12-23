@@ -1178,11 +1178,38 @@ function releasePointer(e) {
 }
 window.addEventListener('pointerup', releasePointer);
 window.addEventListener('pointercancel', releasePointer);
-window.addEventListener('contextmenu', (e) => { if (state.screen === 'play') e.preventDefault(); });
-window.addEventListener('blur', () => { holdPointers.clear(); breathPointers.clear(); spaceDown = false; shiftDown = false; refreshHolds(); });
+window.addEventListener('contextmenu', (e) => e.preventDefault());
+window.addEventListener('blur', () => releaseAll());
 
-$('hold-blanket-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); holdPointers.add(e.pointerId); refreshHolds(); });
-$('breath-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); breathPointers.add(e.pointerId); refreshHolds(); });
+// 길게 누르는 버튼: 손가락이 버튼 밖으로 나가도 떼는 신호를 놓치지 않게 포인터를 붙잡음
+function holdButton(el, set) {
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    set.add(e.pointerId);
+    refreshHolds();
+  });
+  el.addEventListener('lostpointercapture', releasePointer);
+  // iOS: 길게 누를 때 글자 선택·메뉴가 뜨지 않게
+  el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+}
+holdButton($('hold-blanket-btn'), holdPointers);
+holdButton($('breath-btn'), breathPointers);
+$('canvas-wrap').addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+
+// 안전장치: 화면에 닿은 손가락이 하나도 없으면 누르고 있던 것을 모두 놓음
+function releaseAll() {
+  holdPointers.clear();
+  breathPointers.clear();
+  touchLook.clear();
+  spaceDown = false;
+  shiftDown = false;
+  refreshHolds();
+}
+window.addEventListener('touchend', (e) => { if (e.touches.length === 0) releaseAll(); });
+window.addEventListener('touchcancel', (e) => { if (e.touches.length === 0) releaseAll(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
+document.addEventListener('selectstart', (e) => e.preventDefault());
 $('bright-btn').addEventListener('click', cycleBrightness);
 $('gap-btn').addEventListener('click', () => setGap(!state.gapPeek));
 $('torch-btn').addEventListener('click', toggleTorch);
