@@ -238,7 +238,8 @@ const snd = (() => {
   const api = {
     loop, hush() { loops.forEach(l => l.off()); loops = []; },
     tap() { tone(900, 500, .05, .1); hiss('highpass', 3000, 3000, 1, .02, .05); },
-    talk(t) { for (let i = 0, n = clamp(Math.ceil(t.length / 4), 2, 5); i < n; i++) { const f = rnd(330, 520); tone(f, f * rnd(.85, 1.2), .055, .035, i * .075, 'square'); } },
+    // 감독관 목소리: 작고 둥근 소리로 두세 번만. 말이 연달아 바뀌면 매번 소리 내지 않습니다.
+    talk(t) { const now = performance.now(); if (now - (api.tk || -9999) < 1500) return; api.tk = now; for (let i = 0, n = t.length > 12 ? 3 : 2; i < n; i++) { const f = rnd(260, 360); tone(f, f * rnd(.9, 1.12), .07, .022, i * .09, 'sine', .015); } },
     ding() { tone(1319, 1319, .5, .14); tone(1760, 1760, .6, .1, .09); }, nope() { tone(196, 185, .16, .12, 0, 'sawtooth'); tone(147, 139, .3, .12, .17, 'sawtooth'); },
     pop() { const f = rnd(420, 760); tone(f, f * .25, .07, .4); hiss('bandpass', rnd(1800, 3200), 900, 1, .035, .5); },
     tick(f = 1800, v = .12) { tone(f, f * .7, .025, v, 0, 'triangle'); }, whoosh(f = 500, f2 = 2200) { hiss('bandpass', f, f2, 1.4, .2, .4, 0, .06); },
@@ -591,7 +592,7 @@ const stages = [
       const [ex, ey] = bend(0, 6); g.save(); g.translate(ex, ey); g.fillStyle = 'rgba(240,120,80,.45)'; [-78, 78].forEach(x => { g.beginPath(); g.ellipse(x, 22, 17, 10, 0, 0, 7); g.fill(); }); g.fillStyle = g.strokeStyle = '#5b3a12'; g.lineWidth = 6; g.lineCap = g.lineJoin = 'round'; g.beginPath(); if (on) { g.moveTo(-58, -12); g.lineTo(-40, 0); g.lineTo(-58, 12); g.moveTo(58, -12); g.lineTo(40, 0); g.lineTo(58, 12); g.moveTo(-8, 24); g.lineTo(8, 24); } else { g.moveTo(-12, 16); g.quadraticCurveTo(0, 30, 12, 16); } g.stroke(); if (!on) [-48, 48].forEach(x => { g.beginPath(); g.arc(x, 0, 8, 0, 7); g.fill(); }); g.restore();
       g.lineJoin = 'round'; bits.forEach(b => { if (!b.hp) return; g.save(); if (b.hp === 1) { g.translate(b.x + b.ox, b.y + b.oy); g.rotate(b.r); g.scale(.95, .95); g.translate(-b.x, -b.y); } const l = 88 + 6 * b.lit - (b.y + 100) / 40; tri(b); g.fillStyle = b.hp === 2 ? `hsla(46,70%,${91 - (b.y + 100) / 45}%,.93)` : `hsla(46,64%,${l}%,.9)`; g.strokeStyle = b.hp === 2 ? g.fillStyle : 'rgba(160,120,40,.55)'; g.lineWidth = b.hp === 2 ? 1 : 1.5; g.fill(); g.stroke(); g.restore(); });
       g.save(); g.beginPath(); bits.forEach(b => { if (b.hp === 2) { b.t.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...bend(x, y))); g.closePath(); } }); g.clip(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.ellipse(-120, -78, 72, 9, -.03, 0, 7); g.ellipse(-22, -80, 12, 7, 0, 0, 7); g.fill(); g.restore();
-      bits.forEach(b => { if (!b.fall) return; if (b.y + b.oy < b.floor) { b.vy += .75; b.ox += b.vx; b.oy += b.vy; b.r += b.vr; if (b.y + b.oy >= b.floor) { b.oy = b.floor - b.y; if (R() < .12) snd.crumb(); } } g.save(); g.translate(clamp(b.x + b.ox, -300, 300), b.y + b.oy); g.rotate(b.r); g.scale(.8, .8); g.translate(-b.x, -b.y); tri(b); g.fillStyle = `hsl(46,60%,${86 + 7 * b.lit}%)`; g.strokeStyle = 'rgba(160,120,40,.4)'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore(); });
+      bits.forEach(b => { if (!b.fall) return; if (!b.down) { b.vy += .75; b.ox += b.vx; b.oy += b.vy; b.r += b.vr; if (b.y + b.oy >= b.floor) { b.oy = b.floor - b.y; b.down = true; } } g.save(); g.translate(clamp(b.x + b.ox, -300, 300), b.y + b.oy); g.rotate(b.r); g.scale(.8, .8); g.translate(-b.x, -b.y); tri(b); g.fillStyle = `hsl(46,60%,${86 + 7 * b.lit}%)`; g.strokeStyle = 'rgba(160,120,40,.4)'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore(); });
       g.restore(); requestAnimationFrame(frame); };
     frame(); },
   judge(){ const { left, all } = this, p = Math.round((1 - left / all) * 100);
