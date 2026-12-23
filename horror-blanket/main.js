@@ -855,6 +855,8 @@ function updateGame(dt, nowMs) {
     if (state.breath <= 0) {
       state.breath = 0;
       state.breathLock = 2.2;
+      toggles.breath = false;
+      updateHoldLabels();
       audio.playCue('gasp');
       if (state.listen > 0) { finishGame('breath'); return; }
     }
@@ -1045,6 +1047,8 @@ function showScreen(name) {
 }
 
 function startGame(mode = 'normal') {
+  toggles.hide = false;
+  toggles.breath = false;
   audio.init();
   audio.startAmbience();
   audio.setMuffled(false);
@@ -1079,10 +1083,13 @@ function startGame(mode = 'normal') {
   setNotif('알림', mode === 'blackout' ? '정전 · 휴대폰 불빛만 남았습니다.' : '이불 속은 안전합니다.');
   updatePhoneUI();
   showScreen('play');
+  updateHoldLabels();
 }
 
 function finishGame(endingId, detail) {
   if (state.screen !== 'play') return;
+  toggles.hide = false;
+  toggles.breath = false;
   state.screen = 'result';
   state.hiding = false;
   state.holdingBreath = false;
@@ -1145,9 +1152,22 @@ function lookAt(clientX, clientY) {
 // 터치: 화면을 끌어서 둘러보기 (이불은 아래 버튼으로)
 const touchLook = new Map();
 const isUI = (el) => el.closest('button') || el.closest('#codex-modal');
+// 모바일은 탭으로 켜고 끄기 (컴퓨터는 꾹 누르기)
+const toggles = { hide: false, breath: false };
 function refreshHolds() {
-  setHiding(spaceDown || holdPointers.size > 0);
-  setBreath(shiftDown || breathPointers.size > 0);
+  setHiding(spaceDown || holdPointers.size > 0 || toggles.hide);
+  setBreath(shiftDown || breathPointers.size > 0 || toggles.breath);
+  updateHoldLabels();
+}
+function updateHoldLabels() {
+  const touch = matchMedia('(pointer: coarse)').matches;
+  $('hold-blanket-btn').textContent = touch
+    ? (state.hiding ? '탭해서 이불 걷기' : '탭해서 이불 덮기')
+    : '길게 눌러 이불 덮기 (Space)';
+  $('breath-btn').textContent = touch && toggles.breath ? '숨 쉬기' : '숨 참기';
+  $('hold-blanket-btn').classList.toggle('on', touch && state.hiding);
+  $('breath-btn').classList.toggle('on', touch && toggles.breath);
+  $('phone-tip-main').textContent = touch ? '버튼을 다시 탭하면 이불 밖을 확인합니다' : '손을 떼면 이불 밖을 확인합니다';
 }
 let shiftDown = false;
 
@@ -1182,9 +1202,15 @@ window.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('blur', () => releaseAll());
 
 // 길게 누르는 버튼: 손가락이 버튼 밖으로 나가도 떼는 신호를 놓치지 않게 포인터를 붙잡음
-function holdButton(el, set) {
+function holdButton(el, set, toggleKey) {
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    if (e.pointerType === 'touch') {
+      // 터치: 한 번 탭하면 켜지고, 다시 탭하면 꺼짐
+      toggles[toggleKey] = !toggles[toggleKey];
+      refreshHolds();
+      return;
+    }
     try { el.setPointerCapture(e.pointerId); } catch {}
     set.add(e.pointerId);
     refreshHolds();
@@ -1193,8 +1219,8 @@ function holdButton(el, set) {
   // iOS: 길게 누를 때 글자 선택·메뉴가 뜨지 않게
   el.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
 }
-holdButton($('hold-blanket-btn'), holdPointers);
-holdButton($('breath-btn'), breathPointers);
+holdButton($('hold-blanket-btn'), holdPointers, 'hide');
+holdButton($('breath-btn'), breathPointers, 'breath');
 $('canvas-wrap').addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
 
 // 안전장치: 화면에 닿은 손가락이 하나도 없으면 누르고 있던 것을 모두 놓음
