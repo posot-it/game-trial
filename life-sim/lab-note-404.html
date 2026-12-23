@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LAB NOTE #404: 이공계 대학원생 인생 시뮬레이션 (Empirical Data Edition)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Pretendard & Google Fonts (JetBrains Mono, Noto Serif KR) -->
@@ -20,7 +19,8 @@
   <meta property="og:site_name" content="LAB NOTE #404" />
   <meta property="og:title" content="LAB NOTE #404 — 이공계 대학원생 인생 시뮬레이션" />
   <meta property="og:description" content="랜덤 지도교수 배정부터 새벽 3시 실험 리셋, Reviewer #2 반박까지. 실제 이공계 통계로 살아보는 석·박사 연구 일지 시뮬레이터." />
-  <meta property="og:image" content="https://본인도메인주소/og-thumbnail.png" />
+  <meta property="og:url" content="https://posot-it.github.io/game-trial/life-sim/lab-note-404.html" />
+  <meta property="og:image" content="https://posot-it.github.io/game-trial/life-sim/og-thumbnail.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
 
@@ -28,7 +28,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="LAB NOTE #404 — 이공계 대학원생 인생 시뮬레이션" />
   <meta name="twitter:description" content="랜덤 지도교수 배정부터 새벽 3시 실험 리셋, Reviewer #2 반박까지. 실제 이공계 통계로 살아보는 석·박사 연구 일지 시뮬레이터." />
-  <meta name="twitter:image" content="https://본인도메인주소/og-thumbnail.png" />
+  <meta name="twitter:image" content="https://posot-it.github.io/game-trial/life-sim/og-thumbnail.png" />
 
   <script>
     tailwind.config = {
@@ -98,16 +98,21 @@
           <span class="px-2 py-0.5 bg-ink text-white font-mono text-xs font-bold rounded-sm tracking-tight group-hover:bg-cobalt transition-colors">
             LAB NOTE #404
           </span>
-          <span class="font-serif font-bold text-sm sm:text-base text-ink tracking-tight">
+          <span class="hidden sm:inline font-serif font-bold text-sm sm:text-base text-ink tracking-tight whitespace-nowrap">
             이공계 대학원생 인생 시뮬레이션
           </span>
         </button>
-        <span class="hidden lg:inline-block font-mono text-[11px] text-inkLight border-l border-borderLine pl-3">
+        <span class="hidden 2xl:inline-block font-mono text-[11px] text-inkLight border-l border-borderLine pl-3">
           EMPIRICAL EDITION · DATA: KISTEP · KEDI · NRF BK21 FOUR · NATURE PHD SURVEY
         </span>
       </div>
 
       <div class="flex items-center gap-2">
+        <button onclick="openAtlasModal()"
+          class="text-xs font-medium text-ink hover:text-cobalt bg-paper hover:bg-subtleBg border border-borderLine px-3 py-1.5 rounded transition-colors flex items-center gap-1.5">
+          <span>📖</span>
+          <span><span class="hidden sm:inline">엔딩 도감 </span>(<span id="atlas-count" class="font-mono font-semibold">0</span>/<span id="atlas-total" class="font-mono">0</span>)</span>
+        </button>
         <button onclick="openArchiveModal()"
           class="text-xs font-medium text-ink hover:text-cobalt bg-paper hover:bg-subtleBg border border-borderLine px-3 py-1.5 rounded transition-colors flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-cobalt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -129,6 +134,17 @@
       <!-- 1. 입학 및 실험 프로토콜 초기화 화면 (SETUP SCREEN) -->
       <!-- ======================================================= -->
       <section id="screen-setup" class="max-w-4xl mx-auto fade-in space-y-6">
+        <!-- 이어하기 배너 -->
+        <div id="resume-banner" class="hidden bg-cobalt/5 border border-cobalt/40 rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="font-mono text-[11px] font-bold text-cobalt uppercase">SAVED SESSION FOUND</span>
+            <p id="resume-desc" class="text-xs sm:text-sm text-ink mt-0.5">진행 중이던 연구실 생활이 있어요.</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="discardSave()" class="px-3 py-2 rounded border border-borderLine bg-card hover:bg-subtleBg text-xs font-semibold text-inkMuted">새로 시작</button>
+            <button onclick="resumeSave()" class="px-4 py-2 rounded bg-cobalt hover:bg-cobaltHover text-white text-xs font-semibold">이어하기 →</button>
+          </div>
+        </div>
         <!-- 논문 프리프린트 헤더 -->
         <div class="bg-card border border-borderLine rounded-md p-6 sm:p-7 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderLine pb-2.5">
@@ -279,7 +295,18 @@
             </div>
           </div>
 
-          <!-- 04. 안전 옵션 & 개인 로컬 프로파일 입력 -->
+          <!-- 04. 연구자 특성 -->
+          <div class="space-y-2.5 border-t border-borderLine pt-5">
+            <div class="flex items-center justify-between">
+              <label class="block font-mono text-xs font-semibold text-ink uppercase tracking-wider">
+                04. 나의 연구자 특성 (RESEARCHER TRAIT)
+              </label>
+              <span class="font-mono text-[11px] text-inkLight">하나만 고를 수 있어요</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="trait-group"></div>
+          </div>
+
+          <!-- 05. 안전 옵션 & 개인 로컬 프로파일 입력 -->
           <div class="border-t border-borderLine pt-5 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
             <label class="flex items-center justify-between cursor-pointer bg-paper border border-borderLine rounded p-3.5">
               <div>
@@ -335,6 +362,10 @@
             <div class="border-l border-borderLine pl-3 sm:pl-4 hidden sm:block">
               <span class="block font-mono text-[10px] text-inkLight uppercase">ADVISOR</span>
               <span id="hud-advisor-tag" class="font-mono text-xs px-2 py-0.5 rounded-sm bg-subtleBg border border-borderLine text-ink">실적압박 신임교원</span>
+            </div>
+            <div class="border-l border-borderLine pl-3 sm:pl-4 hidden md:block">
+              <span class="block font-mono text-[10px] text-inkLight uppercase">TRAIT</span>
+              <span id="hud-trait-tag" class="text-xs font-semibold text-ink">-</span>
             </div>
           </div>
 
@@ -394,28 +425,46 @@
                 </div>
               </div>
 
-              <!-- 3. 교수 신뢰도 & 4. 과제 연구비 여유도 (2열 배치) -->
-              <div class="grid grid-cols-2 gap-3 pt-1">
+              <!-- 3. 교수 신뢰도 · 4. 연구비 · 5. 동료 관계 (3열 배치) -->
+              <div class="grid grid-cols-3 gap-3 pt-1">
                 <div class="space-y-1">
                   <div class="flex justify-between text-[11px]">
-                    <span class="text-inkMuted">교수 신뢰도</span>
+                    <span class="text-inkMuted">교수 신뢰</span>
                     <span id="val-trust" class="font-mono font-bold text-ink">55%</span>
                   </div>
                   <div class="w-full h-1.5 bg-subtleBg rounded-sm overflow-hidden">
                     <div id="bar-trust" class="h-full bg-ink transition-all duration-300" style="width: 55%"></div>
                   </div>
                 </div>
-
                 <div class="space-y-1">
                   <div class="flex justify-between text-[11px]">
-                    <span class="text-inkMuted">과제 연구비 여유</span>
+                    <span class="text-inkMuted">연구비</span>
                     <span id="val-grant" class="font-mono font-bold text-amberSig">60%</span>
                   </div>
                   <div class="w-full h-1.5 bg-subtleBg rounded-sm overflow-hidden">
                     <div id="bar-grant" class="h-full bg-amberSig transition-all duration-300" style="width: 60%"></div>
                   </div>
                 </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-inkMuted">동료 관계</span>
+                    <span id="val-social" class="font-mono font-bold text-violet-700">50%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-subtleBg rounded-sm overflow-hidden">
+                    <div id="bar-social" class="h-full bg-violet-600 transition-all duration-300" style="width: 50%"></div>
+                  </div>
+                </div>
               </div>
+              <div id="hud-flags" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <!-- 졸업 요건 체크리스트 -->
+            <div class="bg-card border border-borderLine rounded-md p-4 sm:p-5 shadow-sm space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-ink uppercase">GRADUATION REQUIREMENTS</span>
+                <span id="req-summary" class="font-mono text-[11px] text-inkMuted">0 / 2</span>
+              </div>
+              <ul id="req-list" class="space-y-1.5 text-xs"></ul>
             </div>
 
             <!-- 실시간 누적 기회비용 트래커 (NRF BK21 vs 대기업 취업 동기) -->
@@ -483,7 +532,7 @@
             </div>
 
             <!-- 로그 스크롤 컨테이너 -->
-            <div id="eln-log" class="h-[340px] sm:h-[385px] overflow-y-auto space-y-3 pr-1">
+            <div id="eln-log" class="h-[300px] sm:h-[360px] overflow-y-auto space-y-3 pr-1">
               <!-- JS로 학기별 사건, 통계 팩트, 논문 리뷰 로그가 쌓임 -->
             </div>
 
@@ -496,39 +545,52 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button type="button" onclick="stepSemester('RESEARCH')"
-                  class="text-left p-3 rounded border border-borderLine bg-paper hover:border-cobalt hover:bg-cobalt/5 transition-all">
-                  <div class="flex items-center justify-between">
+                  class="action-btn text-left p-3 rounded border border-borderLine bg-paper hover:border-cobalt hover:bg-cobalt/5 transition-all">
+                  <div class="flex items-center justify-between gap-2">
                     <span class="text-xs sm:text-sm font-bold text-ink">1. 실험·모델링 코어 연구</span>
-                    <span class="font-mono text-[10px] text-cobalt font-bold">진척도 ↑↑</span>
+                    <span class="font-mono text-[10px] text-cobalt font-bold shrink-0">진척도 ↑↑</span>
                   </div>
                   <p class="text-[11px] text-inkMuted mt-0.5">데이터 대폭 축적 / 멘탈 및 연구비 소모</p>
                 </button>
-
                 <button type="button" id="btn-submit-paper" onclick="openJournalSelectModal()"
-                  class="text-left p-3 rounded border border-borderLine bg-paper hover:border-emeraldSig hover:bg-emeraldSig/5 transition-all">
-                  <div class="flex items-center justify-between">
+                  class="action-btn text-left p-3 rounded border border-borderLine bg-paper hover:border-emeraldSig hover:bg-emeraldSig/5 transition-all">
+                  <div class="flex items-center justify-between gap-2">
                     <span class="text-xs sm:text-sm font-bold text-ink">2. 저널 논문 투고 (Peer Review)</span>
-                    <span class="font-mono text-[10px] text-emeraldSig font-bold">진척도 55%↑</span>
+                    <span class="font-mono text-[10px] text-emeraldSig font-bold shrink-0">진척도 55%↑</span>
                   </div>
                   <p class="text-[11px] text-inkMuted mt-0.5">저널 티어 선택 후 심사위원 3인 리뷰 돌입</p>
                 </button>
-
                 <button type="button" onclick="stepSemester('PROJECT')"
-                  class="text-left p-3 rounded border border-borderLine bg-paper hover:border-amberSig hover:bg-amberSig/5 transition-all">
-                  <div class="flex items-center justify-between">
+                  class="action-btn text-left p-3 rounded border border-borderLine bg-paper hover:border-amberSig hover:bg-amberSig/5 transition-all">
+                  <div class="flex items-center justify-between gap-2">
                     <span class="text-xs sm:text-sm font-bold text-ink">3. 국책·산학 과제 및 행정</span>
-                    <span class="font-mono text-[10px] text-amberSig font-bold">인건비·신뢰 ↑</span>
+                    <span class="font-mono text-[10px] text-amberSig font-bold shrink-0">인건비·신뢰 ↑</span>
                   </div>
                   <p class="text-[11px] text-inkMuted mt-0.5">과제 참여율 상향(인건비↑) & 연구비 확보</p>
                 </button>
-
                 <button type="button" onclick="stepSemester('REST')"
-                  class="text-left p-3 rounded border border-borderLine bg-paper hover:border-ink hover:bg-subtleBg transition-all">
-                  <div class="flex items-center justify-between">
+                  class="action-btn text-left p-3 rounded border border-borderLine bg-paper hover:border-ink hover:bg-ink/5 transition-all">
+                  <div class="flex items-center justify-between gap-2">
                     <span class="text-xs sm:text-sm font-bold text-ink">4. 휴식 및 멘탈 회복</span>
-                    <span class="font-mono text-[10px] text-emeraldSig font-bold">멘탈 ↑↑</span>
+                    <span class="font-mono text-[10px] text-emeraldSig font-bold shrink-0">멘탈 ↑↑</span>
                   </div>
                   <p class="text-[11px] text-inkMuted mt-0.5">번아웃 회복 / 교수 성향에 따라 신뢰 소폭 하락</p>
+                </button>
+                <button type="button" onclick="stepSemester('CONF')"
+                  class="action-btn text-left p-3 rounded border border-borderLine bg-paper hover:border-violet-600 hover:bg-violet-600/5 transition-all">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm font-bold text-ink">5. 학회 발표·공동연구 네트워킹</span>
+                    <span class="font-mono text-[10px] text-violet-700 font-bold shrink-0">관계·신뢰 ↑</span>
+                  </div>
+                  <p class="text-[11px] text-inkMuted mt-0.5">포스터·구두 발표, 다른 연구실과 협업 / 연구비 소모</p>
+                </button>
+                <button type="button" onclick="stepSemester('CAREER')"
+                  class="action-btn text-left p-3 rounded border border-borderLine bg-paper hover:border-inkLight hover:bg-inkLight/5 transition-all">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm font-bold text-ink">6. 인턴·취업 준비 (몰래)</span>
+                    <span class="font-mono text-[10px] text-inkMuted font-bold shrink-0">진로 준비 ↑</span>
+                  </div>
+                  <p class="text-[11px] text-inkMuted mt-0.5">코딩테스트·인턴·자격증 / 교수 신뢰 하락 위험</p>
                 </button>
               </div>
             </div>
@@ -565,6 +627,16 @@
             </div>
           </div>
 
+          <!-- 엔딩 도감 배너 -->
+          <div id="end-ending-banner" class="flex flex-wrap items-center justify-between gap-2 bg-ink text-white rounded px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[11px] font-bold text-white/70">ENDING</span>
+              <span id="end-ending-no" class="font-mono text-xs font-bold">#01</span>
+              <span id="end-ending-name" class="text-sm font-bold">엔딩 이름</span>
+            </div>
+            <span id="end-ending-new" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 rounded-sm bg-amber-400 text-ink">NEW · 도감에 등록됨</span>
+          </div>
+
           <!-- 서사 총평 -->
           <div class="bg-paper border border-borderLine rounded p-4 sm:p-5 space-y-1.5">
             <div class="font-mono text-[11px] font-bold text-inkMuted uppercase">ABSTRACT · 연구실 궤적 요약</div>
@@ -589,6 +661,12 @@
               <span class="block font-mono text-[10px] text-inkLight">10년 누적소득 손익분기</span>
               <span id="end-stat-breakeven" class="font-mono text-sm sm:text-base font-bold text-emeraldSig mt-1 block">졸업 후 4.2년 차</span>
             </div>
+          </div>
+
+          <!-- 출판 목록 -->
+          <div id="end-pubs-box" class="space-y-2">
+            <h3 class="font-mono text-xs font-bold text-ink uppercase">SELECTED PUBLICATIONS · 1저자 논문 목록</h3>
+            <ol id="end-pubs-list" class="space-y-1.5 text-xs"></ol>
           </div>
 
           <!-- 실증 통계 벤치마킹 섹션 (KISTEP / KEDI / Nature PhD Survey 인용) -->
@@ -900,6 +978,43 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- 모달 5: 선택형 사건 (돌발 사건 · 자격시험 · 학위논문 심사 공용) -->
+  <!-- ========================================================= -->
+  <div id="choice-modal" class="hidden fixed inset-0 z-50 bg-ink/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-ink rounded-md w-full max-w-lg p-5 sm:p-6 space-y-4 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-borderLine pb-2.5 gap-2">
+        <span id="ch-badge" class="font-mono text-xs font-bold px-2 py-0.5 bg-ink text-white rounded-sm">LAB INCIDENT</span>
+        <span id="ch-sem" class="font-mono text-xs text-inkLight">M1-1</span>
+      </div>
+      <div class="space-y-2">
+        <h3 id="ch-title" class="font-serif text-lg sm:text-xl font-bold text-ink leading-snug">사건 제목</h3>
+        <p id="ch-desc" class="text-xs sm:text-sm text-inkMuted leading-relaxed">사건 설명</p>
+      </div>
+      <div id="ch-choices" class="space-y-2"></div>
+      <div id="ch-result" class="hidden space-y-3">
+        <div id="ch-result-box" class="p-3 rounded border text-xs sm:text-sm leading-relaxed"></div>
+        <button id="ch-continue" class="w-full py-2.5 rounded bg-cobalt hover:bg-cobaltHover text-white text-sm font-semibold">계속하기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 모달 6: 엔딩 도감 -->
+  <!-- ========================================================= -->
+  <div id="atlas-modal" class="hidden fixed inset-0 z-50 bg-ink/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-card border border-borderLine rounded-md w-full max-w-2xl max-h-[84vh] flex flex-col overflow-hidden shadow-2xl fade-in">
+      <div class="px-5 py-4 border-b border-borderLine flex items-center justify-between bg-paper">
+        <div>
+          <h3 class="font-serif text-base font-bold text-ink">엔딩 도감 (Ending Atlas)</h3>
+          <p class="text-xs text-inkMuted">이 브라우저에서 본 엔딩이 모여요. 잠긴 엔딩은 힌트를 보고 도전해 보세요.</p>
+        </div>
+        <button onclick="closeAtlasModal()" class="text-inkMuted hover:text-ink p-1.5">✕</button>
+      </div>
+      <div id="atlas-list" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-grow bg-paper/50"></div>
+    </div>
+  </div>
+
   <!-- 토스트 알림 -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
     <div id="toast-msg" class="bg-ink text-white text-xs sm:text-sm px-4 py-2.5 rounded shadow-lg font-medium">
@@ -1113,47 +1228,320 @@
       }
     };
 
-    // 전역 시뮬레이션 상태
-    let sim = {
-      setup: {
-        degree: 'MS',
-        major: 'CHEM',
-        advisor: 'RANDOM',
-        safetyMode: false,
-        userMeta: ''
+    // ---------------------------------------------------------
+    // 전공별 추가 사건 · 논문 제목 풀
+    // ---------------------------------------------------------
+    const MAJOR_EXTRA = {
+      CHEM: {
+        paperTitles: [
+          '단원자 Ni-N4 촉매의 CO2 전기환원 선택성 제어',
+          '리튬금속 음극 계면 안정화를 위한 불소계 전해질 첨가제',
+          '가시광 광촉매 기반 비대칭 C–H 활성화 반응',
+          '고엔트로피 산화물 촉매의 산소 발생 반응 메커니즘 규명',
+          '전고체 전지용 황화물 전해질의 수분 안정성 개선'
+        ],
+        events: [
+          { type: 'FAIL', title: '후드 안 반응 플라스크 수분 오염 · 반응 실패', desc: '건조가 덜 된 용매 탓에 금속 시약이 모두 분해되었습니다. 글러브박스 예약부터 다시 잡습니다.', prog: -3, mental: -9, trust: -1, grant: -3, safeAlt: '반응 전 칼 피셔 수분 측정을 습관화해 실패를 미리 막았습니다.' },
+          { type: 'SUCCESS', title: '촉매 장기 안정성 1,000시간 테스트 통과', desc: '활성 저하 없이 1,000시간을 버텼습니다. 교수님이 랩미팅에서 처음으로 "좋네"라고 말했습니다.', prog: 14, mental: 7, trust: 9, grant: 1 },
+          {
+            id: 'CHEM_NMR', title: 'NMR 예약표에 남은 슬롯은 새벽 4시뿐', desc: '논문 마감 전에 핵심 시료의 2D-NMR을 꼭 찍어야 합니다. 이번 주 남은 자리는 새벽 4시 한 칸.',
+            choices: [
+              { label: '새벽 4시에 측정한다', hint: '진척 ↑ · 멘탈 ↓', fx: { prog: 8, mental: -9 }, log: '졸린 눈으로 샘플을 넣었지만 스펙트럼은 완벽했습니다.' },
+              { label: '다음 주로 미룬다', hint: '체력 보존 · 신뢰 소폭 ↓', fx: { prog: 2, mental: 3, trust: -3 }, log: '교수님이 "그 데이터 언제 나와?"라고 두 번 물었습니다.' },
+              { label: '옆 연구실 선배에게 낮 슬롯을 부탁한다', hint: '관계 40↑ 필요', need: { social: 40 }, fx: { prog: 7, social: -4, mental: 2 }, log: '선배가 슬롯을 양보해 줬습니다. 대신 커피 한 달 쿠폰을 빚졌습니다.' }
+            ]
+          }
+        ]
       },
-      activeMajor: null,
-      activeAdvisor: null,
-      labName: '',
-      isPivotedAI: false,
-      maxSemesters: 4,
-      currentSem: 1,
-      progress: 15,
-      mental: 85,
-      trust: 55,
-      grant: 60,
-      monthlyStipend: 120,
-      cumStipendMan: 0,
-      cumBsIncomeMan: 0,
-      papers: [], // { tier, ifScore, title }
-      citations: 0,
-      trajectory: [], // { sem, progress, mental, marker }
-      isPaused: false,
-      speed: 1,
-      autoAdvance: false,
-      timer: null,
-      triggeredCheckpoints: new Set(),
-      pivotOffered: false,
-      labNotes: [],
-      pendingReview: null,
-      finalReport: null,
-      cohort: []
+      SEMI: {
+        paperTitles: [
+          '3nm급 GAA 나노시트 트랜지스터의 계면 트랩 저감 공정',
+          '강유전체 HfZrO 박막 기반 저전력 FeFET 메모리',
+          'HBM 하이브리드 본딩 계면의 열-기계적 신뢰성 분석',
+          '2차원 MoS2 채널 소자의 접촉 저항 개선',
+          '극자외선(EUV) 레지스트 패턴 붕괴 억제 공정'
+        ],
+        events: [
+          { type: 'FAIL', title: '포토마스크 정렬 오차 0.5μm · 전 로트 재작업', desc: '노광 단계에서 정렬이 어긋났습니다. 2주 치 공정이 처음으로 돌아갑니다.', prog: -4, mental: -10, trust: -2, grant: -4, safeAlt: '정렬 마크 검사를 한 번 더 해서 어긋남을 노광 전에 잡았습니다.' },
+          { type: 'SUCCESS', title: '메모리 소자 내구성 10⁹ 사이클 달성', desc: '목표였던 내구성을 넘었습니다. 산학 과제 담당 엔지니어가 다음 과제도 같이 하자고 연락해 왔습니다.', prog: 15, mental: 6, trust: 10, grant: 7 },
+          {
+            id: 'SEMI_REPORT', title: '산학 과제 중간보고 D-1, 수치가 목표에 3% 모자란다', desc: '대기업 과제 담당자에게 내일 결과를 보고해야 합니다. 측정값이 목표보다 살짝 낮습니다.',
+            choices: [
+              { label: '있는 그대로 보고하고 개선 계획을 낸다', hint: '신뢰 ↑ · 연구비 ↓', fx: { trust: 4, grant: -6, mental: -2 }, log: '담당자가 "솔직해서 좋다"며 마감을 한 달 미뤄 줬습니다.' },
+              { label: '측정 조건을 유리하게 "최적화"해서 보고한다', hint: '당장은 이득…?', fx: { grant: 8, trust: 4 }, flag: 'integrity', log: '숫자는 목표를 넘겼습니다. 마음 한구석이 찜찜합니다.' },
+              { label: '밤샘으로 추가 측정을 돌린다', hint: '진척 ↑ · 멘탈 ↓↓', fx: { prog: 5, mental: -12, grant: 4 }, log: '새벽 5시, 진짜로 목표치를 넘긴 소자가 하나 나왔습니다.' }
+            ]
+          }
+        ]
+      },
+      AI: {
+        paperTitles: [
+          '희소 전문가 혼합(MoE) 언어모델의 추론 효율 향상',
+          '확산 모델 기반 3D 장면 생성의 일관성 개선',
+          '소량 데이터 로봇 조작을 위한 비전-언어-행동 모델',
+          '장문 맥락에서의 검색 증강 추론 평가 벤치마크',
+          '저정밀 양자화 학습의 수렴 안정성 분석'
+        ],
+        events: [
+          { type: 'FAIL', title: '리뷰 대응용 베이스라인 12개 재현 지옥', desc: '공개 코드가 돌아가지 않는 베이스라인이 절반입니다. 논문 수치를 맞추느라 일주일이 사라졌습니다.', prog: -2, mental: -9, trust: 0, grant: -2, safeAlt: '공식 체크포인트를 쓰는 베이스라인만 골라 시간을 아꼈습니다.' },
+          { type: 'SUCCESS', title: 'arXiv 공개 하루 만에 SNS 화제', desc: '그림 한 장이 퍼지며 GitHub 별이 1,000개를 넘었습니다. 빅테크 리서처에게 메일이 왔습니다.', prog: 10, mental: 9, trust: 8, grant: 3, social: 6 },
+          {
+            id: 'AI_SCOOP', title: '같은 아이디어의 논문이 arXiv에 먼저 올라왔다 (Scooped!)', desc: '석 달 동안 준비한 방법과 거의 똑같은 논문이 오늘 아침 공개되었습니다.',
+            choices: [
+              { label: '차별점을 찾아 방향을 튼다', hint: '진척 ↓ · 신뢰 ↑', fx: { prog: -6, mental: -6, trust: 4 }, log: '데이터 효율이라는 새 각도를 찾았습니다. 오히려 논문이 더 단단해졌습니다.' },
+              { label: '일단 빠르게 투고한다', hint: '운에 맡기기', chance: 0.45, fx: { prog: 6, mental: -2 }, log: '동시 연구(concurrent work)로 인정받아 그대로 진행할 수 있었습니다.', fail: { fx: { prog: -10, mental: -10, trust: -4 }, log: '리뷰어가 "새로움이 없다"며 선행 논문을 그대로 인용했습니다.' } },
+              { label: '저자에게 연락해 공동연구를 제안한다', hint: '관계 ↑', fx: { social: 10, prog: 4, mental: 2 }, log: '상대 연구실도 반가워했습니다. 공동 후속 연구가 시작됩니다.' }
+            ]
+          }
+        ]
+      },
+      AI4SCI: {
+        paperTitles: [
+          '그래프 신경망 기반 유기 반도체 분자 역설계',
+          '자율 실험실(Self-driving Lab)과 능동학습의 결합',
+          '공정 로그 기반 반도체 수율 예측 파운데이션 모델',
+          '물리 제약 신경망(PINN)을 이용한 전해질 확산 계수 예측',
+          '소량 실험 데이터를 위한 베이지안 최적화 프레임워크'
+        ],
+        events: [
+          { type: 'FAIL', title: '실험팀 데이터 전달 3주 지연', desc: '모델은 준비됐는데 학습할 데이터가 오지 않습니다. 시뮬레이션 데이터로 버팁니다.', prog: -2, mental: -6, trust: 0, grant: -1, safeAlt: '공개 데이터셋으로 사전학습을 먼저 해 두어 시간을 벌었습니다.' },
+          { type: 'SUCCESS', title: '자율 실험 로봇 파이프라인 첫 가동', desc: '모델이 고른 조건으로 로봇이 밤새 실험을 돌렸습니다. 아침에 데이터 48개가 쌓여 있었습니다.', prog: 16, mental: 7, trust: 10, grant: 5 },
+          {
+            id: 'A4S_AUTHOR', title: '실험팀과 모델링팀, 1저자는 누구?', desc: '공동 논문 초안이 거의 끝났습니다. 실험을 한 옆 연구실 학생도 1저자를 원합니다.',
+            choices: [
+              { label: '1저자를 양보하고 교신 쪽 신뢰를 얻는다', hint: '관계 ↑↑ · 진척 ↓', fx: { social: 12, trust: 2, prog: -4 }, log: '상대 연구실과 끈끈한 관계가 생겼습니다. 다음 논문은 내가 1저자를 맡기로 했습니다.' },
+              { label: '모델이 핵심이라고 끝까지 주장한다', hint: '진척 ↑ · 관계 ↓↓', fx: { prog: 4, social: -12, mental: -4 }, log: '1저자는 지켰지만 복도에서 마주치면 어색합니다.' },
+              { label: '공동 1저자로 협상한다', hint: '관계가 높을수록 유리', chance: 'social', fx: { prog: 3, social: 4 }, log: '두 사람 모두 공동 1저자로 올라갔습니다. 모두가 만족했습니다.', fail: { fx: { social: -6, mental: -6 }, log: '협상이 길어지며 논문 제출이 한 달 늦어졌습니다.' } }
+            ]
+          }
+        ]
+      }
     };
+    Object.keys(MAJOR_EXTRA).forEach(k => {
+      MAJOR_DB[k].paperTitles = MAJOR_EXTRA[k].paperTitles;
+      MAJOR_DB[k].events = MAJOR_DB[k].events.concat(MAJOR_EXTRA[k].events);
+    });
+
+    // ---------------------------------------------------------
+    // 공통 사건 (모든 전공) — choices가 있으면 선택형
+    // ---------------------------------------------------------
+    const COMMON_EVENTS = [
+      {
+        id: 'ROAST', title: '랩미팅에서 교수님의 공개 지적', desc: '"이 그래프로 뭘 말하고 싶은 거야?" 연구실 전원이 조용해졌습니다.',
+        choices: [
+          { label: '수긍하고 밤새 다시 정리한다', hint: '신뢰 ↑ · 멘탈 ↓', fx: { prog: 6, mental: -8, trust: 6 }, log: '다음 날 아침, 교수님 메일함에 깔끔한 그림 3장이 들어갔습니다.' },
+          { label: '데이터를 근거로 정중히 반박한다', hint: '신뢰가 높을수록 유리', chance: 'trust', fx: { trust: 8, prog: 3 }, log: '"음, 그렇게 볼 수도 있겠네." 교수님이 고개를 끄덕였습니다.', fail: { fx: { trust: -8, mental: -6 }, log: '분위기가 더 싸늘해졌습니다. 한 주 내내 눈치를 봤습니다.' } },
+          { label: '회의 후 선배에게 조언을 구한다', hint: '관계 ↑', fx: { social: 6, prog: 3, mental: -2 }, log: '선배가 "교수님은 결론부터 듣고 싶어 하셔"라고 알려 줬습니다.' }
+        ]
+      },
+      {
+        id: 'SENIOR_COAUTHOR', cond: s => s.currentSem >= 2, title: '선배의 제안: "네 데이터, 내 논문에 같이 넣자"', desc: '졸업을 앞둔 선배가 공동 1저자로 넣어 주겠다며 내 데이터를 쓰고 싶어 합니다.',
+        choices: [
+          { label: '수락한다 (공동 1저자 논문 확보)', hint: '논문 +1(공동) · 진척 ↓', fx: { prog: -12, social: 10 }, coPaper: true, log: '선배 논문이 Tier 2 저널에 실렸습니다. 공동 1저자 실적이 하나 생겼습니다.' },
+          { label: '정중히 거절하고 내 논문에 아낀다', hint: '진척 ↑ · 관계 ↓', fx: { prog: 4, social: -8 }, log: '선배는 웃었지만 조금 서운해 보였습니다.' }
+        ]
+      },
+      {
+        id: 'MENTOR', cond: s => s.currentSem >= 3, title: '신입생 사수로 배정되었다', desc: '이번 학기에 들어온 신입생이 내 옆자리에 앉습니다. 장비 사용법부터 알려 줘야 합니다.',
+        choices: [
+          { label: '꼼꼼하게 가르친다', hint: '관계 ↑↑ · 이후 연구 보너스', fx: { social: 10, prog: -5, mental: -4 }, flag: 'mentor', log: '몇 달 뒤, 후배가 내 실험의 반복 측정을 맡아 주기 시작했습니다.' },
+          { label: '최소한만 알려 준다', hint: '시간 절약 · 관계 ↓', fx: { social: -4, prog: 2 }, log: '후배는 대부분을 유튜브로 배웠습니다.' }
+        ]
+      },
+      {
+        id: 'SABBATICAL', cond: s => s.currentSem >= 3, title: '교수님의 1년 안식년 통보', desc: '"내년엔 미국에 가 있을 거야. 화상으로 보자." 지도교수가 1년간 자리를 비웁니다.',
+        choices: [
+          { label: '원격 지도를 받으며 자율 연구', hint: '멘탈 ↑ · 신뢰 ↓', fx: { prog: 4, trust: -4, mental: 8 }, log: '아무도 출근 시간을 묻지 않는 1년이 시작되었습니다.' },
+          { label: '학과 다른 교수님께 공동 지도를 부탁', hint: '관계·신뢰 ↑ · 멘탈 ↓', fx: { social: 6, trust: 4, mental: -4 }, log: '두 교수님의 피드백이 겹치며 바빠졌지만 시야가 넓어졌습니다.' }
+        ]
+      },
+      {
+        id: 'SPONSOR', cond: s => s.currentSem >= 2 && !s.flags.sponsored, title: '대기업 산학 장학생 제안', desc: '졸업 후 입사를 조건으로 매달 장학금을 주겠다는 제안이 왔습니다.',
+        choices: [
+          { label: '수락한다', hint: '인건비 ↑ · 진로 확정', fx: { grant: 10 }, stipend: 30, career: 1, flag: 'sponsored', log: '월 인건비가 30만 원 올랐습니다. 졸업 후 갈 곳이 정해졌습니다.' },
+          { label: '거절하고 가능성을 열어 둔다', hint: '신뢰 소폭 ↑', fx: { trust: 3 }, log: '"학계도 생각해 보자." 교수님이 반가워했습니다.' }
+        ]
+      },
+      {
+        id: 'ORAL', cond: s => s.currentSem >= 3, title: '해외 학회 구두 발표 기회', desc: '초록이 구두 발표(Oral)로 뽑혔습니다. 500명 앞에서 영어로 15분 발표해야 합니다.',
+        choices: [
+          { label: '도전한다', hint: '관계가 높을수록 유리', chance: 'social', fx: { social: 12, trust: 6 }, citations: 10, log: '발표 후 질문이 쏟아졌고, 세 연구실에서 공동연구 메일이 왔습니다.', fail: { fx: { mental: -10, trust: -2 }, log: '질문을 하나도 못 알아들었습니다. 호텔에서 혼자 울었습니다.' } },
+          { label: '포스터 발표로 바꾼다', hint: '안전 · 관계 ↑', fx: { social: 5, mental: -1 }, log: '포스터 앞에서 차분히 설명하며 명함 10장을 받았습니다.' },
+          { label: '포기하고 실험에 집중한다', hint: '진척 ↑ · 관계 ↓', fx: { prog: 6, social: -3 }, log: '학회 대신 실험실에서 데이터를 쌓았습니다.' }
+        ]
+      },
+      {
+        id: 'HOLIDAY', title: '명절 가족 모임: "그래서 언제 졸업하니?"', desc: '친척 어른들이 모두 모였습니다. 사촌은 벌써 과장이 되었다고 합니다.',
+        choices: [
+          { label: '웃으며 넘긴다', hint: '멘탈 ↓', fx: { mental: -5 }, log: '"곧이요"라고 다섯 번 말했습니다.' },
+          { label: '내 연구를 30분 동안 설명한다', hint: '멘탈 ↑', fx: { mental: 4 }, log: '할머니가 "우리 손주 박사님"이라며 용돈을 주셨습니다.' },
+          { label: '명절에도 연구실에 출근한다', hint: '진척 ↑ · 멘탈 ↓', fx: { prog: 5, mental: -8 }, log: '텅 빈 연구실에서 장비를 독차지했습니다. 조금 외로웠습니다.' }
+        ]
+      },
+      {
+        id: 'AUDIT', title: '연구비 정산 감사: 영수증 12장 누락', desc: '행정실에서 연락이 왔습니다. 작년 시약 구매 증빙이 비어 있습니다.',
+        choices: [
+          { label: '밤새 증빙을 찾아 맞춘다', hint: '신뢰 ↑ · 멘탈 ↓', fx: { mental: -8, trust: 4 }, log: '메일함 3년 치를 뒤져 모두 찾아냈습니다.' },
+          { label: '행정실 선생님께 도움을 청한다', hint: '관계 40↑ 필요', need: { social: 40 }, fx: { social: -2, trust: 2 }, log: '평소 인사를 잘한 덕분에 선생님이 방법을 알려 주셨습니다.' },
+          { label: '모른 척 넘어간다', hint: '운에 맡기기', chance: 0.5, fx: {}, log: '다행히 다시 연락이 오지 않았습니다.', fail: { fx: { grant: -15, trust: -10 }, log: '연구비 일부가 환수되었습니다. 교수님 표정이 굳었습니다.' } }
+        ]
+      },
+      {
+        id: 'TEMPTATION', cond: s => s.currentSem >= 2 && s.progress < 75, title: '재현이 안 되는 데이터 3개. 빼면 그래프가 예뻐진다', desc: '측정값 세 개만 이상치로 처리하면 결론이 깔끔해집니다. 아무도 모를 수도 있습니다.',
+        choices: [
+          { label: '정직하게 원인을 분석한다', hint: '진척 ↓ · 신뢰 ↑', fx: { prog: -6, mental: -5, trust: 5 }, log: '원인은 온도 센서 고장이었습니다. 논문 방법 섹션이 한 줄 더 단단해졌습니다.' },
+          { label: '이상치로 처리하고 뺀다', hint: '진척 ↑↑ …', fx: { prog: 12 }, flag: 'integrity', log: '그래프가 아름다워졌습니다. 이 결정은 기록에 남습니다.' }
+        ]
+      },
+      {
+        id: 'COUNSEL', repeat: true, cond: s => s.mental < 45, title: '학생상담센터 안내 메일', desc: '"대학원생 마음건강 무료 상담" 메일이 왔습니다. 요즘 잠을 거의 못 잤습니다.',
+        choices: [
+          { label: '상담을 예약한다', hint: '멘탈 ↑↑', fx: { mental: 16, prog: -2 }, log: '처음으로 누군가에게 연구실 이야기를 털어놓았습니다. 숨이 조금 쉬어졌습니다.' },
+          { label: '괜찮다고 넘긴다', hint: '멘탈 ↓', fx: { mental: -4 }, log: '메일을 보관함으로 옮겼습니다.' }
+        ]
+      },
+      {
+        id: 'KAKAO', repeat: true, cond: s => ['MICRO', 'ROOKIE'].includes(s.activeAdvisor.id), title: '새벽 2시, 교수님 카톡: "자니?"', desc: '"내일 아침 9시까지 그 데이터 정리해서 보내 줘."',
+        choices: [
+          { label: '바로 답장하고 작업한다', hint: '신뢰 ↑ · 멘탈 ↓', fx: { trust: 6, mental: -8 }, log: '새벽 4시 반, 파일을 보내고 쓰러졌습니다.' },
+          { label: '아침에 답장한다', hint: '멘탈 보존 · 신뢰 ↓', fx: { trust: -3, mental: 2 }, log: '"죄송합니다, 지금 봤습니다!" 오전 7시에 답장했습니다.' }
+        ]
+      },
+      {
+        id: 'PROF_MOVE', cond: s => s.currentSem >= 3 && s.currentSem <= s.maxSemesters - 2, title: '교수님이 다른 대학으로 옮긴다', desc: '지도교수가 서울의 다른 대학으로 이직합니다. 함께 갈 학생을 묻습니다.',
+        choices: [
+          { label: '따라간다', hint: '신뢰·연구비 ↑ · 진척 ↓', fx: { prog: -8, mental: -6, grant: 15, trust: 10, social: -6 }, log: '장비를 트럭에 싣고 이사했습니다. 새 연구실은 넓었습니다.' },
+          { label: '남아서 새 지도교수에게 옮긴다', hint: '신뢰 초기화 · 관계 ↑', fx: { social: 5 }, resetTrust: 45, log: '새 지도교수와 첫 면담을 했습니다. 다시 처음부터 신뢰를 쌓아야 합니다.' }
+        ]
+      },
+      {
+        id: 'SCOUT', cond: s => s.setup.degree === 'PHD' && s.currentSem >= 7 && s.careerPrep >= 1, title: '스타트업 CTO 제안: "학위 없어도 지금 와 주세요"', desc: '학회에서 만난 창업자가 연봉 1억과 지분을 제안했습니다. 졸업까지는 아직 몇 학기 남았습니다.',
+        choices: [
+          { label: '수락하고 연구실을 떠난다', hint: '즉시 엔딩', end: 'SCOUTED', fx: {}, log: '교수님께 인사를 드리고 짐을 쌌습니다. 새 명함에는 CTO라고 적혀 있습니다.' },
+          { label: '졸업부터 하겠다고 답한다', hint: '신뢰 ↑', fx: { trust: 5, mental: -3 }, log: '"졸업하면 꼭 연락 주세요." 창업자가 명함을 남겼습니다.', career: 1 }
+        ]
+      },
+      {
+        id: 'DINNER', title: '논문 마감 전날, 연구실 회식', desc: '교수님이 갑자기 회식을 잡았습니다. 마감은 내일 오후 6시입니다.',
+        choices: [
+          { label: '참석한다', hint: '관계 ↑ · 진척 ↓', fx: { social: 8, prog: -3, trust: 2 }, log: '2차까지 가서 선배들의 졸업 비법을 들었습니다.' },
+          { label: '양해를 구하고 마감에 집중한다', hint: '진척 ↑ · 관계 ↓', fx: { social: -4, prog: 4 }, log: '혼자 남은 연구실에서 원고를 다듬었습니다.' }
+        ]
+      },
+      {
+        id: 'EQUIP_BLAME', title: '공용 장비 고장, 마지막 사용자는 나', desc: '수억 원짜리 분석 장비가 아침부터 켜지지 않습니다. 사용 기록 마지막 줄에 내 이름이 있습니다.',
+        choices: [
+          { label: '솔직히 보고한다', hint: '신뢰 ↑ · 연구비 ↓', fx: { trust: 3, grant: -8, mental: -4 }, log: '원인은 노후 부품이었습니다. 정직하게 말한 덕분에 오히려 신뢰를 얻었습니다.' },
+          { label: '업체 AS를 직접 불러 해결한다', hint: '신뢰 ↑↑ · 연구비 ↓↓', fx: { grant: -12, trust: 6, mental: -6 }, log: '하루 만에 장비가 살아났습니다. 연구실 장비 담당이 되었습니다.' },
+          { label: '조용히 모른 척한다', hint: '운에 맡기기', chance: 0.5, fx: {}, log: '다른 사람이 먼저 AS를 불렀습니다. 아무 일도 없었습니다.', fail: { fx: { trust: -15, social: -10 }, log: 'CCTV 기록으로 들통났습니다. 연구실 분위기가 얼어붙었습니다.' } }
+        ]
+      },
+      // 선택지 없는 공통 사건
+      { id: 'MOVE', repeat: true, type: 'INFO', title: '연구실 이사 · 3일간 짐 싸기', desc: '건물 리모델링으로 연구실을 옮겼습니다. 버리지 못한 10년 치 시료가 나왔습니다.', prog: -3, mental: -4, social: 3 },
+      { id: 'NOBEL', repeat: true, type: 'INFO', title: '노벨상 발표 날, 연구실이 잠시 들뜸', desc: '수상자가 내 분야와 가까운 사람입니다. 모두가 "우리도 언젠가"라고 말했습니다.', mental: 5 },
+      { id: 'BLACKOUT', repeat: true, type: 'FAIL', title: '서버실 정전으로 데이터 일부 유실', desc: '백업하지 않은 2주 치 원본 데이터가 사라졌습니다.', prog: -4, mental: -6, safeAlt: '자동 백업 덕분에 데이터를 모두 살렸습니다.' },
+      { id: 'SPORTS', repeat: true, type: 'INFO', title: '학과 체육대회 우승', desc: '연구실 대항 족구에서 우승했습니다. 상품은 치킨 10마리였습니다.', social: 6, mental: 4 },
+      { id: 'BDAY', repeat: true, type: 'INFO', title: '교수님 생신 롤링페이퍼', desc: '연구실 모두가 한 줄씩 적었습니다. 교수님이 의외로 감동했습니다.', social: 3, trust: 2 }
+    ];
+
+    // ---------------------------------------------------------
+    // 연구자 특성
+    // ---------------------------------------------------------
+    const TRAITS = {
+      NIGHT: { id: 'NIGHT', name: '🦉 야행성 실험러', desc: '연구 진척 +3 · 휴식 효율 -4' },
+      SOCIAL: { id: 'SOCIAL', name: '🤝 연구실 인싸', desc: '관계 70에서 시작 · 학회 효과 1.5배' },
+      CODER: { id: 'CODER', name: '💻 코딩 능력자', desc: 'AI 트랙 보너스 2배 · 피벗 성공률 ↑' },
+      STEEL: { id: 'STEEL', name: '🧱 강철 멘탈', desc: '매 학기 멘탈 소모 -3' },
+      READER: { id: 'READER', name: '📚 문헌 덕후', desc: 'Rebuttal·자격시험 성공률 +15%' }
+    };
+
+    // ---------------------------------------------------------
+    // 엔딩 도감
+    // ---------------------------------------------------------
+    const ENDINGS = [
+      { id: 'MS_RND', name: '석사 · 대기업 R&D 연구원', hint: '가장 많은 석사가 걷는 길' },
+      { id: 'MS_AI', name: '석사 · AI 융합 기업 연구원', hint: 'AI 트랙을 탄 석사' },
+      { id: 'MS_STARTUP', name: '석사 · 스타트업 초기 멤버', hint: '관계와 취업 준비를 함께 쌓은 석사' },
+      { id: 'MS_ABROAD', name: '석사 우등 · 해외 박사 장학생', hint: '석사 동안 1저자 논문 2편 이상' },
+      { id: 'MS_ABD', name: '석사 수료 · 졸업장 없는 졸업', hint: '연장해도 졸업 요건을 못 채우면' },
+      { id: 'PHD_CORP', name: '박사 · 글로벌 대기업 책임연구원', hint: '가장 많은 박사가 걷는 길' },
+      { id: 'PHD_AI4SCI', name: '박사 · AI4Science 수석연구원', hint: 'AI 융합 트랙의 박사' },
+      { id: 'PHD_PROF', name: '박사 · 교수 임용', hint: '1저자 3편 이상, IF 합 25 이상, 높은 신뢰' },
+      { id: 'PHD_CTO', name: '박사 · 딥테크 창업 CTO', hint: '박사 + 높은 관계 + 꾸준한 진로 준비' },
+      { id: 'PHD_POSTDOC', name: '박사 · 포닥 유랑기', hint: '졸업은 했지만 추천서가 약하다면' },
+      { id: 'PHD_LATE', name: 'N년차 박사 · 연장 끝의 졸업', hint: '졸업을 두 학기 이상 미루면' },
+      { id: 'PHD_LEGEND', name: '박사 · 워라밸 지킨 전설', hint: '???' },
+      { id: 'PHD_ABD', name: '박사 수료 · 전문가 트랙', hint: '박사 졸업 요건을 끝내 못 채우면' },
+      { id: 'QUAL_DOWN', name: '자격시험 낙방 · 석사로 하산', hint: '자격시험에서 두 번 미끄러지면' },
+      { id: 'SCOUTED', name: '스카우트 하산 · 학위보다 오퍼', hint: '박사 후반, 거절하기 힘든 제안' },
+      { id: 'RETRACTED', name: '논문 철회 · 연구실을 떠나다', hint: '찜찜한 데이터는 언젠가…' },
+      { id: 'BURNOUT', name: '번아웃 중퇴 · 쉼표를 찍은 연구자', hint: '멘탈이 바닥나면' }
+    ];
+
+    const SAVE_KEY = 'lab_note_404_save_v3';
+    const ENDING_KEY = 'lab_note_404_endings_v1';
+    const STAT_LABEL = { prog: '진척', mental: '멘탈', trust: '신뢰', grant: '연구비', social: '관계' };
+    const STAT_KEY = { prog: 'progress', mental: 'mental', trust: 'trust', grant: 'grant', social: 'social' };
+
+    // 전역 시뮬레이션 상태
+    let sim = newSimState();
+
+    function newSimState() {
+      return {
+        setup: { degree: 'MS', major: 'CHEM', advisor: 'RANDOM', trait: 'RANDOM', safetyMode: false, userMeta: '' },
+        activeMajor: null,
+        activeAdvisor: null,
+        trait: null,
+        labName: '',
+        isPivotedAI: false,
+        baseSemesters: 4,
+        maxSemesters: 4,
+        extensions: 0,
+        currentSem: 1,
+        progress: 15, mental: 85, trust: 55, grant: 60, social: 50,
+        careerPrep: 0,
+        flags: {},
+        qualPassed: false, qualFails: 0,
+        defensePassed: false, defenseFails: 0,
+        monthlyStipend: 120,
+        cumStipendMan: 0,
+        cumBsIncomeMan: 0,
+        papers: [],
+        citations: 0,
+        trajectory: [],
+        isPaused: false,
+        speed: 1,
+        autoAdvance: false,
+        timer: null,
+        busy: false,
+        finished: false,
+        triggeredCheckpoints: new Set(),
+        seenEvents: new Set(),
+        pivotOffered: false,
+        labNotes: [],
+        logs: [],
+        pendingReview: null,
+        finalReport: null,
+        cohort: [],
+        next: null
+      };
+    }
 
     // 초기화
     document.addEventListener('DOMContentLoaded', () => {
+      renderTraitButtons();
       updateArchiveCount();
+      updateAtlasCount();
+      refreshResumeBanner();
     });
+
+    const rand = (n) => Math.floor(Math.random() * n);
+    const pick = (arr) => arr[rand(arr.length)];
+    const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
     // 옵션 선택 UI
     function selectOption(group, val) {
@@ -1167,6 +1555,16 @@
           btn.classList.add('border', 'border-borderLine', 'bg-paper');
         }
       });
+    }
+
+    function renderTraitButtons() {
+      const items = [{ id: 'RANDOM', name: '🎲 무작위', desc: '특성 하나를 랜덤으로' }].concat(Object.values(TRAITS));
+      document.getElementById('trait-group').innerHTML = items.map(t => `
+        <button type="button" data-val="${t.id}" onclick="selectOption('trait', '${t.id}')"
+          class="opt-trait text-left p-3 rounded ${t.id === sim.setup.trait ? 'border-2 border-cobalt bg-cobalt/5' : 'border border-borderLine bg-paper'} hover:border-inkLight transition-all">
+          <div class="text-xs font-bold text-ink">${t.name}</div>
+          <div class="text-[11px] text-inkMuted mt-1 leading-tight">${t.desc}</div>
+        </button>`).join('');
     }
 
     // 통계 가중치 기반 지도교수 추출
@@ -1184,440 +1582,323 @@
 
     // 시뮬레이션 시작
     function startSimulation() {
+      const setup = { ...sim.setup };
+      if (sim.timer) clearInterval(sim.timer);
+      sim = newSimState();
+      sim.setup = setup;
       sim.setup.safetyMode = document.getElementById('opt-safety').checked;
       sim.setup.userMeta = document.getElementById('opt-user-meta').value.trim();
 
       sim.activeMajor = MAJOR_DB[sim.setup.major];
       sim.activeAdvisor = pickAdvisor(sim.setup.advisor);
-      sim.labName = sim.activeMajor.labNames[Math.floor(Math.random() * sim.activeMajor.labNames.length)];
+      sim.trait = sim.setup.trait === 'RANDOM' ? pick(Object.values(TRAITS)) : TRAITS[sim.setup.trait];
+      sim.labName = pick(sim.activeMajor.labNames);
       sim.isPivotedAI = sim.setup.major === 'AI4SCI';
 
-      sim.maxSemesters = sim.setup.degree === 'MS' ? 4 : 10;
-      sim.currentSem = 1;
+      sim.baseSemesters = sim.setup.degree === 'MS' ? 4 : 10;
+      sim.maxSemesters = sim.baseSemesters;
       sim.progress = 14;
-      sim.mental = 85;
-      sim.trust = 55;
       sim.grant = sim.activeAdvisor.grantInit;
+      sim.social = sim.trait.id === 'SOCIAL' ? 70 : 50;
 
       // NRF BK21 FOUR 인건비 상한 기준 (석사 100만, 박사 160만 + 과제 참여율 인센티브)
       const bk21Base = sim.setup.degree === 'MS' ? 100 : 160;
       const labIncentive = Math.max(0, 25 + sim.activeAdvisor.stipendOffset);
       sim.monthlyStipend = bk21Base + labIncentive;
-      sim.cumStipendMan = 0;
-      sim.cumBsIncomeMan = 0;
-
-      sim.papers = [];
-      sim.citations = 0;
       sim.trajectory = [{ sem: 0, progress: 14, mental: 85, marker: null }];
-      sim.isPaused = false;
-      sim.speed = 1;
-      sim.autoAdvance = false;
-      sim.triggeredCheckpoints = new Set();
-      sim.pivotOffered = false;
-      sim.labNotes = [];
 
-      // UI 세팅
-      document.getElementById('eln-log').innerHTML = '';
-      document.getElementById('hud-lab-name').textContent = `${sim.labName} (${sim.activeMajor.name})`;
-      document.getElementById('hud-advisor-tag').textContent = sim.activeAdvisor.name;
-
-      updateAutoUI();
-      updatePauseUI();
-      updateAllMetricsUI();
-      renderFig1Chart();
+      clearSave();
+      prepareSimScreen();
 
       appendLog(
         formatSem(1),
         'ADMISSION · 연구실 배정 및 BK21 인건비 책정',
-        `[${sim.labName}]에 입학했습니다. 지도교수는 '${sim.activeAdvisor.name}' 유형이며, NRF BK21 기준액에 과제 참여율을 합산한 초기 월 인건비는 ${sim.monthlyStipend}만 원입니다.`,
+        `[${sim.labName}]에 입학했습니다. 지도교수는 '${sim.activeAdvisor.name}' 유형, 나의 특성은 '${sim.trait.name}'입니다. NRF BK21 기준액에 과제 참여율을 합산한 초기 월 인건비는 ${sim.monthlyStipend}만 원입니다.`,
         'INFO'
       );
 
       switchScreen('screen-sim');
       startAutoTimer();
+      saveProgress();
+    }
+
+    function prepareSimScreen() {
+      document.getElementById('eln-log').innerHTML = '';
+      document.getElementById('hud-lab-name').textContent = `${sim.labName} (${sim.activeMajor.name})`;
+      document.getElementById('hud-advisor-tag').textContent = sim.activeAdvisor.name;
+      document.getElementById('hud-trait-tag').textContent = sim.trait.name;
+      document.getElementById('btn-speed').textContent = `${sim.speed}x`;
+      updateAutoUI();
+      updatePauseUI();
+      updateAllMetricsUI();
+      renderFig1Chart();
     }
 
     function formatSem(sem) {
+      const ext = sem > sim.baseSemesters ? ' · 연장' : '';
       if (sim.setup.degree === 'MS') {
-        return `M${Math.ceil(sem / 2)}-${sem % 2 === 1 ? 1 : 2} (${sem}학기)`;
+        return `M${Math.ceil(sem / 2)}-${sem % 2 === 1 ? 1 : 2} (${sem}학기${ext})`;
       }
       if (sem <= 4) {
         return `M${Math.ceil(sem / 2)}-${sem % 2 === 1 ? 1 : 2} (통합 ${sem}학기)`;
       }
       const d = sem - 4;
-      return `D${Math.ceil(d / 2)}-${d % 2 === 1 ? 1 : 2} (통합 ${sem}학기)`;
+      return `D${Math.ceil(d / 2)}-${d % 2 === 1 ? 1 : 2} (통합 ${sem}학기${ext})`;
     }
 
     // 자동 진행 타이머
     function startAutoTimer() {
       if (sim.timer) clearInterval(sim.timer);
       sim.timer = setInterval(() => {
-        if (sim.isPaused || !sim.autoAdvance) return;
+        if (sim.isPaused || !sim.autoAdvance || sim.busy || sim.finished) return;
         if (sim.mental < 36) stepSemester('REST');
-        else if (sim.progress >= 65) {
-          // 자동 진행 모드에서는 Tier 2 자동 투고
-          executeDirectAutoPaper();
-        } else if (sim.grant < 30 || sim.trust < 35) stepSemester('PROJECT');
+        else if (sim.progress >= 65) executeDirectAutoPaper();
+        else if (sim.grant < 30 || sim.trust < 35) stepSemester('PROJECT');
+        else if (sim.social < 30) stepSemester('CONF');
         else stepSemester('RESEARCH');
       }, sim.speed === 1 ? 1600 : 800);
     }
 
-    // 한 학기 진행 (연구 / 과제 / 휴식)
+    // =========================================================
+    // 한 학기 진행
+    // =========================================================
     function stepSemester(action) {
-      if (sim.currentSem > sim.maxSemesters) return;
+      if (sim.finished || sim.busy || sim.currentSem > sim.maxSemesters) return;
 
       const semStr = formatSem(sim.currentSem);
-      let dProg = 0;
-      let dMental = 0;
-      let dTrust = 0;
-      let dGrant = 0;
+      const d = { prog: 0, mental: 0, trust: 0, grant: 0, social: 0 };
       let summary = '';
       let badge = 'INFO';
-      let markerLabel = null;
+      const t = sim.trait.id;
 
       if (action === 'RESEARCH') {
-        const aiBonus = sim.isPivotedAI ? 4 : 0;
+        const aiBonus = sim.isPivotedAI ? (t === 'CODER' ? 8 : 4) : 0;
         const grantPenalty = sim.grant < 20 ? -5 : 0;
-        dProg = 17 + sim.activeAdvisor.progBonus + aiBonus + grantPenalty + Math.floor(Math.random() * 7);
-        dMental = -(11 + sim.activeAdvisor.mentalDrain);
-        dTrust = 5;
-        dGrant = -7;
+        const mentorBonus = sim.flags.mentor ? 2 : 0;
+        d.prog = 17 + sim.activeAdvisor.progBonus + aiBonus + grantPenalty + mentorBonus + (t === 'NIGHT' ? 3 : 0) + rand(7);
+        d.mental = -(11 + sim.activeAdvisor.mentalDrain);
+        d.trust = 5;
+        d.grant = -7;
         summary = sim.isPivotedAI
           ? '실험 데이터와 AI 예측 모델을 결합해 연구 진척도를 빠르게 끌어올렸습니다.'
           : '실험실 벤치와 분석 장비를 오가며 핵심 정량 데이터를 축적했습니다.';
       } else if (action === 'PROJECT') {
-        const raise = Math.floor(Math.random() * 14) + 8;
+        const raise = rand(14) + 8;
         sim.monthlyStipend += raise;
-        dProg = 5;
-        dMental = -7;
-        dTrust = 13;
-        dGrant = 22;
+        d.prog = 5; d.mental = -7; d.trust = 13; d.grant = 22;
         badge = 'GRANT';
         summary = `국책·산학 연구과제 제안서 및 정산 업무를 수행했습니다. 과제 참여율 상향으로 월 인건비가 ${raise}만 원 인상되었고 연구비 여유도가 회복되었습니다.`;
       } else if (action === 'REST') {
-        dProg = 2;
-        dMental = 24;
-        dTrust = sim.activeAdvisor.id === 'MICRO' || sim.activeAdvisor.id === 'ROOKIE' ? -6 : -2;
-        dGrant = 0;
+        d.prog = 2;
+        d.mental = 24 - (t === 'NIGHT' ? 4 : 0);
+        d.trust = ['MICRO', 'ROOKIE'].includes(sim.activeAdvisor.id) ? -6 : -2;
+        d.social = 2;
         badge = 'REST';
         summary = '주말 연구실 출근을 멈추고 충분한 휴식과 재충전 시간을 가지며 번아웃 위험을 낮췄습니다.';
+      } else if (action === 'CONF') {
+        const mult = t === 'SOCIAL' ? 1.5 : 1;
+        d.prog = 6; d.mental = -6; d.trust = Math.round(5 * mult); d.grant = -9; d.social = Math.round(12 * mult);
+        sim.citations += 2 + rand(4);
+        badge = 'CONF';
+        summary = pick([
+          '국내외 학회에서 포스터를 발표하고 다른 연구실과 공동 실험을 약속했습니다.',
+          '학회 저녁 자리에서 만난 연구자와 데이터 공유를 시작했습니다. 내 논문을 인용하겠다는 사람도 생겼습니다.',
+          '다른 학교 연구실을 방문해 장비를 빌려 쓰는 공동연구를 시작했습니다.'
+        ]);
+      } else if (action === 'CAREER') {
+        sim.careerPrep += 1;
+        d.prog = 1; d.mental = -8; d.grant = 0;
+        d.trust = ['MICRO', 'ROOKIE'].includes(sim.activeAdvisor.id) ? -9 : -4;
+        badge = 'CAREER';
+        summary = pick([
+          '퇴근 후 코딩테스트를 풀고, 방학에는 기업 연구소 인턴을 다녀왔습니다.',
+          '링크드인 프로필을 정리하고 현직 선배들과 커피챗을 했습니다.',
+          '자격증 공부와 이력서 정리를 몰래 병행했습니다. 교수님이 눈치챈 것 같기도 합니다.'
+        ]) + ` (진로 준비 ${sim.careerPrep}단계)`;
       }
 
-      // 전공 특화 돌발 이벤트 (55% 확률)
-      let eventNote = '';
-      if (Math.random() < 0.55) {
-        const ev = sim.activeMajor.events[Math.floor(Math.random() * sim.activeMajor.events.length)];
-        if (sim.setup.safetyMode && ev.type === 'FAIL' && ev.safeAlt) {
-          dProg += 5;
-          dMental += 4;
-          eventNote = ` [안전모드] ${ev.safeAlt}`;
-        } else {
-          dProg += ev.prog;
-          dMental += ev.mental;
-          dTrust += ev.trust;
-          dGrant += ev.grant;
-          eventNote = ` [${ev.title}] ${ev.desc}`;
+      // 특성·관계에 따른 멘탈 보정
+      if (d.mental < 0) {
+        if (t === 'STEEL') d.mental += 3;
+        if (sim.social >= 70) d.mental += 2;
+        if (sim.social < 25) d.mental -= 3;
+      }
+
+      // 연구윤리 리스크: 찜찜한 데이터가 드러나는 순간
+      if (sim.flags.integrity && sim.papers.length > 0 && Math.random() < 0.18) {
+        const removed = sim.papers.pop();
+        delete sim.flags.integrity;
+        d.trust -= 25; d.mental -= 15;
+        applySemesterNumbers(d, 'Retracted');
+        appendLog(semStr, 'RETRACTION · 데이터 의혹 제기로 논문 철회', `"${removed.title}" 논문의 데이터에 대해 외부 연구자가 재현 불가를 제기했습니다. 조사 끝에 논문이 철회되었습니다.`, 'REJECTED', d);
+        if (sim.trust <= 15 && !sim.setup.safetyMode) {
+          appendLog(semStr, 'CRITICAL · 연구실을 떠나다', '교수님과의 신뢰가 회복할 수 없을 만큼 무너졌습니다.', 'REJECTED');
+          endNow('RETRACTED');
+          return;
         }
-      }
-
-      // 수치 적용 및 경제(기회비용) 누적 계산 (1학기 = 6개월)
-      applySemesterNumbers(dProg, dMental, dTrust, dGrant, markerLabel);
-      appendLog(semStr, getActionLabel(action), summary + eventNote, badge);
-
-      // 심각한 번아웃 체크
-      if (sim.mental <= 0 && !sim.setup.safetyMode) {
-        appendLog(semStr, 'CRITICAL · 번아웃 소진으로 인한 학업 중단', '장기간 누적된 과로로 인해 휴학 및 중퇴를 결정했습니다.', 'REJECTED');
-        setTimeout(() => finishSimulation(true), 800);
+        postTurn('REJECTED');
         return;
       }
 
-      advanceTurnAndCheckEvents(semStr, badge);
+      // 돌발 사건 (60% 확률)
+      let eventNote = '';
+      let choiceEvent = null;
+      if (Math.random() < 0.6) {
+        const ev = drawEvent();
+        if (ev && ev.choices) {
+          choiceEvent = ev;
+        } else if (ev) {
+          if (sim.setup.safetyMode && ev.type === 'FAIL' && ev.safeAlt) {
+            d.prog += 5; d.mental += 4;
+            eventNote = ` [안전모드] ${ev.safeAlt}`;
+          } else {
+            ['prog', 'mental', 'trust', 'grant', 'social'].forEach(k => d[k] += (ev[k] || 0));
+            eventNote = ` [${ev.title}] ${ev.desc}`;
+          }
+        }
+      }
+
+      applySemesterNumbers(d, null);
+      appendLog(semStr, getActionLabel(action), summary + eventNote, badge, d);
+
+      if (checkBurnout(semStr)) return;
+
+      if (choiceEvent) {
+        runChoiceEvent(choiceEvent, semStr, () => {
+          if (!sim.finished && !checkBurnout(semStr)) postTurn(badge);
+        });
+      } else {
+        postTurn(badge);
+      }
+    }
+
+    function checkBurnout(semStr) {
+      if (sim.mental <= 0 && !sim.setup.safetyMode) {
+        appendLog(semStr, 'CRITICAL · 번아웃 소진으로 인한 학업 중단', '장기간 누적된 과로로 인해 휴학 및 중퇴를 결정했습니다.', 'REJECTED');
+        endNow('BURNOUT');
+        return true;
+      }
+      if (sim.mental <= 0) sim.mental = 5;
+      return false;
+    }
+
+    function endNow(endingId) {
+      sim.finished = true;
+      sim.busy = true;
+      setTimeout(() => finishSimulation(endingId), 800);
+    }
+
+    function drawEvent() {
+      const pool = sim.activeMajor.events.concat(COMMON_EVENTS).filter(ev => {
+        if (ev.choices && !ev.repeat && sim.seenEvents.has(ev.id)) return false;
+        if (ev.cond && !ev.cond(sim)) return false;
+        return true;
+      });
+      if (!pool.length) return null;
+      const ev = pick(pool);
+      if (ev.id) sim.seenEvents.add(ev.id);
+      return ev;
     }
 
     function getActionLabel(act) {
       return {
         RESEARCH: '실험·모델링 코어 연구 수행',
         PROJECT: '국책·산학 과제 및 연구비 관리',
-        REST: '멘탈 및 연구 체력 회복'
+        REST: '멘탈 및 연구 체력 회복',
+        CONF: '학회 발표 및 공동연구 네트워킹',
+        CAREER: '인턴·취업 준비'
       }[act] || '연구 활동';
     }
 
-    // 수치 갱신 및 기회비용 계산
-    function applySemesterNumbers(dProg, dMental, dTrust, dGrant, markerLabel) {
-      sim.progress = Math.max(0, Math.min(100, sim.progress + dProg));
-      sim.mental = Math.max(0, Math.min(100, sim.mental + dMental));
-      sim.trust = Math.max(0, Math.min(100, sim.trust + dTrust));
-      sim.grant = Math.max(0, Math.min(100, sim.grant + dGrant));
+    // 수치 갱신 및 기회비용 계산 (1학기 = 6개월)
+    function applySemesterNumbers(d, markerLabel) {
+      applyFx(d, true);
 
-      // 6개월치 인건비 vs 학부 취업 동기 6개월치 급여(초봉 5,200만 원 기준 연 4.5% 상승)
       const yearIdx = Math.floor((sim.currentSem - 1) / 2);
       const bsAnnualMan = Math.round(5200 * Math.pow(1.045, yearIdx));
       sim.cumStipendMan += sim.monthlyStipend * 6;
       sim.cumBsIncomeMan += Math.round(bsAnnualMan / 2);
 
-      // 기존 출판 논문의 피인용 자연 증가
       if (sim.papers.length > 0) {
         const ifSum = sim.papers.reduce((s, p) => s + p.ifScore, 0);
         sim.citations += Math.max(1, Math.round(ifSum * 0.35 + Math.random() * 4));
       }
 
-      sim.trajectory.push({
-        sem: sim.currentSem,
-        progress: sim.progress,
-        mental: sim.mental,
-        marker: markerLabel
-      });
-
+      sim.trajectory.push({ sem: sim.currentSem, progress: sim.progress, mental: sim.mental, marker: markerLabel });
       updateAllMetricsUI();
       renderFig1Chart();
     }
 
-    // 학기 전진 후 피벗/체크포인트/종료 판정
-    function advanceTurnAndCheckEvents(prevSemStr, badge) {
+    // 학기 경과 없이 수치만 바꾸기 (선택지 결과 등). d는 실제 변화량으로 덮어씀
+    function applyFx(d, silent) {
+      Object.keys(STAT_KEY).forEach(k => {
+        if (!d[k]) return;
+        const key = STAT_KEY[k];
+        const before = sim[key];
+        sim[key] = clamp(before + d[k]);
+        d[k] = sim[key] - before;
+      });
+      if (!silent) {
+        const last = sim.trajectory[sim.trajectory.length - 1];
+        if (last) { last.progress = sim.progress; last.mental = sim.mental; }
+        updateAllMetricsUI();
+        renderFig1Chart();
+      }
+      return d;
+    }
+
+    function deltaText(d) {
+      if (!d) return '';
+      return Object.keys(STAT_LABEL).filter(k => d[k]).map(k => `${STAT_LABEL[k]} ${d[k] > 0 ? '+' : ''}${d[k]}`).join(' · ');
+    }
+
+    // =========================================================
+    // 학기 종료 후 파이프라인: 피벗 → 자격시험 → 체크포인트 → 졸업 판정
+    // =========================================================
+    function postTurn(badge) {
       const completedSem = sim.currentSem;
       sim.currentSem += 1;
       updateAllMetricsUI();
 
-      // 1. 중반부 AI4Science 융합 피벗 제안 (화학/반도체 전공자의 4~5학기 시점)
-      if (!sim.isPivotedAI && !sim.pivotOffered && completedSem === 4 && (sim.setup.major === 'CHEM' || sim.setup.major === 'SEMI')) {
-        sim.pivotOffered = true;
-        if (!sim.autoAdvance) {
-          openPivotModal();
+      const stages = [
+        next => stagePivot(completedSem, next),
+        next => stageQual(completedSem, next),
+        next => stageCheckpoint(completedSem, badge, next),
+        next => stageGraduation(next)
+      ];
+      let i = 0;
+      const run = () => {
+        if (sim.finished) return;
+        if (i >= stages.length) {
+          sim.busy = false;
+          updateAllMetricsUI();
+          saveProgress();
           return;
         }
+        const stage = stages[i++];
+        stage(run);
+      };
+      sim.busy = true;
+      run();
+    }
+
+    function stagePivot(completedSem, next) {
+      const at = sim.setup.degree === 'MS' ? 2 : 3;
+      if (sim.isPivotedAI || sim.pivotOffered || completedSem !== at || !['CHEM', 'SEMI'].includes(sim.setup.major)) return next();
+      sim.pivotOffered = true;
+      if (sim.autoAdvance) {
+        if (sim.trait.id === 'CODER') applyPivotChoice(true, true);
+        return next();
       }
-
-      // 2. 감정적 체크포인트 검사
-      const cp = detectCheckpoint(completedSem, badge);
-      if (cp && !sim.autoAdvance) {
-        openCheckpointModal(cp, prevSemStr);
-        return;
-      }
-
-      // 3. 학위 과정 종료 판정
-      if (sim.currentSem > sim.maxSemesters) {
-        setTimeout(() => finishSimulation(false), 750);
-      }
-    }
-
-    // =========================================================
-    // 저널 투고(Peer Review) & Rebuttal 반박 시스템
-    // =========================================================
-    function openJournalSelectModal() {
-      if (sim.progress < 55) {
-        showToast('논문 투고를 위해서는 연구 진척도가 최소 55% 이상이어야 합니다.');
-        return;
-      }
-      sim.isPaused = true;
-      updatePauseUI();
-
-      document.getElementById('rev-current-prog').textContent = `${sim.progress}%`;
-      document.getElementById('rev-tier1-names').textContent = `${sim.activeMajor.journals.TIER1} 등. 게재 시 학계 인지도와 피인용 대폭 상승.`;
-      document.getElementById('rev-tier2-names').textContent = `${sim.activeMajor.journals.TIER2} 등. 대기업 R&D 및 박사 실적의 탄탄한 표준.`;
-
-      document.getElementById('rev-step-select').classList.remove('hidden');
-      document.getElementById('rev-step-verdict').classList.add('hidden');
-      document.getElementById('rev-close-btn').classList.remove('hidden');
-      document.getElementById('review-modal').classList.remove('hidden');
-    }
-
-    function closeReviewModal() {
-      document.getElementById('review-modal').classList.add('hidden');
-      sim.isPaused = false;
-      updatePauseUI();
-    }
-
-    function submitToJournalTier(tier) {
-      const tierConfig = {
-        TIER1: { label: 'Tier 1 플래그십 저널', baseAccept: 0.20, ifScore: Number((16 + Math.random() * 14).toFixed(1)) },
-        TIER2: { label: 'Tier 2 전문 저널', baseAccept: 0.44, ifScore: Number((7 + Math.random() * 6).toFixed(1)) },
-        TIER3: { label: 'Tier 3 SCIE 중견 저널', baseAccept: 0.74, ifScore: Number((2.5 + Math.random() * 2.5).toFixed(1)) }
-      }[tier];
-
-      // 진척도 및 교수 신뢰도 보너스
-      const bonus = (sim.progress - 55) * 0.006 + (sim.trust - 50) * 0.002;
-      const acceptProb = Math.min(0.88, Math.max(0.10, tierConfig.baseAccept + bonus));
-      const roll = Math.random();
-
-      let verdict = 'REJECTED';
-      if (roll < acceptProb) verdict = 'ACCEPTED';
-      else if (roll < acceptProb + 0.42) verdict = 'MAJOR REVISION';
-
-      sim.pendingReview = { tier, tierConfig, verdict };
-
-      // 심사위원 #1, #2, #3 코멘트 생성
-      const comments = generateReviewerComments(verdict);
-
-      document.getElementById('rev-step-select').classList.add('hidden');
-      document.getElementById('rev-step-verdict').classList.remove('hidden');
-      document.getElementById('rev-close-btn').classList.add('hidden');
-
-      const banner = document.getElementById('rev-verdict-banner');
-      const vLabel = document.getElementById('rev-verdict-label');
-      document.getElementById('rev-journal-tag').textContent = `${tierConfig.label} · IF ${tierConfig.ifScore}`;
-
-      if (verdict === 'ACCEPTED') {
-        banner.className = 'p-3 rounded border border-emeraldSig bg-emeraldSig/10 text-emeraldSig flex items-center justify-between';
-        vLabel.textContent = 'VERDICT: ACCEPTED (게재 승인)';
-        document.getElementById('rev-rebuttal-choices').classList.add('hidden');
-
-        // 즉시 승인 처리 버튼 제공
-        document.getElementById('rev-comments-list').innerHTML = comments + `
-          <div class="pt-3">
-            <button onclick="finalizeDirectAccept()" class="w-full py-2.5 rounded bg-emeraldSig hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm">
-              출판 확정하고 연구실로 복귀하기 →
-            </button>
-          </div>
-        `;
-      } else {
-        banner.className = verdict === 'MAJOR REVISION'
-          ? 'p-3 rounded border border-amberSig bg-amberSig/10 text-amberSig flex items-center justify-between'
-          : 'p-3 rounded border border-crimsonSig bg-crimsonSig/10 text-crimsonSig flex items-center justify-between';
-        vLabel.textContent = `VERDICT: ${verdict}`;
-        document.getElementById('rev-comments-list').innerHTML = comments;
-        document.getElementById('rev-rebuttal-choices').classList.remove('hidden');
-      }
-    }
-
-    function generateReviewerComments(verdict) {
-      const r1 = `<div class="p-2.5 rounded bg-paper border border-borderLine">
-        <span class="font-mono font-bold text-emeraldSig">Reviewer #1 (우호적):</span>
-        <span class="text-inkMuted"> “주제의 독창성과 실험 설계가 매우 깔끔합니다. 소소한 오탈자 수정 후 게재를 추천합니다.”</span>
-      </div>`;
-
-      const r2 = `<div class="p-2.5 rounded bg-paper border border-borderLine">
-        <span class="font-mono font-bold text-amberSig">Reviewer #2 (깐깐한 검증가):</span>
-        <span class="text-inkMuted"> “핵심 주장을 뒷받침하려면 극한 조건에서의 장기 안정성 데이터 및 추가 대조군 3종 비교가 반드시 포함되어야 합니다.”</span>
-      </div>`;
-
-      const r3Text = verdict === 'REJECTED'
-        ? '“기존 선행 연구 대비 참신성(Novelty)이 부족하며, 본문 Figure 2의 해석에 동의하기 어렵습니다. 본 저널 게재에 부적합합니다.”'
-        : '“메커니즘 설명 부분의 통계적 유의성(p-value) 표기를 보완한다면 훌륭한 기여가 될 것입니다.”';
-
-      const r3 = `<div class="p-2.5 rounded bg-paper border border-borderLine">
-        <span class="font-mono font-bold ${verdict === 'REJECTED' ? 'text-crimsonSig' : 'text-cobalt'}">Reviewer #3:</span>
-        <span class="text-inkMuted"> ${r3Text}</span>
-      </div>`;
-
-      return r1 + r2 + r3;
-    }
-
-    function finalizeDirectAccept() {
-      const { tierConfig } = sim.pendingReview;
-      const semStr = formatSem(sim.currentSem);
-
-      sim.papers.push({ tier: tierConfig.label, ifScore: tierConfig.ifScore });
-      sim.citations += Math.round(tierConfig.ifScore * 1.4);
-
-      document.getElementById('review-modal').classList.add('hidden');
-      sim.isPaused = false;
-      updatePauseUI();
-
-      applySemesterNumbers(-42, 12, 18, -5, 'Accepted');
-      appendLog(
-        semStr,
-        `ACCEPTED · ${tierConfig.label} (IF ${tierConfig.ifScore}) 1저자 게재 승인`,
-        `심사위원들의 호평 속에 원고가 최종 승인되었습니다! 누적 1저자 논문 ${sim.papers.length}편을 달성했습니다.`,
-        'ACCEPTED'
-      );
-
-      advanceTurnAndCheckEvents(semStr, 'ACCEPTED');
-    }
-
-    function resolveRebuttal(strategy) {
-      const { tierConfig, verdict } = sim.pendingReview;
-      const semStr = formatSem(sim.currentSem);
-
-      document.getElementById('review-modal').classList.add('hidden');
-      sim.isPaused = false;
-      updatePauseUI();
-
-      if (strategy === 'EXTRA_EXP') {
-        const success = Math.random() < (verdict === 'MAJOR REVISION' ? 0.82 : 0.48);
-        if (success) {
-          sim.papers.push({ tier: tierConfig.label, ifScore: tierConfig.ifScore });
-          sim.citations += Math.round(tierConfig.ifScore * 1.3);
-          applySemesterNumbers(-40, -14, 16, -8, 'Accepted');
-          appendLog(
-            semStr,
-            `REBUTTAL SUCCESS · 추가 실험 돌파로 ${tierConfig.label} 최종 승인`,
-            `Reviewer #2가 요구한 추가 데이터를 밤샘 실험으로 완벽히 제출해 최종 Accept를 받아냈습니다!`,
-            'ACCEPTED'
-          );
-          advanceTurnAndCheckEvents(semStr, 'ACCEPTED');
-        } else {
-          applySemesterNumbers(-15, -18, -5, -6, 'Rejected');
-          appendLog(
-            semStr,
-            `REJECTED · 추가 실험 제출에도 불구 최종 게재 거절`,
-            `수주간의 추가 실험에도 Reviewer #3의 반대를 넘지 못해 최종 Reject 되었습니다. 타 저널 재투고가 필요합니다.`,
-            'REJECTED'
-          );
-          advanceTurnAndCheckEvents(semStr, 'REJECTED');
-        }
-      } else if (strategy === 'LOGIC_REBUTTAL') {
-        const success = Math.random() < (0.35 + sim.trust * 0.004);
-        if (success) {
-          sim.papers.push({ tier: tierConfig.label, ifScore: tierConfig.ifScore });
-          sim.citations += Math.round(tierConfig.ifScore * 1.2);
-          applySemesterNumbers(-38, -5, 14, -2, 'Accepted');
-          appendLog(
-            semStr,
-            `REBUTTAL ACCEPTED · 논리적 반박 서한 적중 (${tierConfig.label})`,
-            `치밀한 통계 분석과 문헌 근거로 작성한 Rebuttal Letter가 편집위원장을 설득해 최종 게재 승인되었습니다!`,
-            'ACCEPTED'
-          );
-          advanceTurnAndCheckEvents(semStr, 'ACCEPTED');
-        } else {
-          applySemesterNumbers(-12, -12, -3, 0, 'Rejected');
-          appendLog(
-            semStr,
-            `REJECTED · Rebuttal 설득 실패 및 최종 거절`,
-            `심사위원단이 추가 실험 없이는 주장을 받아들일 수 없다며 최종 거절을 통보했습니다.`,
-            'REJECTED'
-          );
-          advanceTurnAndCheckEvents(semStr, 'REJECTED');
-        }
-      } else if (strategy === 'TRANSFER_DOWN') {
-        const loweredIF = Number(Math.max(2.4, tierConfig.ifScore * 0.45).toFixed(1));
-        sim.papers.push({ tier: 'Transfer SCIE 저널', ifScore: loweredIF });
-        sim.citations += Math.round(loweredIF * 1.1);
-        applySemesterNumbers(-35, -3, 8, -2, 'Accepted');
-        appendLog(
-          semStr,
-          `TRANSFER ACCEPTED · 자매/중견 SCIE 저널 (IF ${loweredIF}) 신속 출판`,
-          `소모적인 재심사 대신 심사평을 보완해 하위 티어 저널로 Transfer 투고하여 빠르게 1저자 실적을 확보했습니다.`,
-          'ACCEPTED'
-        );
-        advanceTurnAndCheckEvents(semStr, 'ACCEPTED');
-      }
-    }
-
-    function executeDirectAutoPaper() {
-      const semStr = formatSem(sim.currentSem);
-      const ifScore = Number((6.5 + Math.random() * 5).toFixed(1));
-      if (Math.random() < 0.55) {
-        sim.papers.push({ tier: 'Tier 2 전문 저널', ifScore });
-        sim.citations += Math.round(ifScore * 1.2);
-        applySemesterNumbers(-40, 8, 12, -4, 'Accepted');
-        appendLog(semStr, `ACCEPTED · 자동 투고 논문 게재 승인 (IF ${ifScore})`, `자동 진행 프로토콜로 투고한 원고가 승인되었습니다.`, 'ACCEPTED');
-      } else {
-        applySemesterNumbers(-12, -10, -2, -2, 'Rejected');
-        appendLog(semStr, `REJECTED · 논문 게재 거절 및 보완`, `심사위원 코멘트를 반영해 데이터를 보강합니다.`, 'REJECTED');
-      }
-      advanceTurnAndCheckEvents(semStr, 'INFO');
-    }
-
-    // =========================================================
-    // AI4Science 융합 피벗 & 감정적 체크포인트 모달
-    // =========================================================
-    function openPivotModal() {
+      sim.next = next;
       sim.isPaused = true;
       updatePauseUI();
       document.getElementById('pivot-modal').classList.remove('hidden');
     }
 
-    function applyPivotChoice(acceptPivot) {
+    function openPivotModal() { /* 호환용 */ }
+
+    function applyPivotChoice(acceptPivot, silent) {
       document.getElementById('pivot-modal').classList.add('hidden');
       sim.isPaused = false;
       updatePauseUI();
@@ -1625,59 +1906,93 @@
       const semStr = formatSem(sim.currentSem - 1);
       if (acceptPivot) {
         sim.isPivotedAI = true;
-        sim.progress = Math.min(100, sim.progress + 14);
+        const d = applyFx({ prog: 14 + (sim.trait.id === 'CODER' ? 8 : 0) });
         sim.trajectory[sim.trajectory.length - 1].marker = 'AI Pivot';
-        appendLog(
-          semStr,
-          'PIVOT · 화학·반도체 × AI4Science 융합 트랙 전환',
-          '기존 실험 데이터에 머신러닝 물성·공정 예측 모델을 결합하여 연구 생산성과 졸업 후 시장 가치를 한 단계 끌어올렸습니다.',
-          'GRANT'
-        );
+        appendLog(semStr, 'PIVOT · 화학·반도체 × AI4Science 융합 트랙 전환',
+          '기존 실험 데이터에 머신러닝 물성·공정 예측 모델을 결합하여 연구 생산성과 졸업 후 시장 가치를 한 단계 끌어올렸습니다.', 'GRANT', d);
       } else {
-        sim.trust = Math.min(100, sim.trust + 10);
-        appendLog(
-          semStr,
-          'FOCUS · 정통 원천 실험 연구 심화',
-          '유행에 흔들리지 않고 기존 실험 방법론의 깊이를 파고들기로 결정하며 지도교수의 두터운 신임을 얻었습니다.',
-          'INFO'
-        );
+        const d = applyFx({ trust: 10 });
+        appendLog(semStr, 'FOCUS · 정통 원천 실험 연구 심화',
+          '유행에 흔들리지 않고 기존 실험 방법론의 깊이를 파고들기로 결정하며 지도교수의 두터운 신임을 얻었습니다.', 'INFO', d);
       }
-      updateAllMetricsUI();
       renderFig1Chart();
+      if (!silent && sim.next) { const n = sim.next; sim.next = null; n(); }
+    }
+
+    // ---------- 박사 자격시험 ----------
+    function stageQual(completedSem, next) {
+      if (sim.setup.degree !== 'PHD' || sim.qualPassed) return next();
+      const due = completedSem === 4 || (completedSem === 6 && sim.qualFails === 1);
+      if (!due) return next();
+      const semStr = formatSem(completedSem);
+      const base = () => 0.5 + (sim.progress - 40) * 0.003 + (sim.trust - 50) * 0.003 + (sim.trait.id === 'READER' ? 0.15 : 0);
+      const resolve = (bonus, fx) => {
+        const d = applyFx({ ...fx });
+        const p = clamp(base() + bonus, 0.15, 0.95);
+        if (Math.random() < p) {
+          sim.qualPassed = true;
+          const d2 = applyFx({ trust: 8, mental: 6 });
+          sim.trajectory[sim.trajectory.length - 1].marker = 'Qual';
+          appendLog(semStr, 'QUALIFYING EXAM · 박사 자격시험 통과', `통과 확률 ${Math.round(p * 100)}%의 관문을 넘었습니다. 이제 박사 후보생(Ph.D. Candidate)입니다.`, 'ACCEPTED', mergeD(d, d2));
+          return { tone: 'good', text: `🎓 합격! (통과 확률 ${Math.round(p * 100)}%) 이제 박사 후보생입니다.` };
+        }
+        sim.qualFails += 1;
+        const d2 = applyFx({ mental: -15, trust: -8 });
+        if (sim.qualFails >= 2) {
+          appendLog(semStr, 'QUALIFYING EXAM · 자격시험 2회 탈락', '박사 과정을 이어 갈 수 없게 되었습니다. 그동안의 연구로 석사 학위를 받고 연구실을 떠납니다.', 'REJECTED', mergeD(d, d2));
+          return { tone: 'bad', text: '두 번째 탈락입니다. 석사 학위를 받고 하산합니다.', end: 'QUAL_DOWN' };
+        }
+        appendLog(semStr, 'QUALIFYING EXAM · 자격시험 탈락 (재응시 기회 1회)', '심사위원들이 기초 이론이 약하다고 지적했습니다. 두 학기 뒤 재응시합니다.', 'REJECTED', mergeD(d, d2));
+        return { tone: 'bad', text: `불합격 (통과 확률 ${Math.round(p * 100)}%). 두 학기 뒤에 한 번 더 기회가 있어요.` };
+      };
+      const afterResult = (res) => {
+        if (res.end) return endNow(res.end);
+        if (!checkBurnout(semStr)) next();
+      };
+      if (sim.autoAdvance) return afterResult(resolve(0, {}));
+      openChoiceModal({
+        badge: sim.qualFails ? 'QUAL EXAM · RETAKE' : 'QUALIFYING EXAM',
+        sem: semStr,
+        title: sim.qualFails ? '자격시험 재응시. 이번이 마지막 기회입니다' : '박사 자격시험(Qual) 날짜가 잡혔다',
+        desc: '교수 5인 앞에서 전공 지식과 연구 계획을 검증받습니다. 어떻게 준비할까요?',
+        choices: [
+          { label: '한 달간 연구를 멈추고 벼락치기', hint: '합격률 +25% · 진척·멘탈 ↓', onPick: () => resolve(0.25, { prog: -8, mental: -10 }) },
+          { label: '평소 실력으로 응시한다', hint: '추가 비용 없음', onPick: () => resolve(0, {}) },
+          { label: '선배에게 기출 질문과 모의 심사를 받는다', hint: '관계 45↑ 필요 · 합격률 +18%', need: { social: 45 }, onPick: () => resolve(0.18, { social: 2 }) }
+        ]
+      }, afterResult);
+    }
+
+    function mergeD(a, b) {
+      const out = {};
+      Object.keys(STAT_LABEL).forEach(k => { const v = (a[k] || 0) + (b[k] || 0); if (v) out[k] = v; });
+      return out;
+    }
+
+    // ---------- 감정적 체크포인트 ----------
+    function stageCheckpoint(completedSem, badge, next) {
+      const cp = detectCheckpoint(completedSem, badge);
+      if (!cp || sim.autoAdvance) return next();
+      sim.next = next;
+      openCheckpointModal(cp, formatSem(completedSem));
     }
 
     function detectCheckpoint(completedSem, badge) {
       if (completedSem === 1 && !sim.triggeredCheckpoints.has('FIRST_SEM')) {
         sim.triggeredCheckpoints.add('FIRST_SEM');
-        return {
-          badge: 'M1-1 MILESTONE',
-          title: '첫 학기 랩미팅과 논문 세미나를 마치며',
-          desc: '낯선 장비와 쏟아지는 영어 논문 속에서 첫 학기를 버텨냈습니다. 대학원생으로서 남기는 첫 번째 한 줄 연구 노트입니다.'
-        };
+        return { badge: 'M1-1 MILESTONE', title: '첫 학기 랩미팅과 논문 세미나를 마치며', desc: '낯선 장비와 쏟아지는 영어 논문 속에서 첫 학기를 버텨냈습니다. 대학원생으로서 남기는 첫 번째 한 줄 연구 노트입니다.' };
       }
       if (badge === 'REJECTED' && !sim.triggeredCheckpoints.has('FIRST_REJECT')) {
         sim.triggeredCheckpoints.add('FIRST_REJECT');
-        return {
-          badge: 'REVIEWER #2',
-          title: '첫 논문 리젝 통보를 받은 새벽의 연구실',
-          desc: '수개월의 노력이 거절당하는 차가운 메일 앞에서도 연구자는 다시 원인을 찾습니다. 지금 이 순간의 마음을 기록해 두세요.'
-        };
+        return { badge: 'REVIEWER #2', title: '첫 논문 리젝 통보를 받은 새벽의 연구실', desc: '수개월의 노력이 거절당하는 차가운 메일 앞에서도 연구자는 다시 원인을 찾습니다. 지금 이 순간의 마음을 기록해 두세요.' };
       }
-      if (sim.setup.degree === 'PHD' && completedSem === 5 && !sim.triggeredCheckpoints.has('QUAL_EXAM')) {
-        sim.triggeredCheckpoints.add('QUAL_EXAM');
-        return {
-          badge: 'QUALIFYING EXAM',
-          title: '박사과정 자격시험(Qual) 통과 및 반환점',
-          desc: '이제는 단순한 실험 수행자를 넘어 독립적인 연구 주제를 설계하는 박사 후보생(Ph.D. Candidate)으로 들어섭니다.'
-        };
+      if (badge === 'ACCEPTED' && !sim.triggeredCheckpoints.has('FIRST_ACCEPT')) {
+        sim.triggeredCheckpoints.add('FIRST_ACCEPT');
+        return { badge: 'FIRST PAPER', title: '첫 1저자 논문이 세상에 나온 날', desc: '구글 스칼라에 내 이름이 처음 떴습니다. 이 기분을 잊지 않도록 한 줄 남겨 두세요.' };
       }
-      if (completedSem === sim.maxSemesters - 1 && !sim.triggeredCheckpoints.has('PRE_DEFENSE')) {
+      if (completedSem === sim.baseSemesters - 1 && !sim.triggeredCheckpoints.has('PRE_DEFENSE')) {
         sim.triggeredCheckpoints.add('PRE_DEFENSE');
-        return {
-          badge: 'THESIS DEFENSE',
-          title: '학위논문 심사(Defense)를 앞둔 마지막 관문',
-          desc: '학위 과정을 마무리하는 마지막 학기만 남았습니다. 지금까지 버텨온 스스로에게 한 줄 메모를 남겨주세요.'
-        };
+        return { badge: 'THESIS DEFENSE', title: '학위논문 심사(Defense)를 앞둔 마지막 관문', desc: '학위 과정을 마무리하는 마지막 학기만 남았습니다. 지금까지 버텨온 스스로에게 한 줄 메모를 남겨주세요.' };
       }
       return null;
     }
@@ -1696,15 +2011,371 @@
     function submitCheckpoint() {
       const txt = document.getElementById('cp-input').value.trim();
       const semStr = document.getElementById('cp-sem').textContent;
-      if (txt) {
-        sim.labNotes.push({ sem: semStr, text: txt });
-      }
+      if (txt) sim.labNotes.push({ sem: semStr, text: txt });
       document.getElementById('checkpoint-modal').classList.add('hidden');
       sim.isPaused = false;
       updatePauseUI();
+      if (sim.next) { const n = sim.next; sim.next = null; n(); }
+    }
 
-      if (sim.currentSem > sim.maxSemesters) {
-        finishSimulation(false);
+    // ---------- 졸업 요건 · 연장 · 학위논문 심사 ----------
+    function getRequirements() {
+      const paperCount = sim.papers.length;
+      if (sim.setup.degree === 'MS') {
+        return [
+          { label: `학위논문 연구 (진척도 60% 이상 또는 1저자 논문 1편)`, done: sim.progress >= 60 || paperCount >= 1, gate: true },
+          { label: '석사 학위논문 심사 통과', done: sim.defensePassed, gate: false }
+        ];
+      }
+      return [
+        { label: '박사 자격시험(Qual) 통과', done: sim.qualPassed, gate: true },
+        { label: `SCI(E) 1저자 논문 2편 이상 (${Math.min(paperCount, 2)}/2)`, done: paperCount >= 2, gate: true },
+        { label: '박사 학위논문 심사 통과', done: sim.defensePassed, gate: false }
+      ];
+    }
+
+    function stageGraduation(next) {
+      if (sim.currentSem <= sim.maxSemesters) return next();
+      const semStr = formatSem(sim.maxSemesters);
+      const reqsMet = getRequirements().filter(r => r.gate).every(r => r.done);
+      const maxExt = sim.setup.degree === 'MS' ? 2 : 4;
+
+      if (!reqsMet) {
+        if (sim.extensions < maxExt) {
+          extendSemester(semStr, '졸업 요건을 채우지 못해 한 학기 연장합니다. 수료 연구생 신분이라 인건비가 줄어듭니다.');
+          return next();
+        }
+        appendLog(semStr, 'TIME OUT · 연장 한도 초과', '최대 연장 학기까지 졸업 요건을 채우지 못했습니다. 수료 상태로 연구실을 나섭니다.', 'REJECTED');
+        return endNow(sim.setup.degree === 'MS' ? 'MS_ABD' : 'PHD_ABD');
+      }
+
+      // 학위논문 심사
+      const questions = [
+        '"이 연구의 진짜 새로움은 뭐죠? 선행 연구와 한 문장으로 구분해 보세요."',
+        '"Figure 4의 오차 막대가 너무 큰데, 통계적으로 유의하다고 말할 수 있나요?"',
+        '"이 결과가 산업 현장에 적용되려면 무엇이 더 필요하다고 보나요?"'
+      ];
+      const resolve = (bonus, fx) => {
+        const d = applyFx({ ...fx });
+        const p = clamp(0.55 + sim.papers.length * 0.06 + sim.progress * 0.002 + (sim.trust - 50) * 0.004 + bonus, 0.2, 0.97);
+        if (Math.random() < p || sim.defenseFails >= 1) {
+          sim.defensePassed = true;
+          const extra = sim.defenseFails >= 1 ? ' 지난 학기 지적 사항을 모두 반영해 수정 인준을 받았습니다.' : '';
+          appendLog(semStr, 'DEFENSE PASSED · 학위논문 심사 통과', `심사위원장이 "축하합니다, 박사님"…이 아니라도, 모두가 서명을 마쳤습니다.${extra}`, 'ACCEPTED', d);
+          return { tone: 'good', text: `🎉 심사 통과! (통과 확률 ${Math.round(p * 100)}%) 인준지에 서명이 모두 채워졌습니다.`, pass: true };
+        }
+        sim.defenseFails += 1;
+        const d2 = applyFx({ mental: -12 });
+        appendLog(semStr, 'DEFENSE · 심사 보류 (수정 후 재심)', '심사위원들이 추가 분석을 요구했습니다. 한 학기 연장해 보완합니다.', 'REJECTED', mergeD(d, d2));
+        return { tone: 'bad', text: `심사 보류 (통과 확률 ${Math.round(p * 100)}%). 한 학기 동안 보완 후 다시 심사받아요.`, pass: false };
+      };
+      const after = (res) => {
+        if (res.pass) return endNow(null);
+        extendSemester(semStr, '학위논문 보완을 위해 한 학기 연장합니다.');
+        next();
+      };
+      if (sim.autoAdvance) return after(resolve(0.05, {}));
+      openChoiceModal({
+        badge: 'THESIS DEFENSE',
+        sem: semStr,
+        title: '학위논문 심사장. 심사위원이 질문을 던진다',
+        desc: pick(questions),
+        choices: [
+          { label: '데이터로 정면 돌파한다', hint: '논문·진척이 많을수록 유리', onPick: () => resolve(0.05 + sim.papers.length * 0.02, {}) },
+          { label: '한계를 인정하고 후속 연구 계획을 제시한다', hint: '교수 신뢰 50↑이면 +12%', onPick: () => resolve(sim.trust >= 50 ? 0.12 : 0, {}) },
+          { label: '교수님과 미리 리허설을 세 번 했다', hint: '+18% · 멘탈 ↓', onPick: () => resolve(0.18, { mental: -6 }) }
+        ]
+      }, after);
+    }
+
+    function extendSemester(semStr, msg) {
+      if (sim.extensions === 0) sim.monthlyStipend = Math.round(sim.monthlyStipend * 0.75);
+      sim.extensions += 1;
+      sim.maxSemesters += 1;
+      appendLog(semStr, `EXTENSION · 졸업 연기 (${sim.extensions}학기째)`, msg, 'REJECTED');
+      updateAllMetricsUI();
+      renderFig1Chart();
+    }
+
+    // =========================================================
+    // 선택형 사건 실행
+    // =========================================================
+    function runChoiceEvent(ev, semStr, done) {
+      const resolve = (c) => {
+        let fx = c.fx || {};
+        let log = c.log;
+        let success = true;
+        if (c.chance !== undefined) {
+          const p = c.chance === 'trust' ? 0.35 + sim.trust * 0.005
+            : c.chance === 'social' ? 0.3 + sim.social * 0.006
+            : c.chance;
+          success = Math.random() < p;
+          if (!success && c.fail) { fx = c.fail.fx; log = c.fail.log; }
+        }
+        const d = applyFx({ ...fx });
+        if (success) {
+          if (c.flag) sim.flags[c.flag] = true;
+          if (c.stipend) sim.monthlyStipend += c.stipend;
+          if (c.career) sim.careerPrep += c.career;
+          if (c.citations) sim.citations += c.citations;
+          if (c.resetTrust) { const before = sim.trust; sim.trust = c.resetTrust; d.trust = sim.trust - before; }
+          if (c.coPaper) {
+            const ifScore = Number((4 + Math.random() * 4).toFixed(1));
+            addPaper('CO', '공동 1저자 · 선배 논문 (Tier 2)', ifScore);
+          }
+        }
+        updateAllMetricsUI();
+        renderFig1Chart();
+        appendLog(semStr, `EVENT · ${ev.title}`, `→ ${c.label}. ${log}`, success ? 'EVENT' : 'REJECTED', d);
+        const dt = deltaText(d);
+        return { tone: success ? 'good' : 'bad', text: log + (dt ? `<br><span class="font-mono text-[11px]">${dt}</span>` : ''), end: success ? c.end : null };
+      };
+      const after = (res) => {
+        if (res.end) return endNow(res.end);
+        done();
+      };
+      if (sim.autoAdvance) {
+        const options = ev.choices.filter(c => isChoiceAvailable(c) && !c.end && c.flag !== 'integrity');
+        return after(resolve(options[0] || ev.choices[0]));
+      }
+      openChoiceModal({
+        badge: 'LAB INCIDENT', sem: semStr, title: ev.title, desc: ev.desc,
+        choices: ev.choices.map(c => ({ label: c.label, hint: c.hint, need: c.need, onPick: () => resolve(c) }))
+      }, after);
+    }
+
+    function isChoiceAvailable(c) {
+      if (!c.need) return true;
+      return Object.entries(c.need).every(([k, v]) => sim[STAT_KEY[k] || k] >= v);
+    }
+
+    function openChoiceModal(cfg, onDone) {
+      sim.isPaused = true;
+      updatePauseUI();
+      document.getElementById('ch-badge').textContent = cfg.badge;
+      document.getElementById('ch-sem').textContent = cfg.sem || '';
+      document.getElementById('ch-title').textContent = cfg.title;
+      document.getElementById('ch-desc').textContent = cfg.desc;
+      const box = document.getElementById('ch-choices');
+      box.classList.remove('hidden');
+      document.getElementById('ch-result').classList.add('hidden');
+      box.innerHTML = '';
+      cfg.choices.forEach(c => {
+        const ok = isChoiceAvailable(c);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = !ok;
+        btn.className = `w-full text-left p-3 rounded border transition-all ${ok ? 'border-borderLine bg-paper hover:border-cobalt hover:bg-cobalt/5' : 'border-borderLine bg-subtleBg opacity-50 cursor-not-allowed'}`;
+        btn.innerHTML = `<div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-ink">${escapeHtml(c.label)}</span>
+            <span class="font-mono text-[10px] text-cobalt font-bold shrink-0">${escapeHtml(c.hint || '')}</span>
+          </div>`;
+        btn.addEventListener('click', () => {
+          const res = c.onPick() || { tone: 'good', text: '' };
+          box.classList.add('hidden');
+          const rb = document.getElementById('ch-result-box');
+          rb.className = `p-3 rounded border text-xs sm:text-sm leading-relaxed ${res.tone === 'bad' ? 'border-crimsonSig/40 bg-crimsonSig/5 text-ink' : 'border-emeraldSig/40 bg-emeraldSig/5 text-ink'}`;
+          rb.innerHTML = res.text;
+          document.getElementById('ch-result').classList.remove('hidden');
+          document.getElementById('ch-continue').onclick = () => {
+            document.getElementById('choice-modal').classList.add('hidden');
+            sim.isPaused = false;
+            updatePauseUI();
+            onDone(res);
+          };
+        });
+        box.appendChild(btn);
+      });
+      document.getElementById('choice-modal').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // 저널 투고(Peer Review) & Rebuttal 반박 시스템
+    // =========================================================
+    function addPaper(tierKey, label, ifScore) {
+      const used = sim.papers.map(p => p.title);
+      const candidates = sim.activeMajor.paperTitles.filter(t => !used.includes(t));
+      const title = candidates.length ? pick(candidates) : `${pick(sim.activeMajor.paperTitles)} (후속 연구 ${sim.papers.length})`;
+      const year = 2026 + Math.floor((sim.currentSem - 1) / 2);
+      sim.papers.push({ tier: tierKey, label, ifScore, title, year });
+    }
+
+    function openJournalSelectModal() {
+      if (sim.finished || sim.busy) return;
+      if (sim.progress < 55) {
+        showToast('논문 투고를 위해서는 연구 진척도가 최소 55% 이상이어야 합니다.');
+        return;
+      }
+      sim.isPaused = true;
+      sim.busy = true;
+      updatePauseUI();
+
+      document.getElementById('rev-current-prog').textContent = `${sim.progress}%`;
+      document.getElementById('rev-tier1-names').textContent = `${sim.activeMajor.journals.TIER1} 등. 게재 시 학계 인지도와 피인용 대폭 상승.`;
+      document.getElementById('rev-tier2-names').textContent = `${sim.activeMajor.journals.TIER2} 등. 대기업 R&D 및 박사 실적의 탄탄한 표준.`;
+
+      document.getElementById('rev-step-select').classList.remove('hidden');
+      document.getElementById('rev-step-verdict').classList.add('hidden');
+      document.getElementById('rev-close-btn').classList.remove('hidden');
+      document.getElementById('review-modal').classList.remove('hidden');
+    }
+
+    function closeReviewModal() {
+      document.getElementById('review-modal').classList.add('hidden');
+      sim.isPaused = false;
+      sim.busy = false;
+      updatePauseUI();
+    }
+
+    function submitToJournalTier(tier) {
+      const tierConfig = {
+        TIER1: { label: 'Tier 1 플래그십 저널', baseAccept: 0.20, ifScore: Number((16 + Math.random() * 14).toFixed(1)) },
+        TIER2: { label: 'Tier 2 전문 저널', baseAccept: 0.44, ifScore: Number((7 + Math.random() * 6).toFixed(1)) },
+        TIER3: { label: 'Tier 3 SCIE 중견 저널', baseAccept: 0.74, ifScore: Number((2.5 + Math.random() * 2.5).toFixed(1)) }
+      }[tier];
+
+      const bonus = (sim.progress - 55) * 0.006 + (sim.trust - 50) * 0.002 + (sim.social - 50) * 0.001;
+      const acceptProb = Math.min(0.88, Math.max(0.10, tierConfig.baseAccept + bonus));
+      const roll = Math.random();
+
+      let verdict = 'REJECTED';
+      if (roll < acceptProb) verdict = 'ACCEPTED';
+      else if (roll < acceptProb + 0.42) verdict = 'MAJOR REVISION';
+
+      sim.pendingReview = { tier, tierConfig, verdict };
+      const comments = generateReviewerComments(verdict);
+
+      document.getElementById('rev-step-select').classList.add('hidden');
+      document.getElementById('rev-step-verdict').classList.remove('hidden');
+      document.getElementById('rev-close-btn').classList.add('hidden');
+
+      const banner = document.getElementById('rev-verdict-banner');
+      const vLabel = document.getElementById('rev-verdict-label');
+      document.getElementById('rev-journal-tag').textContent = `${tierConfig.label} · IF ${tierConfig.ifScore}`;
+
+      if (verdict === 'ACCEPTED') {
+        banner.className = 'p-3 rounded border border-emeraldSig bg-emeraldSig/10 text-emeraldSig flex items-center justify-between';
+        vLabel.textContent = 'VERDICT: ACCEPTED (게재 승인)';
+        document.getElementById('rev-rebuttal-choices').classList.add('hidden');
+        document.getElementById('rev-comments-list').innerHTML = comments + `
+          <div class="pt-3">
+            <button onclick="finalizeDirectAccept()" class="w-full py-2.5 rounded bg-emeraldSig hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm">
+              출판 확정하고 연구실로 복귀하기 →
+            </button>
+          </div>`;
+      } else {
+        banner.className = verdict === 'MAJOR REVISION'
+          ? 'p-3 rounded border border-amberSig bg-amberSig/10 text-amberSig flex items-center justify-between'
+          : 'p-3 rounded border border-crimsonSig bg-crimsonSig/10 text-crimsonSig flex items-center justify-between';
+        vLabel.textContent = `VERDICT: ${verdict}`;
+        document.getElementById('rev-comments-list').innerHTML = comments;
+        document.getElementById('rev-rebuttal-choices').classList.remove('hidden');
+      }
+    }
+
+    function generateReviewerComments(verdict) {
+      const r1Pool = [
+        '“주제의 독창성과 실험 설계가 매우 깔끔합니다. 소소한 오탈자 수정 후 게재를 추천합니다.”',
+        '“이 분야에 꼭 필요했던 연구입니다. Figure가 특히 인상적입니다.”',
+        '“결론이 명확하고 재현에 필요한 정보가 충분합니다. 게재를 지지합니다.”'
+      ];
+      const r2Pool = [
+        '“핵심 주장을 뒷받침하려면 극한 조건에서의 장기 안정성 데이터 및 추가 대조군 3종 비교가 반드시 포함되어야 합니다.”',
+        '“저자들은 제 2019년 논문을 인용하지 않았습니다. 관련 문헌 검토가 매우 부족합니다.”',
+        '“샘플 수가 통계적으로 충분하지 않습니다. 최소 3배 이상의 반복 실험을 요구합니다.”',
+        '“영어 교정이 필요합니다. 그리고 실험을 처음부터 다시 설계하는 것을 권합니다.”'
+      ];
+      const r1 = `<div class="p-2.5 rounded bg-paper border border-borderLine">
+        <span class="font-mono font-bold text-emeraldSig">Reviewer #1 (우호적):</span>
+        <span class="text-inkMuted"> ${pick(r1Pool)}</span></div>`;
+      const r2 = `<div class="p-2.5 rounded bg-paper border border-borderLine">
+        <span class="font-mono font-bold text-amberSig">Reviewer #2 (깐깐한 검증가):</span>
+        <span class="text-inkMuted"> ${pick(r2Pool)}</span></div>`;
+      const r3Text = verdict === 'REJECTED'
+        ? '“기존 선행 연구 대비 참신성(Novelty)이 부족하며, 본문 Figure 2의 해석에 동의하기 어렵습니다. 본 저널 게재에 부적합합니다.”'
+        : '“메커니즘 설명 부분의 통계적 유의성(p-value) 표기를 보완한다면 훌륭한 기여가 될 것입니다.”';
+      const r3 = `<div class="p-2.5 rounded bg-paper border border-borderLine">
+        <span class="font-mono font-bold ${verdict === 'REJECTED' ? 'text-crimsonSig' : 'text-cobalt'}">Reviewer #3:</span>
+        <span class="text-inkMuted"> ${r3Text}</span></div>`;
+      return r1 + r2 + r3;
+    }
+
+    function finishReview(semStr, d, marker, title, body, badge) {
+      document.getElementById('review-modal').classList.add('hidden');
+      sim.isPaused = false;
+      updatePauseUI();
+      applySemesterNumbers(d, marker);
+      appendLog(semStr, title, body, badge, d);
+      if (checkBurnout(semStr)) return;
+      sim.busy = false;
+      postTurn(badge);
+    }
+
+    function finalizeDirectAccept() {
+      const { tier, tierConfig } = sim.pendingReview;
+      addPaper(tier, tierConfig.label, tierConfig.ifScore);
+      sim.citations += Math.round(tierConfig.ifScore * 1.4);
+      finishReview(formatSem(sim.currentSem), { prog: -42, mental: 12, trust: 18, grant: -5, social: 3 }, 'Accepted',
+        `ACCEPTED · ${tierConfig.label} (IF ${tierConfig.ifScore}) 1저자 게재 승인`,
+        `심사위원들의 호평 속에 원고가 최종 승인되었습니다! 누적 1저자 논문 ${sim.papers.length}편을 달성했습니다.`, 'ACCEPTED');
+    }
+
+    function resolveRebuttal(strategy) {
+      const { tier, tierConfig, verdict } = sim.pendingReview;
+      const semStr = formatSem(sim.currentSem);
+
+      if (strategy === 'EXTRA_EXP') {
+        if (Math.random() < (verdict === 'MAJOR REVISION' ? 0.82 : 0.48)) {
+          addPaper(tier, tierConfig.label, tierConfig.ifScore);
+          sim.citations += Math.round(tierConfig.ifScore * 1.3);
+          finishReview(semStr, { prog: -40, mental: -14, trust: 16, grant: -8 }, 'Accepted',
+            `REBUTTAL SUCCESS · 추가 실험 돌파로 ${tierConfig.label} 최종 승인`,
+            'Reviewer #2가 요구한 추가 데이터를 밤샘 실험으로 완벽히 제출해 최종 Accept를 받아냈습니다!', 'ACCEPTED');
+        } else {
+          finishReview(semStr, { prog: -15, mental: -18, trust: -5, grant: -6 }, 'Rejected',
+            'REJECTED · 추가 실험 제출에도 불구 최종 게재 거절',
+            '수주간의 추가 실험에도 Reviewer #3의 반대를 넘지 못해 최종 Reject 되었습니다. 타 저널 재투고가 필요합니다.', 'REJECTED');
+        }
+      } else if (strategy === 'LOGIC_REBUTTAL') {
+        const p = 0.35 + sim.trust * 0.004 + (sim.trait.id === 'READER' ? 0.15 : 0);
+        if (Math.random() < p) {
+          addPaper(tier, tierConfig.label, tierConfig.ifScore);
+          sim.citations += Math.round(tierConfig.ifScore * 1.2);
+          finishReview(semStr, { prog: -38, mental: -5, trust: 14, grant: -2 }, 'Accepted',
+            `REBUTTAL ACCEPTED · 논리적 반박 서한 적중 (${tierConfig.label})`,
+            '치밀한 통계 분석과 문헌 근거로 작성한 Rebuttal Letter가 편집위원장을 설득해 최종 게재 승인되었습니다!', 'ACCEPTED');
+        } else {
+          finishReview(semStr, { prog: -12, mental: -12, trust: -3 }, 'Rejected',
+            'REJECTED · Rebuttal 설득 실패 및 최종 거절',
+            '심사위원단이 추가 실험 없이는 주장을 받아들일 수 없다며 최종 거절을 통보했습니다.', 'REJECTED');
+        }
+      } else if (strategy === 'TRANSFER_DOWN') {
+        const loweredIF = Number(Math.max(2.4, tierConfig.ifScore * 0.45).toFixed(1));
+        addPaper('TRANSFER', 'Transfer SCIE 저널', loweredIF);
+        sim.citations += Math.round(loweredIF * 1.1);
+        finishReview(semStr, { prog: -35, mental: -3, trust: 8, grant: -2 }, 'Accepted',
+          `TRANSFER ACCEPTED · 자매/중견 SCIE 저널 (IF ${loweredIF}) 신속 출판`,
+          '소모적인 재심사 대신 심사평을 보완해 하위 티어 저널로 Transfer 투고하여 빠르게 1저자 실적을 확보했습니다.', 'ACCEPTED');
+      }
+    }
+
+    function executeDirectAutoPaper() {
+      if (sim.finished || sim.busy) return;
+      const semStr = formatSem(sim.currentSem);
+      const ifScore = Number((6.5 + Math.random() * 5).toFixed(1));
+      if (Math.random() < 0.55) {
+        addPaper('TIER2', 'Tier 2 전문 저널', ifScore);
+        sim.citations += Math.round(ifScore * 1.2);
+        const d = { prog: -40, mental: 8, trust: 12, grant: -4 };
+        applySemesterNumbers(d, 'Accepted');
+        appendLog(semStr, `ACCEPTED · 자동 투고 논문 게재 승인 (IF ${ifScore})`, '자동 진행 프로토콜로 투고한 원고가 승인되었습니다.', 'ACCEPTED', d);
+        postTurn('ACCEPTED');
+      } else {
+        const d = { prog: -12, mental: -10, trust: -2, grant: -2 };
+        applySemesterNumbers(d, 'Rejected');
+        appendLog(semStr, 'REJECTED · 논문 게재 거절 및 보완', '심사위원 코멘트를 반영해 데이터를 보강합니다.', 'REJECTED', d);
+        if (checkBurnout(semStr)) return;
+        postTurn('REJECTED');
       }
     }
 
@@ -1718,47 +2389,45 @@
       const maxS = sim.maxSemesters;
 
       const xGrid = document.getElementById('fig1-grid-x');
-      xGrid.innerHTML = '';
+      let gridHtml = '';
       for (let s = 1; s <= maxS; s++) {
         const x = startX + (s / maxS) * plotW;
-        xGrid.innerHTML += `<line x1="${x}" y1="20" x2="${x}" y2="125" stroke="#F3F4F6" />`;
+        const ext = s > sim.baseSemesters;
+        gridHtml += `<line x1="${x}" y1="20" x2="${x}" y2="125" stroke="${ext ? '#FDE68A' : '#F3F4F6'}" />`;
         if (maxS <= 5 || s % 2 === 0 || s === 1) {
-          xGrid.innerHTML += `<text x="${x}" y="138" text-anchor="middle" font-size="8" fill="#71717A" font-family="JetBrains Mono">S${s}</text>`;
+          gridHtml += `<text x="${x}" y="138" text-anchor="middle" font-size="8" fill="${ext ? '#B45309' : '#71717A'}" font-family="JetBrains Mono">S${s}</text>`;
         }
       }
+      xGrid.innerHTML = gridHtml;
 
       const progPts = [];
       const mentPts = [];
-      const markersEl = document.getElementById('fig1-markers');
-      markersEl.innerHTML = '';
-
+      let markers = '';
       sim.trajectory.forEach(pt => {
         const x = startX + (pt.sem / maxS) * plotW;
         const yP = 125 - (pt.progress / 100) * 105;
         const yM = 125 - (pt.mental / 100) * 105;
         progPts.push(`${x.toFixed(1)},${yP.toFixed(1)}`);
         mentPts.push(`${x.toFixed(1)},${yM.toFixed(1)}`);
-
         if (pt.marker) {
-          const color = pt.marker === 'Accepted' ? '#047857' : pt.marker === 'Rejected' ? '#B91C1C' : '#1D4ED8';
-          markersEl.innerHTML += `
-            <circle cx="${x}" cy="${yP}" r="3.5" fill="${color}" stroke="#FFFFFF" stroke-width="1" />
-            <text x="${x}" y="${Math.max(12, yP - 6)}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="${color}" font-family="JetBrains Mono">${pt.marker}</text>
-          `;
+          const color = pt.marker === 'Accepted' ? '#047857' : (pt.marker === 'Rejected' || pt.marker === 'Retracted') ? '#B91C1C' : '#1D4ED8';
+          markers += `<circle cx="${x}" cy="${yP}" r="3.5" fill="${color}" stroke="#FFFFFF" stroke-width="1" />
+            <text x="${x}" y="${Math.max(12, yP - 6)}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="${color}" font-family="JetBrains Mono">${pt.marker}</text>`;
         }
       });
-
+      document.getElementById('fig1-markers').innerHTML = markers;
       document.getElementById('fig1-line-progress').setAttribute('points', progPts.join(' '));
       document.getElementById('fig1-line-mental').setAttribute('points', mentPts.join(' '));
     }
 
     // UI 전체 동기화
     function updateAllMetricsUI() {
+      if (!sim.activeMajor) return;
       const dispSem = Math.min(sim.currentSem, sim.maxSemesters);
       document.getElementById('hud-semester').textContent = formatSem(dispSem);
-      document.getElementById('hud-sem-progress').textContent = `${dispSem} / ${sim.maxSemesters} 학기`;
+      document.getElementById('hud-sem-progress').textContent = `${dispSem} / ${sim.maxSemesters} 학기${sim.extensions ? ` (연장 ${sim.extensions})` : ''}`;
       const ifTotal = sim.papers.reduce((s, p) => s + p.ifScore, 0).toFixed(1);
-      document.getElementById('hud-paper-counter').textContent = `1저자 논문: ${sim.papers.length}편 (IF ${ifTotal}) · 피인용 ${sim.citations}회`;
+      document.getElementById('hud-paper-counter').textContent = `논문 ${sim.papers.length}편 (IF ${ifTotal}) · 피인용 ${sim.citations}회`;
 
       document.getElementById('val-progress').textContent = `${sim.progress}%`;
       document.getElementById('bar-progress').style.width = `${sim.progress}%`;
@@ -1766,31 +2435,54 @@
       document.getElementById('val-mental').textContent = `${sim.mental}%`;
       const barM = document.getElementById('bar-mental');
       barM.style.width = `${sim.mental}%`;
-      if (sim.mental < 30) {
-        barM.className = 'h-full bg-crimsonSig transition-all duration-300';
-        document.getElementById('val-mental').className = 'font-mono font-bold text-crimsonSig';
-      } else if (sim.mental < 55) {
-        barM.className = 'h-full bg-amberSig transition-all duration-300';
-        document.getElementById('val-mental').className = 'font-mono font-bold text-amberSig';
-      } else {
-        barM.className = 'h-full bg-emeraldSig transition-all duration-300';
-        document.getElementById('val-mental').className = 'font-mono font-bold text-emeraldSig';
-      }
+      const mColor = sim.mental < 30 ? 'crimsonSig' : sim.mental < 55 ? 'amberSig' : 'emeraldSig';
+      barM.className = `h-full bg-${mColor} transition-all duration-300`;
+      document.getElementById('val-mental').className = `font-mono font-bold text-${mColor}`;
 
       document.getElementById('val-trust').textContent = `${sim.trust}%`;
       document.getElementById('bar-trust').style.width = `${sim.trust}%`;
       document.getElementById('val-grant').textContent = `${sim.grant}%`;
       document.getElementById('bar-grant').style.width = `${sim.grant}%`;
+      document.getElementById('val-social').textContent = `${sim.social}%`;
+      document.getElementById('bar-social').style.width = `${sim.social}%`;
+
+      // 상태 태그
+      const flags = [];
+      if (sim.isPivotedAI) flags.push(['🤖 AI 융합 트랙', 'cobalt']);
+      if (sim.qualPassed) flags.push(['🎓 Ph.D. Candidate', 'emeraldSig']);
+      if (sim.flags.sponsored) flags.push(['🏢 산학 장학생', 'amberSig']);
+      if (sim.flags.mentor) flags.push(['🧑‍🏫 후배 사수', 'violet-700']);
+      if (sim.careerPrep) flags.push([`💼 진로 준비 ${sim.careerPrep}`, 'inkMuted']);
+      if (sim.flags.integrity) flags.push(['🫣 찜찜한 데이터', 'crimsonSig']);
+      if (sim.extensions) flags.push([`⏳ 연장 ${sim.extensions}학기`, 'amberSig']);
+      document.getElementById('hud-flags').innerHTML = flags.map(([t, c]) =>
+        `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded-sm border border-${c}/30 bg-${c}/5 text-${c}">${t}</span>`).join('');
+
+      // 졸업 요건
+      const reqs = getRequirements();
+      document.getElementById('req-list').innerHTML = reqs.map(r => `
+        <li class="flex items-start gap-2">
+          <span class="font-mono font-bold ${r.done ? 'text-emeraldSig' : 'text-inkLight'}">${r.done ? '✓' : '○'}</span>
+          <span class="${r.done ? 'text-ink' : 'text-inkMuted'}">${r.label}</span>
+        </li>`).join('');
+      document.getElementById('req-summary').textContent = `${reqs.filter(r => r.done).length} / ${reqs.length}`;
 
       // 기회비용 UI
       document.getElementById('val-monthly-stipend').textContent = `현재 월 ${sim.monthlyStipend}만 원`;
       document.getElementById('val-cum-stipend').textContent = `${sim.cumStipendMan.toLocaleString()}만 원`;
       document.getElementById('val-cum-bs').textContent = `${sim.cumBsIncomeMan.toLocaleString()}만 원`;
-      const gap = sim.cumStipendMan - sim.cumBsIncomeMan;
-      document.getElementById('val-opp-gap').textContent = `${gap.toLocaleString()}만 원`;
+      document.getElementById('val-opp-gap').textContent = `${(sim.cumStipendMan - sim.cumBsIncomeMan).toLocaleString()}만 원`;
+
+      // 투고 버튼 활성 표시
+      const sb = document.getElementById('btn-submit-paper');
+      if (sb) sb.classList.toggle('opacity-50', sim.progress < 55);
     }
 
-    function appendLog(semStr, title, body, badge) {
+    function appendLog(semStr, title, body, badge, deltas, skipStore) {
+      if (!skipStore) {
+        sim.logs.push({ semStr, title, body, badge, deltas: deltas ? { ...deltas } : null });
+        if (sim.logs.length > 250) sim.logs.shift();
+      }
       const container = document.getElementById('eln-log');
       const div = document.createElement('div');
       const badgeColor = {
@@ -1798,8 +2490,14 @@
         ACCEPTED: 'bg-emeraldSig text-white border-emeraldSig',
         REJECTED: 'bg-crimsonSig text-white border-crimsonSig',
         GRANT: 'bg-cobalt/10 text-cobalt border-cobalt/30',
-        REST: 'bg-emeraldSig/10 text-emeraldSig border-emeraldSig/30'
+        REST: 'bg-emeraldSig/10 text-emeraldSig border-emeraldSig/30',
+        CONF: 'bg-violet-600/10 text-violet-700 border-violet-600/30',
+        CAREER: 'bg-subtleBg text-ink border-inkLight/40',
+        EVENT: 'bg-amberSig/10 text-amberSig border-amberSig/30'
       }[badge] || 'bg-subtleBg text-inkMuted border-borderLine';
+
+      const chips = deltas ? Object.keys(STAT_LABEL).filter(k => deltas[k]).map(k =>
+        `<span class="font-mono text-[10px] px-1 rounded-sm ${deltas[k] > 0 ? 'bg-emeraldSig/10 text-emeraldSig' : 'bg-crimsonSig/10 text-crimsonSig'}">${STAT_LABEL[k]} ${deltas[k] > 0 ? '+' : ''}${deltas[k]}</span>`).join('') : '';
 
       div.className = 'p-3.5 rounded border border-borderLine bg-paper/75 fade-in space-y-1';
       div.innerHTML = `
@@ -1809,6 +2507,7 @@
         </div>
         <div class="text-xs sm:text-sm font-bold text-ink">${title}</div>
         <p class="text-xs text-inkMuted leading-relaxed">${body}</p>
+        ${chips ? `<div class="flex flex-wrap gap-1 pt-0.5">${chips}</div>` : ''}
       `;
       container.appendChild(div);
       container.scrollTop = container.scrollHeight;
@@ -1848,122 +2547,207 @@
     }
 
     // =========================================================
+    // 엔딩 판정
+    // =========================================================
+    function decideEnding() {
+      const n = sim.papers.length;
+      const ifSum = sim.papers.reduce((s, p) => s + p.ifScore, 0);
+      const tier1 = sim.papers.filter(p => p.tier === 'TIER1').length;
+      if (sim.setup.degree === 'MS') {
+        if (n >= 2) return 'MS_ABROAD';
+        if (sim.social >= 60 && sim.careerPrep >= 2) return 'MS_STARTUP';
+        if (sim.isPivotedAI) return 'MS_AI';
+        return 'MS_RND';
+      }
+      if (tier1 >= 2 && sim.mental >= 60) return 'PHD_LEGEND';
+      if (n >= 3 && ifSum >= 25 && sim.trust >= 50) return 'PHD_PROF';
+      if (sim.social >= 65 && sim.careerPrep >= 2) return 'PHD_CTO';
+      if (sim.extensions >= 2) return 'PHD_LATE';
+      if (sim.trust < 40) return 'PHD_POSTDOC';
+      if (sim.isPivotedAI) return 'PHD_AI4SCI';
+      return 'PHD_CORP';
+    }
+
+    function endingDetail(id, c) {
+      const m = c.m;
+      const sponsorNote = sim.flags.sponsored ? ' 산학 장학생 약정에 따라 후원 기업으로 바로 출근합니다.' : '';
+      const D = {
+        BURNOUT: {
+          title: sim.setup.degree === 'PHD' ? '박사 중퇴 · IT·데이터 엔지니어 전향' : '석사 중퇴 · 기술 스타트업 매니저',
+          badge: 'WITHDRAWN · CAREER PIVOT', tone: 'amberSig', salary: 4800,
+          abstract: `극심한 연구 소진 이후 학위 취득 대신 건강과 새로운 직무 트랙을 선택했습니다. 국내 이공계 대학원 중도탈락률 통계(약 ${m.dropoutRate})에 해당하는 경로지만, 연구실에서 익힌 데이터 분석 역량은 산업 현장에서 즉시 전력으로 발휘되었습니다.`,
+          pct: `KISTEP 통계 기준 국내 이공계 대학원생 중 약 ${m.dropoutRate}가 학업 중단·전향을 선택합니다. 연구실 밖에서도 전공 도메인 역량은 유효한 자산입니다.`
+        },
+        RETRACTED: {
+          title: '논문 철회 · 연구실을 떠난 뒤 다시 시작', badge: 'RETRACTION · RESTART', tone: 'crimsonSig', salary: 4200,
+          abstract: '찜찜하게 넘긴 데이터가 결국 드러나 논문이 철회되었고, 연구실을 떠났습니다. 몇 년 뒤 연구윤리 교육 강사로 같은 실수를 막는 일을 하고 있습니다. 데이터는 언젠가 반드시 다시 확인됩니다.',
+          pct: '연구 부정행위 검증은 대부분 외부 재현 실패에서 시작됩니다. 정직한 실패는 철회된 성공보다 오래 남습니다.'
+        },
+        SCOUTED: {
+          title: '박사 중퇴 · 딥테크 스타트업 CTO', badge: 'SCOUTED · NO DEGREE', tone: 'cobalt', salary: 10000,
+          abstract: `학위보다 오퍼를 택했습니다. ${c.completedSem}학기 동안 쌓은 연구와 인맥 덕분에 스타트업의 기술 총괄로 합류했고, 지분과 높은 연봉을 얻었습니다. 가끔 "그때 졸업했으면 어땠을까" 생각합니다.`,
+          pct: '이공계 박사과정 중 약 7%가 창업·스카우트로 학위 전에 산업계로 떠납니다. 높은 보상과 함께 불확실성도 큽니다.'
+        },
+        QUAL_DOWN: {
+          title: '공학/이학석사 (M.S.) · 자격시험 탈락 후 기업 연구원', badge: 'QUAL FAILED · M.S. EXIT', tone: 'amberSig', salary: m.msStartSalaryMan,
+          abstract: '박사 자격시험에서 두 번 미끄러져 석사 학위로 연구실을 나섰습니다. 아쉬움은 컸지만, 석사로 입사한 회사에서 3년 만에 팀의 핵심 인력이 되었습니다.',
+          pct: '국내 박사과정 자격시험 1회 탈락률은 대학·학과별로 10~30%입니다. 재응시 탈락은 드물지만, 대부분 석사 학위로 산업계에 안착합니다.'
+        },
+        MS_ABD: {
+          title: '석사 수료 · 졸업장 없는 졸업', badge: 'ABD · M.S. COURSEWORK', tone: 'amberSig', salary: 4600,
+          abstract: '연장 학기까지 썼지만 학위논문을 끝내지 못했습니다. 수료 상태로 연구실을 나와 연구 장비 회사 기술영업으로 일을 시작했습니다.',
+          pct: '석사 과정 진입자 중 일부는 학위논문 없이 수료로 마칩니다. 연구실 경험은 이력서에 여전히 남습니다.'
+        },
+        MS_ABROAD: {
+          title: '이학/공학석사 (M.S.) · 해외 최상위 박사과정 장학생', badge: 'DEGREE CONFERRED · HONORS', tone: 'emeraldSig', salary: 3400,
+          abstract: `석사 ${c.completedSem}학기 만에 1저자 논문 ${c.n}편(누적 IF ${c.ifSum})을 출판했습니다. 지도교수의 강력한 추천서와 함께 해외 최상위 박사과정 전액 장학생으로 진학합니다.`,
+          pct: `국내 이공계 석사 평균 취득 기간(${m.avgMsYears}년) 내 1저자 논문 2편 이상 출판은 상위 8% 이내의 최우수 연구 실적에 해당합니다.`
+        },
+        MS_STARTUP: {
+          title: '이학/공학석사 (M.S.) · 시리즈 A 스타트업 초기 멤버', badge: 'DEGREE CONFERRED', tone: 'emeraldSig', salary: m.msStartSalaryMan - 400,
+          abstract: '학회에서 쌓은 인맥과 꾸준한 취업 준비 덕분에, 졸업 전부터 스타트업 세 곳에서 연락이 왔습니다. 연봉은 조금 낮지만 스톡옵션과 함께 제품을 처음부터 만드는 일을 맡았습니다.',
+          pct: '이공계 석사 졸업생의 약 9%가 스타트업으로 첫 커리어를 시작합니다. 관계와 실무 경험이 가장 큰 무기입니다.'
+        },
+        MS_AI: {
+          title: '이학/공학석사 (M.S.) · AI 융합 기술기업 R&D 연구원', badge: 'DEGREE CONFERRED', tone: 'emeraldSig', salary: m.msStartSalaryMan + 600,
+          abstract: `도메인 실험 경험에 AI 모델링을 더한 석사로, 융합 인재를 찾는 기술기업 R&D 부서에 입사했습니다.${sponsorNote}`,
+          pct: `${m.name} 석사 졸업생의 약 ${m.corpRate}가 민간기업 R&D로 진출하며, AI 역량을 갖춘 경우 초봉이 평균보다 높습니다.`
+        },
+        MS_RND: {
+          title: '이학/공학석사 (M.S.) · 주요 대기업·중견기업 R&D 연구원', badge: 'DEGREE CONFERRED', tone: 'emeraldSig', salary: m.msStartSalaryMan,
+          abstract: `석사 과정을 무사히 마치고 산업계 R&D 연구원으로 사회에 첫발을 내디뎠습니다. 실무 실험 데이터와 문제 해결 능력을 인정받아 전공 분야 핵심 연구개발 부서에서 활약하고 있습니다.${sponsorNote}`,
+          pct: `${m.name} 석사 졸업생의 약 ${m.corpRate}가 민간기업 R&D 및 엔지니어링 직군으로 진출합니다.`
+        },
+        PHD_LEGEND: {
+          title: '공학/이학박사 (Ph.D.) · 워라밸까지 지킨 전설의 졸업생', badge: 'DEGREE CONFERRED · LEGEND', tone: 'cobalt', salary: 9000,
+          abstract: `Tier 1 논문 ${c.tier1}편을 내면서도 멘탈 ${sim.mental}%를 지켜 냈습니다. 후배들 사이에서 "그 선배는 퇴근도 했대"라는 전설로 남았고, 학계와 산업계 양쪽에서 최고 조건의 제안을 받았습니다.`,
+          pct: 'Nature PhD Survey에서 박사과정생의 약 36%가 불안·우울을 경험한다고 답했습니다. 성과와 건강을 함께 지킨 경우는 매우 드뭅니다.'
+        },
+        PHD_PROF: {
+          title: '공학/이학박사 (Ph.D.) · 국공립 출연연 선임연구원 / 대학 조교수 임용', badge: 'DEGREE CONFERRED', tone: 'emeraldSig', salary: 7200,
+          abstract: `총 ${c.n}편의 1저자 논문(누적 IF ${c.ifSum})을 출판하며 학계에서 주목받는 신진 연구자로 성장했습니다. 박사후연구원을 거쳐 치열한 경쟁을 뚫고 정출연 선임연구원 및 대학 전임교원으로 임용되었습니다.`,
+          pct: `KISTEP 추적조사 기준 ${m.name} 박사 취득자 중 학계·정출연에 잔류하는 비율은 약 ${m.acadRemainRate}입니다.`
+        },
+        PHD_CTO: {
+          title: '공학/이학박사 (Ph.D.) · 딥테크 창업 공동창업자 (CTO)', badge: 'DEGREE CONFERRED · FOUNDER', tone: 'emeraldSig', salary: 8000,
+          abstract: '학회에서 만난 동료들과 연구실 기술을 들고 창업했습니다. 졸업 1년 만에 시리즈 A 투자를 받았고, 연구실에서 풀지 못한 문제를 회사에서 풀고 있습니다.',
+          pct: '이공계 박사의 약 7%가 창업 또는 스타트업 핵심 인력으로 진출합니다. 넓은 인맥이 가장 큰 차이를 만듭니다.'
+        },
+        PHD_LATE: {
+          title: `${(c.completedSem / 2).toFixed(1)}년차 박사 (Ph.D.) · 연장 끝의 졸업`, badge: 'DEGREE CONFERRED · EXTENDED', tone: 'amberSig', salary: m.phdStartSalaryMan - 500,
+          abstract: `예정보다 ${sim.extensions}학기를 더 쓴 끝에 학위를 받았습니다. 동기들보다 늦었지만, 오래 붙잡은 만큼 누구보다 깊이 아는 주제가 생겼습니다.`,
+          pct: `${m.name} 박사 평균 취득 기간은 ${m.avgPhdYears}년입니다. 국내 박사과정생의 상당수가 1년 이상 연장을 경험합니다.`
+        },
+        PHD_POSTDOC: {
+          title: '공학/이학박사 (Ph.D.) · 3개국 포닥 유랑기', badge: 'DEGREE CONFERRED', tone: 'amberSig', salary: 5000,
+          abstract: '학위는 받았지만 지도교수 추천서가 약해 정규직 자리를 잡지 못했습니다. 미국, 독일, 싱가포르 연구소를 2년씩 옮겨 다니며 다음 기회를 기다립니다.',
+          pct: '국내 이공계 박사 중 상당수가 졸업 후 2~6년간 박사후연구원으로 일합니다. 추천서와 네트워크가 정규직 전환을 좌우합니다.'
+        },
+        PHD_AI4SCI: {
+          title: '공학/이학박사 (Ph.D.) · AI4Science 선행기술 수석연구원', badge: 'DEGREE CONFERRED', tone: 'emeraldSig', salary: m.phdStartSalaryMan + 700,
+          abstract: `치열한 피어 리뷰와 실험실의 밤샘을 통과해 박사 학위를 취득했습니다. 도메인 지식과 AI 모델링을 결합한 희소 역량을 인정받아 빅테크·대기업 선행기술연구소 수석급으로 스카우트되었습니다.${sponsorNote}`,
+          pct: `${m.name} 박사 학위자의 민간기업 R&D 진출 비율은 ${m.corpRate}이며, 융합 인재는 초봉이 평균보다 높습니다.`
+        },
+        PHD_CORP: {
+          title: '공학/이학박사 (Ph.D.) · 글로벌 대기업 R&D 책임연구원', badge: 'DEGREE CONFERRED', tone: 'emeraldSig', salary: m.phdStartSalaryMan,
+          abstract: `치열한 피어 리뷰와 실험실의 밤샘을 통과해 박사 학위를 취득했습니다. 원천 기술에 대한 깊은 이해를 바탕으로 대기업 핵심 R&D 센터에서 차세대 양산 기술을 주도하고 있습니다.${sponsorNote}`,
+          pct: `${m.name} 박사 학위자의 민간기업 R&D 진출 비율(${m.corpRate}) 핵심 트랙입니다. 평균 취득 기간은 ${m.avgPhdYears}년입니다.`
+        },
+        PHD_ABD: {
+          title: '박사 수료 (ABD) · 기술컨설팅·특허·데이터 분석 전문가', badge: 'ABD · SPECIALIST TRACK', tone: 'amberSig', salary: 6100,
+          abstract: 'SCI 졸업 요건의 문턱에서 박사 수료 상태로 연구실을 나왔지만, 오랜 기간 축적한 논문 독해력과 프로젝트 설계 역량을 살려 기술기획·데이터 컨설팅 분야에서 안정적인 커리어를 구축했습니다.',
+          pct: '국내 이공계 박사과정 진입자 중 약 15~18%가 수료 후 산업계 전문직으로 전환합니다.'
+        }
+      };
+      return D[id];
+    }
+
+    // =========================================================
     // 엔딩: ACADEMIC CV & EMPIRICAL BENCHMARK REPORT
     // =========================================================
-    function finishSimulation(isDropout) {
-      if (sim.timer) {
-        clearInterval(sim.timer);
-        sim.timer = null;
-      }
+    function finishSimulation(endingId) {
+      if (sim.timer) { clearInterval(sim.timer); sim.timer = null; }
+      sim.finished = true;
+      sim.busy = true;
+      clearSave();
+      ['choice-modal', 'checkpoint-modal', 'pivot-modal', 'review-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
 
       const m = sim.activeMajor;
+      const id = endingId || decideEnding();
       const ifSum = Number(sim.papers.reduce((s, p) => s + p.ifScore, 0).toFixed(1));
       const tenYearCitations = sim.citations * 3 + Math.round(ifSum * 4.5);
       const completedSem = Math.min(sim.currentSem, sim.maxSemesters);
       const actualYears = Number((completedSem * 0.5).toFixed(1));
       const oppGapMan = sim.cumStipendMan - sim.cumBsIncomeMan;
+      const ctx = { m, completedSem, n: sim.papers.length, ifSum, tier1: sim.papers.filter(p => p.tier === 'TIER1').length };
+      const E = endingDetail(id, ctx);
+      const endingIdx = ENDINGS.findIndex(e => e.id === id);
+      const isNew = unlockEnding(id);
 
-      let careerTitle = '';
-      let badgeText = 'DEGREE CONFERRED';
-      let abstractText = '';
-      let postAnnualSalaryMan = m.msStartSalaryMan;
-      let percentileText = '';
-
-      if (isDropout) {
-        careerTitle = sim.setup.degree === 'PHD' ? '박사 수료/중퇴 · IT·데이터 엔지니어 전향' : '석사 중퇴 · 기술 스타트업 매니저';
-        badgeText = 'WITHDRAWN · CAREER PIVOT';
-        postAnnualSalaryMan = 4800;
-        abstractText = `극심한 연구 소진 이후 학위 취득 대신 건강과 새로운 직무 트랙을 선택했습니다. 국내 이공계 대학원 중도탈락률 통계(약 ${m.dropoutRate})에 해당하는 경로지만, 연구실에서 익힌 데이터 분석 역량은 산업 현장에서 즉시 전력으로 발휘되었습니다.`;
-        percentileText = `KISTEP 통계 기준 국내 이공계 대학원생 중 약 ${m.dropoutRate}가 학업 중단·전향을 선택합니다. 연구실 밖에서도 전공 도메인 역량은 유효한 자산입니다.`;
-      } else if (sim.setup.degree === 'MS') {
-        if (sim.papers.length >= 2) {
-          careerTitle = `이학/공학석사 (M.S.) · 해외/국내 최상위 박사과정(Ph.D.) 진학`;
-          postAnnualSalaryMan = 3400;
-          abstractText = `석사 ${completedSem}학기 만에 1저자 논문 ${sim.papers.length}편(누적 IF ${ifSum})을 출판하는 탁월한 연구 역량을 입증했습니다. 지도교수의 전폭적인 추천 속에 최상위 박사과정 장학생으로 진학하며 본격적인 연구자의 길을 걷습니다.`;
-          percentileText = `국내 이공계 석사 평균 취득 기간(${m.avgMsYears}년) 내 1저자 논문 2편 이상 출판은 상위 8% 이내의 최우수 연구 실적에 해당합니다.`;
-        } else {
-          careerTitle = `이학/공학석사 (M.S.) · ${sim.isPivotedAI ? 'AI 융합 기술기업 R&D 연구원' : '주요 대기업·중견기업 R&D 연구원'}`;
-          postAnnualSalaryMan = sim.isPivotedAI ? m.msStartSalaryMan + 600 : m.msStartSalaryMan;
-          abstractText = `석사 과정을 무사히 마치고 산업계 R&D 연구원으로 사회에 첫발을 내디뎠습니다. 실무 실험 데이터와 문제 해결 능력을 인정받아 전공 분야 핵심 연구개발 부서에서 활약하고 있습니다.`;
-          percentileText = `${m.name} 석사 졸업생의 약 ${m.corpRate}가 민간기업 R&D 및 엔지니어링 직군으로 진출합니다.`;
-        }
-      } else {
-        // 석박사 통합 과정
-        if (sim.papers.length >= 3 && ifSum >= 25) {
-          careerTitle = `공학/이학박사 (Ph.D.) · 국공립 출연연 선임연구원 / 대학 조교수 임용`;
-          postAnnualSalaryMan = 7200;
-          abstractText = `총 ${sim.papers.length}편의 1저자 논문(누적 IF ${ifSum})을 출판하며 학계에서 주목받는 신진 연구자로 성장했습니다. 박사후연구원(Post-Doc)을 거쳐 치열한 경쟁을 뚫고 정출연 선임연구원 및 대학 전임교원으로 임용되었습니다.`;
-          percentileText = `KISTEP 추적조사 기준 ${m.name} 박사 취득자 중 학계·정출연에 잔류하는 비율은 약 ${m.acadRemainRate}입니다. 평균 취득 기간(${m.avgPhdYears}년) 대비 상위 12% 속도로 학위를 마쳤습니다.`;
-        } else if (sim.papers.length >= 2 || sim.isPivotedAI) {
-          careerTitle = `공학/이학박사 (Ph.D.) · ${sim.isPivotedAI ? 'AI4Science 선행기술 수석연구원 / 딥테크 창업' : '글로벌 대기업 R&D 책임연구원'}`;
-          postAnnualSalaryMan = sim.isPivotedAI ? m.phdStartSalaryMan + 700 : m.phdStartSalaryMan;
-          abstractText = `치열한 피어 리뷰와 실험실의 밤샘을 통과해 박사 학위를 취득했습니다. ${sim.isPivotedAI ? '도메인 지식과 AI 모델링을 결합한 희소 역량을 인정받아 빅테크·대기업 선행기술연구소 수석급으로 스카우트되었습니다.' : '원천 기술에 대한 깊은 이해를 바탕으로 대기업 핵심 R&D 센터에서 차세대 양산 기술을 주도하고 있습니다.'}`;
-          percentileText = `${m.name} 박사 학위자의 민간기업 R&D 진출 비율(${m.corpRate}) 핵심 트랙이며, 박사 평균 취득 기간(${m.avgPhdYears}년) 대비 상위 24% 이내로 졸업했습니다.`;
-        } else {
-          careerTitle = `박사 수료 (ABD) · 기술컨설팅·특허·데이터 분석 전문가`;
-          badgeText = 'ABD · SPECIALIST TRACK';
-          postAnnualSalaryMan = 6100;
-          abstractText = `SCI 졸업 요건의 문턱에서 박사 수료(ABD) 상태로 연구실을 나왔지만, 5년간 축적한 논문 독해력과 프로젝트 설계 역량을 살려 기술기획·데이터 컨설팅 분야에서 안정적인 커리어를 구축했습니다.`;
-          percentileText = `국내 이공계 박사과정 진입자 중 약 15~18%가 수료 후 산업계 전문직으로 전환합니다.`;
-        }
-      }
-
-      // 10년 누적 소득 손익분기점 계산 (초봉 격차 연 2,400~3,500만 원 가정)
+      const postAnnualSalaryMan = E.salary;
       const annualAdvantage = Math.max(1200, postAnnualSalaryMan - 5600);
       const breakEvenYears = oppGapMan >= 0
         ? '졸업 즉시 추월'
         : `졸업 후 약 ${Math.min(12.5, Math.abs(oppGapMan) / annualAdvantage).toFixed(1)}년 차`;
-
       const incomeBenchText = oppGapMan >= 0
         ? `재학 중 산학 과제 인건비 덕분에 학부 취업 동기 대비 소득 격차가 발생하지 않았으며, 졸업 직후 초봉(${postAnnualSalaryMan.toLocaleString()}만 원)으로 생애 누적 소득을 즉시 앞섭니다.`
-        : `재학 기간 동안 학부 취업 동기 대비 ${Math.abs(oppGapMan).toLocaleString()}만 원의 누적 기회비용이 발생했으나, 졸업 후 연봉(${postAnnualSalaryMan.toLocaleString()}만 원) 상승 곡선을 따라 ${breakEvenYears}에 생애 누적 소득 손익분기점을 돌파합니다.`;
+        : `재학 기간 동안 학부 취업 동기 대비 ${Math.abs(oppGapMan).toLocaleString()}만 원의 누적 기회비용이 발생했으나, 이후 연봉(${postAnnualSalaryMan.toLocaleString()}만 원) 상승 곡선을 따라 ${breakEvenYears}에 생애 누적 소득 손익분기점을 돌파합니다.`;
 
-      // 동기 4인 생성
       sim.cohort = generateCohortPeers(m);
 
-      // 최종 리포트 객체
       sim.finalReport = {
         id: Date.now(),
+        endingId: id,
+        endingName: ENDINGS[endingIdx].name,
         majorName: m.name,
         labName: sim.labName,
         advisorName: sim.activeAdvisor.name,
+        traitName: sim.trait.name,
         degree: sim.setup.degree,
-        title: careerTitle,
-        badgeText,
+        title: E.title,
+        badgeText: E.badge,
         actualYears,
         papersCount: sim.papers.length,
+        papers: sim.papers.map(p => ({ ...p })),
         ifSum,
         citations: tenYearCitations,
         oppGapMan,
         breakEvenYears,
         postAnnualSalaryMan,
-        abstractText,
+        abstractText: E.abstract,
         notes: sim.labNotes,
         epitaph: '',
         savedAt: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
       };
-
       saveToArchive(sim.finalReport);
 
-      // DOM 채우기
-      document.getElementById('end-title').textContent = careerTitle;
-      document.getElementById('end-subtitle').textContent = `전공: ${m.name} | 연구실: ${sim.labName} | 지도교수: ${sim.activeAdvisor.name}`;
-      document.getElementById('end-badge').textContent = badgeText;
-      document.getElementById('end-badge').className = isDropout
-        ? 'inline-block font-mono text-xs font-bold px-3 py-1 rounded-sm bg-amberSig text-white'
-        : 'inline-block font-mono text-xs font-bold px-3 py-1 rounded-sm bg-emeraldSig text-white';
+      document.getElementById('end-ending-no').textContent = `#${String(endingIdx + 1).padStart(2, '0')}`;
+      document.getElementById('end-ending-name').textContent = ENDINGS[endingIdx].name;
+      document.getElementById('end-ending-new').classList.toggle('hidden', !isNew);
+      document.getElementById('end-title').textContent = E.title;
+      document.getElementById('end-subtitle').textContent = `전공: ${m.name} | 연구실: ${sim.labName} | 지도교수: ${sim.activeAdvisor.name} | 특성: ${sim.trait.name}`;
+      const badgeEl = document.getElementById('end-badge');
+      badgeEl.textContent = E.badge;
+      badgeEl.className = `inline-block font-mono text-xs font-bold px-3 py-1 rounded-sm bg-${E.tone} text-white`;
       document.getElementById('end-duration').textContent = `재학 기간: ${completedSem}학기 (${actualYears}년)`;
-      document.getElementById('end-abstract').textContent = abstractText;
+      document.getElementById('end-abstract').textContent = E.abstract;
 
       document.getElementById('end-stat-papers').textContent = `${sim.papers.length}편 (IF ${ifSum})`;
       document.getElementById('end-stat-citations').textContent = `${tenYearCitations}회`;
       document.getElementById('end-stat-oppcost').textContent = `${oppGapMan.toLocaleString()}만 원`;
       document.getElementById('end-stat-breakeven').textContent = breakEvenYears;
 
-      document.getElementById('bench-percentile').textContent = percentileText;
+      document.getElementById('end-pubs-box').classList.toggle('hidden', sim.papers.length === 0);
+      document.getElementById('end-pubs-list').innerHTML = sim.papers.map((p, i) => `
+        <li class="bg-paper border border-borderLine rounded px-3 py-2">
+          <span class="font-mono text-[10px] text-inkLight">[${i + 1}] ${p.year}</span>
+          <span class="font-serif text-ink font-semibold"> ${escapeHtml(p.title)}</span>
+          <span class="font-mono text-[10px] text-cobalt block mt-0.5">${escapeHtml(p.label)} · IF ${p.ifScore}</span>
+        </li>`).join('');
+
+      document.getElementById('bench-percentile').textContent = E.pct;
       document.getElementById('bench-income').textContent = incomeBenchText;
 
-      // 사용자 개인 프로파일 비교
       const metaBox = document.getElementById('end-user-meta-box');
       if (sim.setup.userMeta) {
         metaBox.classList.remove('hidden');
@@ -1972,17 +2756,15 @@
         metaBox.classList.add('hidden');
       }
 
-      // 기록된 연구 노트
       const notesBox = document.getElementById('end-notes-box');
       const notesList = document.getElementById('end-notes-list');
       if (sim.labNotes.length > 0) {
         notesBox.classList.remove('hidden');
         notesList.innerHTML = sim.labNotes.map(n => `
           <div class="bg-paper border-l-2 border-cobalt px-3.5 py-2 rounded-r">
-            <span class="font-mono text-[10px] font-bold text-cobalt block">${n.sem}</span>
-            <p class="font-serif text-xs sm:text-sm text-ink mt-0.5">“${n.text}”</p>
-          </div>
-        `).join('');
+            <span class="font-mono text-[10px] font-bold text-cobalt block">${escapeHtml(n.sem)}</span>
+            <p class="font-serif text-xs sm:text-sm text-ink mt-0.5">“${escapeHtml(n.text)}”</p>
+          </div>`).join('');
       } else {
         notesBox.classList.add('hidden');
       }
@@ -1990,7 +2772,6 @@
       document.getElementById('end-epitaph-input').value = '';
       document.getElementById('end-epitaph-saved').classList.add('hidden');
 
-      // 동기 4인 카드 렌더링
       document.getElementById('cohort-grid').innerHTML = sim.cohort.map((p, idx) => `
         <div class="bg-card border border-borderLine rounded-md p-4 shadow-xs flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between border-b border-borderLine pb-2">
@@ -2002,8 +2783,7 @@
           </div>
           <p class="text-xs text-inkMuted leading-relaxed">${p.desc}</p>
           <div class="font-mono text-[11px] text-cobalt font-semibold pt-1">현재 소속: ${p.role}</div>
-        </div>
-      `).join('');
+        </div>`).join('');
 
       switchScreen('screen-ending');
     }
@@ -2109,7 +2889,7 @@
 
       ctx.fillStyle = '#1D4ED8';
       ctx.font = 'bold 14px monospace';
-      ctx.fillText('CURRICULUM VITAE & EMPIRICAL CAREER REPORT', 270, 96);
+      ctx.fillText('CURRICULUM VITAE', 270, 96);
 
       // 타이틀
       ctx.fillStyle = '#18181B';
@@ -2119,6 +2899,11 @@
       ctx.fillStyle = '#52525B';
       ctx.font = '17px sans-serif';
       ctx.fillText(`전공: ${r.majorName}  |  연구실: ${r.labName}  |  지도교수: ${r.advisorName}`, 80, 188);
+      if (r.endingName) {
+        ctx.fillStyle = '#1D4ED8';
+        ctx.font = 'bold 13px monospace';
+        ctx.fillText(`ENDING · ${r.endingName}`, 700, 96 + 0);
+      }
 
       // 구분선
       ctx.strokeStyle = '#D1D5DB';
@@ -2194,6 +2979,7 @@
       const cohortStr = sim.cohort.map((p, i) => `  ${i + 1}. ${p.name}(${p.degree}) — ${p.role}`).join('\n');
       const text = [
         `[LAB NOTE #404 · 이공계 대학원생 인생 시뮬레이션 (Empirical Edition)]`,
+        `엔딩: ${r.endingName || '-'}`,
         `최종 진로: ${r.title}`,
         `전공/연구실: ${r.majorName} · ${r.labName} (${r.advisorName})`,
         `연구 실적: 1저자 논문 ${r.papersCount}편 (IF ${r.ifSum}) / 10년 피인용 ${r.citations}회`,
@@ -2228,11 +3014,117 @@
     }
 
     function returnToSetup() {
-      if (sim.timer) {
-        clearInterval(sim.timer);
-        sim.timer = null;
-      }
+      if (sim.timer) { clearInterval(sim.timer); sim.timer = null; }
+      if (!sim.finished && sim.activeMajor) saveProgress();
+      refreshResumeBanner();
       switchScreen('screen-setup');
+    }
+
+    // =========================================================
+    // 중간 저장 · 이어하기
+    // =========================================================
+    function saveProgress() {
+      if (!sim.activeMajor || sim.finished) return;
+      const data = {
+        ...sim,
+        activeMajor: sim.activeMajor.id,
+        activeAdvisor: sim.activeAdvisor.id,
+        trait: sim.trait.id,
+        timer: null, next: null, busy: false, pendingReview: null,
+        triggeredCheckpoints: [...sim.triggeredCheckpoints],
+        seenEvents: [...sim.seenEvents],
+        savedAt: Date.now()
+      };
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* 저장 공간 부족 등 */ }
+    }
+
+    function loadSave() {
+      try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; }
+    }
+
+    function clearSave() {
+      localStorage.removeItem(SAVE_KEY);
+    }
+
+    function refreshResumeBanner() {
+      const data = loadSave();
+      const banner = document.getElementById('resume-banner');
+      if (!data || !MAJOR_DB[data.activeMajor]) { banner.classList.add('hidden'); return; }
+      banner.classList.remove('hidden');
+      const degree = data.setup.degree === 'MS' ? '석사' : '석·박사 통합';
+      document.getElementById('resume-desc').textContent =
+        `${MAJOR_DB[data.activeMajor].name} · ${degree} · ${data.labName} — ${data.currentSem}학기째, 논문 ${data.papers.length}편`;
+    }
+
+    function resumeSave() {
+      const data = loadSave();
+      if (!data) return;
+      if (sim.timer) clearInterval(sim.timer);
+      sim = Object.assign(newSimState(), data, {
+        activeMajor: MAJOR_DB[data.activeMajor],
+        activeAdvisor: ADVISOR_DB[data.activeAdvisor],
+        trait: TRAITS[data.trait] || TRAITS.STEEL,
+        triggeredCheckpoints: new Set(data.triggeredCheckpoints || []),
+        seenEvents: new Set(data.seenEvents || []),
+        timer: null, busy: false, finished: false, next: null,
+        isPaused: false, autoAdvance: false
+      });
+      prepareSimScreen();
+      (data.logs || []).forEach(l => appendLog(l.semStr, l.title, l.body, l.badge, l.deltas, true));
+      appendLog(formatSem(Math.min(sim.currentSem, sim.maxSemesters)), 'RESUME · 저장된 연구 노트를 다시 펼쳤습니다', '지난번 멈춘 곳에서 이어서 진행합니다.', 'INFO', null, true);
+      switchScreen('screen-sim');
+      startAutoTimer();
+      // 저장 시점에 이미 졸업 판정만 남아 있었다면 이어서 처리
+      if (sim.currentSem > sim.maxSemesters) { sim.busy = true; stageGraduation(() => { sim.busy = false; saveProgress(); }); }
+    }
+
+    function discardSave() {
+      clearSave();
+      refreshResumeBanner();
+      showToast('저장된 진행 기록을 지웠습니다.');
+    }
+
+    // =========================================================
+    // 엔딩 도감
+    // =========================================================
+    function getUnlocked() {
+      try { return JSON.parse(localStorage.getItem(ENDING_KEY)) || {}; } catch { return {}; }
+    }
+
+    function unlockEnding(id) {
+      const u = getUnlocked();
+      const isNew = !u[id];
+      if (isNew) {
+        u[id] = new Date().toLocaleDateString('ko-KR');
+        localStorage.setItem(ENDING_KEY, JSON.stringify(u));
+      }
+      updateAtlasCount();
+      return isNew;
+    }
+
+    function updateAtlasCount() {
+      document.getElementById('atlas-count').textContent = Object.keys(getUnlocked()).filter(k => ENDINGS.some(e => e.id === k)).length;
+      document.getElementById('atlas-total').textContent = ENDINGS.length;
+    }
+
+    function openAtlasModal() {
+      const u = getUnlocked();
+      document.getElementById('atlas-list').innerHTML = ENDINGS.map((e, i) => {
+        const got = !!u[e.id];
+        return `<div class="rounded border p-3 ${got ? 'bg-card border-borderLine' : 'bg-subtleBg/60 border-dashed border-borderLine'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] font-bold ${got ? 'text-cobalt' : 'text-inkLight'}">#${String(i + 1).padStart(2, '0')}</span>
+            <span class="font-mono text-[10px] text-inkLight">${got ? escapeHtml(u[e.id]) : 'LOCKED'}</span>
+          </div>
+          <div class="text-sm font-bold mt-1 ${got ? 'text-ink' : 'text-inkLight'}">${got ? e.name : '??? ??? ???'}</div>
+          <div class="text-[11px] text-inkMuted mt-0.5">힌트: ${e.hint}</div>
+        </div>`;
+      }).join('');
+      document.getElementById('atlas-modal').classList.remove('hidden');
+    }
+
+    function closeAtlasModal() {
+      document.getElementById('atlas-modal').classList.add('hidden');
     }
 
     function showToast(msg) {
@@ -2280,18 +3172,18 @@
           <div class="bg-card border border-borderLine rounded p-4 space-y-2 shadow-xs">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-cobalt/10 text-cobalt">${item.majorName}</span>
-                <h4 class="font-serif text-sm sm:text-base font-bold text-ink mt-1">${item.title}</h4>
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-cobalt/10 text-cobalt">${item.majorName}</span>${item.endingName ? `<span class="ml-1 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm bg-ink text-white">${escapeHtml(item.endingName)}</span>` : ''}
+                <h4 class="font-serif text-sm sm:text-base font-bold text-ink mt-1">${escapeHtml(item.title)}</h4>
               </div>
               <span class="font-mono text-[10px] text-inkLight shrink-0">${item.savedAt}</span>
             </div>
-            <p class="text-xs text-inkMuted leading-relaxed">${item.abstractText}</p>
+            <p class="text-xs text-inkMuted leading-relaxed">${escapeHtml(item.abstractText)}</p>
             <div class="flex flex-wrap gap-3 font-mono text-[11px] text-inkLight pt-1 border-t border-borderLine/60">
               <span>논문: <strong class="text-ink">${item.papersCount}편 (IF ${item.ifSum})</strong></span>
               <span>기회비용: <strong class="text-crimsonSig">${item.oppGapMan.toLocaleString()}만</strong></span>
               <span>예상 연봉: <strong class="text-emeraldSig">${item.postAnnualSalaryMan.toLocaleString()}만</strong></span>
             </div>
-            ${item.epitaph ? `<p class="font-serif text-xs italic text-ink border-l-2 border-cobalt pl-2.5 pt-0.5">“${item.epitaph}”</p>` : ''}
+            ${item.epitaph ? `<p class="font-serif text-xs italic text-ink border-l-2 border-cobalt pl-2.5 pt-0.5">“${escapeHtml(item.epitaph)}”</p>` : ''}
           </div>
         `).join('');
       }
