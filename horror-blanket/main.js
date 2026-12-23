@@ -1,23 +1,30 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CinematicAudio } from './audio.js';
-import { ANOMALIES } from './anomalies.js';
+import { ANOMALIES, ANOMALY_COUNT, ENDINGS, MESSAGES, phaseAt } from './anomalies.js';
 
 // =========================================================================
-// 0. 저장 (도감 · 최고 기록) — 2.5D 버전과 같은 방식, 키만 3D용으로 분리
+// 0. 저장 (도감 · 최고 기록 · 엔딩 · 클리어 여부)
 // =========================================================================
 const SAVE_KEY = 'blanket_cinematic_3d_v1';
 function loadSave() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-    return { codex: Array.isArray(d.codex) ? d.codex : [], best: Number(d.best || 0) };
+    return {
+      codex: Array.isArray(d.codex) ? d.codex : [],
+      best: Number(d.best || 0),
+      endings: Array.isArray(d.endings) ? d.endings : [],
+      cleared: Boolean(d.cleared),
+    };
   } catch {
-    return { codex: [], best: 0 };
+    return { codex: [], best: 0, endings: [], cleared: false };
   }
 }
 function persistSave() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ codex: [...state.codex], best: state.bestMins }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      codex: [...state.codex], best: state.bestMins, endings: [...state.endings], cleared: state.cleared,
+    }));
   } catch {}
 }
 
@@ -25,12 +32,15 @@ const audio = new CinematicAudio();
 const saved = loadSave();
 const state = {
   screen: 'title', // 'title' | 'play' | 'result'
+  mode: 'normal', // 'normal' | 'blackout'(정전된 날)
   hiding: false,
   minutes: 0, // 0 ~ 60 (03:00 ~ 04:00)
   tension: 0, // 0 ~ 100
   peeks: 0,
   codex: new Set(saved.codex),
   bestMins: saved.best,
+  endings: new Set(saved.endings),
+  cleared: saved.cleared,
   active: new Set(),
   sessionFound: new Set(),
   lastAnomaly: null,
@@ -38,6 +48,17 @@ const state = {
   hbCooldown: 1.0,
   flicker: 0,
   yaw: 0, pitch: 0, targetYaw: 0, targetPitch: 0,
+  // 이불 속 할 일
+  battery: 16, brightness: 1, // 0 어둡게 · 1 보통 · 2 밝게
+  breath: 100, holdingBreath: false, breathLock: 0,
+  listen: 0, listenExposure: 0,
+  msgIndex: 0, pendingMsg: null,
+  // 시간대 이벤트
+  fake: { at: null, active: 0, done: false },
+  freeze: { planned: false, active: 0, done: false },
+  door: { eligible: false, offered: false },
+  stare: 0,
+  draft: 0,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -133,8 +154,9 @@ mesh(boxGeo(0.02, 0.08, 5.5), trimMat, [ROOM.x - 0.01, 0.04, 0.25]);
 // =========================================================================
 // 4. 조명
 // =========================================================================
-scene.add(new THREE.AmbientLight(0x4a5878, 1.1));
-scene.add(new THREE.HemisphereLight(0x5a6c96, 0x14100c, 0.6));
+const ambientLight = new THREE.AmbientLight(0x4a5878, 1.1);
+const hemiLight = new THREE.HemisphereLight(0x5a6c96, 0x14100c, 0.6);
+scene.add(ambientLight, hemiLight);
 // 방 전체를 아주 약하게 비추는 푸른 밤빛 (벽·가구 윤곽이 보이도록)
 const nightFill = new THREE.DirectionalLight(0x7088c0, 0.55);
 nightFill.position.set(1.5, 2.4, 3.5);
@@ -275,6 +297,7 @@ const rig = {};
   g.rotation.y = -Math.PI / 2;
   scene.add(g);
   mesh(boxGeo(0.56, 1.6, 0.04), std(0x3c4d66), [0, 0, 0], g);
+  rig.mirror = g;
   rig.mirrorMat = std(0x0e1624, { metalness: 0.95, roughness: 0.06, emissive: 0x000000 });
   mesh(boxGeo(0.48, 1.52, 0.01), rig.mirrorMat, [0, 0, 0.024], g, { cast: false });
   // 거울 속 그림자 (반 박자 늦게 고개를 돌림)
@@ -398,6 +421,60 @@ function buildRack() {
   scene.add(rig.dust);
 }
 
+// --- 새 기척용 소품 ---
+// 젖은 발자국 (wet_steps): 방문에서 침대 쪽으로
+{
+  rig.footprints = new THREE.Group();
+  const wetMat = std(0x06080c, { metalness: 0.7, roughness: 0.12, transparent: true, opacity: 0.85 });
+  const steps = [[-1.82, -2.15], [-1.6, -1.85], [-1.72, -1.5], [-1.45, -1.2], [-1.55, -0.85], [-1.25, -0.6]];
+  steps.forEach(([x, z], i) => {
+    const f = mesh(new THREE.CircleGeometry(0.05, 14), wetMat, [x, 0.004, z], rig.footprints, { cast: false });
+    f.rotation.x = -Math.PI / 2;
+    f.scale.set(0.8, 1.9, 1);
+    f.rotation.z = (i % 2 ? 0.15 : -0.15);
+  });
+  rig.footprints.visible = false;
+  scene.add(rig.footprints);
+}
+// 롱패딩 위 둥근 머리 (long_padding) — .glb 행거로 바뀌어도 남도록 행거 그룹에 직접 붙임
+{
+  const m = std(0x0b101b, { roughness: 1 });
+  rig.paddingHead = new THREE.Group();
+  mesh(new THREE.SphereGeometry(0.11, 16, 12), m, [-0.05, 1.8, 0], rig.paddingHead);
+  mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.1, 10), m, [-0.05, 1.68, 0], rig.paddingHead);
+  mesh(new THREE.CapsuleGeometry(0.045, 0.7, 4, 8), m, [-0.31, 1.22, 0.02], rig.paddingHead).rotation.z = 0.08;
+  mesh(new THREE.CapsuleGeometry(0.045, 0.7, 4, 8), m, [0.21, 1.22, 0.02], rig.paddingHead).rotation.z = -0.08;
+  rig.paddingHead.visible = false;
+  rig.rack.add(rig.paddingHead);
+}
+// 거울 속 이불을 안 덮은 나 (mirror_me)
+{
+  rig.mirrorMe = new THREE.Group();
+  rig.mirrorMe.position.set(0, -0.2, 0.032);
+  const pale = basic(0xb9c0cc, { transparent: true, opacity: 0.55 });
+  const dark = basic(0x05070c);
+  mesh(new THREE.CircleGeometry(0.07, 24), pale, [0, 0.38, 0], rig.mirrorMe, { cast: false });
+  mesh(new THREE.PlaneGeometry(0.2, 0.36), pale, [0, 0.1, 0], rig.mirrorMe, { cast: false });
+  for (const x of [-0.022, 0.022]) mesh(new THREE.CircleGeometry(0.009, 10), dark, [x, 0.39, 0.001], rig.mirrorMe, { cast: false });
+  rig.mirrorMe.visible = false;
+  rig.mirror.add(rig.mirrorMe);
+}
+// 거울이 사라진 자리 (mirror_gone): 벽지가 덜 바랜 자국
+{
+  const m = mesh(new THREE.PlaneGeometry(0.56, 1.6), std(0x30353f, { roughness: 0.95 }), [ROOM.x - 0.005, 1.0, -0.55], scene, { cast: false });
+  m.rotation.y = -Math.PI / 2;
+  m.visible = false;
+  rig.mirrorGhost = m;
+}
+// 정전 모드용 휴대폰 손전등
+{
+  rig.flashlight = new THREE.SpotLight(0xdfe8ff, 0, 7, 0.42, 0.65, 1.4);
+  rig.flashlight.position.set(0.12, -0.12, 0);
+  rig.flashlight.target.position.set(0, -0.15, -1);
+  camera.add(rig.flashlight, rig.flashlight.target);
+  scene.add(camera);
+}
+
 // =========================================================================
 // 6. 외부 .glb 모델 (있으면 임시 모형 대신 사용)
 // =========================================================================
@@ -423,129 +500,354 @@ $('loader').textContent = '';
 // 7. 기척 연출 (활성화된 이상현상을 3D 방에 반영)
 // =========================================================================
 const tmpColor = new THREE.Color();
+const tmpVec = new THREE.Vector3();
 function applyAnomalies(t, dt) {
   const A = state.active;
+  const dark = state.mode === 'blackout';
 
   // 문고리: 천천히 아래로 비틀림
   const hTarget = A.has('door_handle') ? -0.42 : 0;
   rig.handle.rotation.z += (hTarget - rig.handle.rotation.z) * Math.min(1, dt * 1.5);
 
-  // 문틈: 그림자 / 센서등
+  // 문틈: 그림자 / 센서등 (정전 날에는 복도도 꺼져 있음)
   rig.feet.visible = A.has('door_shadow');
   const sensor = A.has('hall_sensor');
   const sensorBlink = sensor ? (Math.sin(t * 9) > -0.2 ? 1 : 0.35) : 1;
+  const gapOn = dark ? (sensor ? 1 : 0) : 1;
   tmpColor.copy(sensor ? GAP_WARM : GAP_COOL);
   rig.gapStripMat.color.copy(tmpColor);
   rig.gapGlowMat.color.copy(tmpColor);
-  rig.gapStripMat.opacity = (sensor ? 0.95 : 0.55) * sensorBlink;
-  rig.gapGlowMat.opacity = (sensor ? 0.28 : 0.1) * sensorBlink;
+  rig.gapStripMat.opacity = (sensor ? 0.95 : 0.55) * sensorBlink * gapOn;
+  rig.gapGlowMat.opacity = (sensor ? 0.28 : 0.1) * sensorBlink * gapOn;
   rig.gapGlow.scale.y = sensor ? 1.9 : 1;
   doorGapLight.color.copy(tmpColor);
-  doorGapLight.intensity = (sensor ? 1.6 : 0.5) * sensorBlink * (A.has('door_shadow') ? 0.4 : 1);
+  doorGapLight.intensity = (sensor ? 1.6 : 0.5) * sensorBlink * gapOn * (A.has('door_shadow') ? 0.4 : 1);
 
   // 블라인드 틈새 눈동자
   rig.eyes.visible = A.has('blind_eyes');
 
-  // 창문 노크: 유리가 순간 밝아짐
+  // 창문 노크: 유리가 순간 밝아짐 / 정전 날엔 바깥도 어두움
   if (rig.knockFlash > 0) rig.knockFlash = Math.max(0, rig.knockFlash - dt * 2.5);
-  rig.skyMat.color.setScalar(1 + (rig.knockFlash || 0) * 0.8);
+  rig.skyMat.color.setScalar((dark ? 0.22 : 1) + (rig.knockFlash || 0) * 0.8);
 
-  // 옷걸이가 침대 쪽으로
+  // 옷걸이가 침대 쪽으로 / 롱패딩이 사람처럼
   const rackTarget = A.has('coat_closer') ? RACK_NEAR : RACK_HOME;
   rig.rack.position.lerp(rackTarget, Math.min(1, dt * 0.8));
+  rig.paddingHead.visible = A.has('long_padding');
 
-  // 거울 속 불일치: 반 박자 늦게 따라 도는 그림자
+  // 거울: 불일치 / 이불 안 덮은 나 / 사라짐
+  const gone = A.has('mirror_gone');
+  rig.mirror.visible = !gone;
+  rig.mirrorGhost.visible = gone;
   rig.mirrorFigure.visible = A.has('mirror_mismatch');
-  rig.mirrorMat.emissive.setHex(A.has('mirror_mismatch') ? 0x0c1628 : 0x000000);
+  rig.mirrorMe.visible = A.has('mirror_me');
+  rig.mirrorMat.emissive.setHex(A.has('mirror_mismatch') || A.has('mirror_me') ? 0x0c1628 : 0x000000);
   if (rig.mirrorFigure.visible) {
     rig.mirrorLag = (rig.mirrorLag ?? 0) + (state.yaw - (rig.mirrorLag ?? 0)) * Math.min(1, dt * 1.2);
     rig.mirrorFigure.children[0].position.x = -rig.mirrorLag * 0.12;
   }
+
+  // 젖은 발자국
+  rig.footprints.visible = A.has('wet_steps');
 
   // 윗집 발소리: 펜던트 흔들림
   if (rig.swing > 0) rig.swing = Math.max(0, rig.swing - dt * 0.35);
   rig.pendant.rotation.z = Math.sin(t * 3.1) * 0.09 * (rig.swing || 0);
   rig.pendant.rotation.x = Math.cos(t * 2.3) * 0.05 * (rig.swing || 0);
 
-  // 침대 옆 그림자
+  // 침대 옆 그림자 (나를 향해 몸을 숙임)
   rig.figure.visible = A.has('beside_bed');
-  if (rig.figure.visible) { rig.figure.rotation.y = Math.atan2(camera.position.x - 0.95, camera.position.z - 0.55) + Math.sin(t * 0.7) * 0.05; rig.figure.rotation.x = 0.16; }
+  if (rig.figure.visible) {
+    rig.figure.rotation.y = Math.atan2(camera.position.x - 0.95, camera.position.z - 0.55) + Math.sin(t * 0.7) * 0.05;
+    rig.figure.rotation.x = 0.16;
+  }
+
+  // 찬바람 세기
+  if (state.draft > 0) state.draft = Math.max(0, state.draft - dt * 0.12);
 }
 
 // 기척마다 한 번만 실행하는 연출
 const anomalyOnce = {
   window_knock() { rig.knockFlash = 1; },
   upstairs_step() { rig.swing = 1; },
+  cold_draft() {
+    state.draft = 1;
+    document.body.classList.add('cold');
+    setTimeout(() => document.body.classList.remove('cold'), 7000);
+  },
+};
+
+// 바라보면 위험한 기척의 위치 ([눈 마주침] 판정용)
+const watchTargets = {
+  blind_eyes: () => rig.eyes.getWorldPosition(tmpVec),
+  door_shadow: () => tmpVec.set(DOOR.x, 0.05, ROOM.back + 0.1),
+  beside_bed: () => rig.figure.localToWorld(tmpVec.set(0, 1.9, 0)),
+  long_padding: () => rig.rack.localToWorld(tmpVec.set(-0.05, 1.8, 0)),
+  mirror_me: () => rig.mirror.getWorldPosition(tmpVec),
 };
 
 // =========================================================================
-// 8. 게임 진행 (2.5D 버전 규칙 그대로)
+// 8. 게임 진행
 // =========================================================================
+const fmt = (m) => (m >= 60 ? '04:00' : `03:${String(m).padStart(2, '0')}`);
+const ENDING_BY_ID = Object.fromEntries(ENDINGS.map((e) => [e.id, e]));
+
+function setNotif(sender, text, { unread = false, alarm = false, action = '' } = {}) {
+  $('phone-notif-sender').textContent = sender;
+  $('phone-notif-text').textContent = text;
+  $('phone-notif').classList.toggle('unread', unread);
+  $('phone-notif').classList.toggle('alarm', alarm);
+  $('phone-notif-action').hidden = !action;
+  $('phone-notif-action').textContent = action;
+}
+
+function addCodex(id) {
+  if (!state.codex.has(id)) {
+    state.codex.add(id);
+    persistSave();
+    updateMetaUI();
+  }
+}
+
+function startListen(seconds = 4.5) {
+  state.listen = seconds;
+  state.listenExposure = -0.8; // 숨 참을 여유
+  $('listen-warning').hidden = false;
+}
+
 function triggerAnomaly() {
-  const pool = ANOMALIES.filter((a) => !state.sessionFound.has(a.id));
+  const phase = phaseAt(state.minutes);
+  let pool = ANOMALIES.filter((a) => a.phase === phase && !state.sessionFound.has(a.id));
+  if (pool.length === 0) pool = ANOMALIES.filter((a) => a.phase !== 'special' && !state.sessionFound.has(a.id));
   if (pool.length === 0) return;
   const pick = pool[Math.floor(Math.random() * pool.length)];
 
   state.active.add(pick.id);
   state.sessionFound.add(pick.id);
   state.lastAnomaly = pick;
-  state.codex.add(pick.id);
-  persistSave();
-  updateMetaUI();
+  addCodex(pick.id);
 
   audio.playCue(pick.sound);
   anomalyOnce[pick.id]?.();
+  if (pick.listen) startListen();
 
-  $('phone-notif-sender').textContent = '소리 감지';
-  $('phone-notif-text').textContent = pick.hint;
+  // 폰에는 알리지 않음: 소리와 방 안의 변화로만 알아채야 함
 
   document.body.classList.add('glitch-once');
   setTimeout(() => document.body.classList.remove('glitch-once'), 360);
 }
 
-const fmt = (m) => (m >= 60 ? '04:00' : `03:${String(m).padStart(2, '0')}`);
+// 특별 기척 (시간대 이벤트)
+function registerSpecial(id) {
+  const a = ANOMALIES.find((x) => x.id === id);
+  state.sessionFound.add(id);
+  state.lastAnomaly = a;
+  addCodex(id);
+}
+
+function deliverMessage(msg) {
+  state.pendingMsg = msg;
+  audio.playCue('notify');
+  setNotif(msg.sender, msg.preview, { unread: true, action: 'R · 읽기 (배터리 1%)' });
+  $('read-btn').hidden = false;
+}
+
+function readMessage() {
+  const msg = state.pendingMsg;
+  if (!msg || state.screen !== 'play' || !state.hiding || state.battery <= 0) return;
+  state.pendingMsg = null;
+  $('read-btn').hidden = true;
+  state.battery = Math.max(0, state.battery - 1);
+  setNotif(msg.sender, msg.full);
+  if (msg.risky) {
+    // 화면을 오래 켜 둔 만큼 빛이 샘
+    state.tension = Math.min(100, state.tension + 12);
+    setTimeout(() => {
+      if (state.screen !== 'play') return;
+      audio.playCue('vibe');
+      setNotif(msg.sender, msg.followUp);
+      if (msg.codex) registerSpecial(msg.codex);
+    }, 1600);
+  }
+}
+
+function cycleBrightness() {
+  if (state.screen !== 'play') return;
+  state.brightness = (state.brightness + 1) % 3;
+  updatePhoneUI();
+}
+
+function openDoor() {
+  if (state.screen !== 'play' || !state.door.offered) return;
+  finishGame('door');
+}
+
+function setBreath(flag) {
+  if (state.screen !== 'play') flag = false;
+  state.holdingBreath = flag;
+}
 
 function updateGame(dt, nowMs) {
   if (state.screen !== 'play') {
     $('tension-vignette').style.opacity = '0';
     return;
   }
+  const phase = phaseAt(state.minutes);
+
+  // --- 숨 참기 게이지 ---
+  const holding = state.holdingBreath && state.breathLock <= 0 && state.breath > 0;
+  if (holding) {
+    state.breath -= dt * 16; // 약 6초
+    if (state.breath <= 0) {
+      state.breath = 0;
+      state.breathLock = 2.2;
+      audio.playCue('gasp');
+      if (state.listen > 0) { finishGame('breath'); return; }
+    }
+  } else {
+    state.breath = Math.min(100, state.breath + dt * 20);
+  }
+  state.breathLock = Math.max(0, state.breathLock - dt);
+
+  // --- 귀를 기울이는 기척 (숨 참기 판정) ---
+  if (state.listen > 0) {
+    state.listen -= dt;
+    if (!holding) state.listenExposure += dt * (state.hiding ? 1 : 1.5);
+    if (state.listenExposure > 1.3) { finishGame('breath'); return; }
+    if (state.listen <= 0) $('listen-warning').hidden = true;
+  }
+
+  // --- 가짜 알람 (속아서 이불을 걷으면 엔딩) ---
+  if (state.fake.active > 0) {
+    state.fake.active -= dt;
+    if (state.fake.active <= 0) setNotif('알림', '…방금 그건 뭐였지?');
+  }
 
   if (state.hiding) {
-    // 이불 안: 시간 흐름 (약 60초면 04:00)
-    state.minutes = Math.min(60, state.minutes + dt * 1.0);
-    state.tension = Math.max(0, state.tension - dt * 7.2);
+    // 이불 안: 시간 흐름 (시계가 멈춘 동안은 정지)
+    if (state.freeze.active > 0) state.freeze.active -= dt;
+    else state.minutes = Math.min(60, state.minutes + dt * 1.0);
+
+    // 밝기가 높으면 이불 틈으로 빛이 새어 긴장도가 오름
+    if (state.brightness === 2) state.tension = Math.min(100, state.tension + dt * 4);
+    else state.tension = Math.max(0, state.tension - dt * (state.brightness === 0 ? 8.5 : 7.2));
+    if (state.tension >= 100) { finishGame('caught', 'light'); return; }
+
+    // 배터리
+    state.battery = Math.max(0, state.battery - dt * [0.11, 0.2, 0.6][state.brightness]);
+    if (state.battery <= 0) { finishGame('battery'); return; }
+
+    // 기척 (클라이맥스엔 더 자주)
     if (state.minutes >= state.nextAnomalyAt && state.minutes < 57) {
       triggerAnomaly();
-      state.nextAnomalyAt += 6.0 + Math.random() * 4.0;
+      state.nextAnomalyAt += phase === 'climax' ? 3.5 + Math.random() * 2.5 : 6 + Math.random() * 4;
     }
-    if (state.minutes >= 60) { finishGame(true); return; }
+
+    // 문자
+    const nextMsg = MESSAGES[state.msgIndex];
+    if (nextMsg && state.minutes >= nextMsg.at) {
+      state.msgIndex++;
+      deliverMessage(nextMsg);
+    }
+
+    // 가짜 04:00
+    if (state.fake.at !== null && !state.fake.done && state.minutes >= state.fake.at) {
+      state.fake.done = true;
+      state.fake.active = 6;
+      registerSpecial('fake_alarm');
+      audio.playCue('birds');
+      setNotif('⏰ 알람', '04:00 · 일어날 시간이에요', { alarm: true });
+    }
+
+    // 03:59에서 멈춘 시계
+    if (state.freeze.planned && !state.freeze.done && state.minutes >= 59) {
+      state.freeze.done = true;
+      state.freeze.active = 20;
+      state.minutes = 59;
+      registerSpecial('clock_freeze');
+      audio.triggerSilence(20);
+      setNotif('시스템', '시간을 동기화하는 중…');
+    }
+
+    // 히든: 도감을 다 모은 뒤 마지막 문자
+    if (state.door.eligible && !state.door.offered && state.minutes >= 57) {
+      state.door.offered = true;
+      audio.playCue('knock');
+      setNotif('알 수 없는 번호', '마지막이야. 문 열어줄래?', { unread: true, action: 'O · 문 열어주기' });
+      $('door-btn').hidden = false;
+    }
+
+    if (state.minutes >= 60) { finishGame('morning'); return; }
   } else {
     // 이불 밖: 시간은 거의 멈추고, 기척이 있을수록 긴장도 급상승
     state.minutes = Math.min(60, state.minutes + dt * 0.04);
-    const rate = state.active.has('beside_bed') ? 19 : (state.active.size > 0 ? 12 : 4.6);
+    // 둘러볼 시간: 기척 없음 약 50초 · 기척 있음 약 28초 · 침대 옆 그림자 약 16초
+    const base = state.active.has('beside_bed') ? 6 : (state.active.size > 0 ? 3.5 : 2);
+    const rate = base * (state.mode === 'blackout' ? 1.25 : 1);
     state.tension = Math.min(100, state.tension + dt * rate);
-    if (state.tension >= 100) { finishGame(false); return; }
+    if (state.tension >= 100) { finishGame('caught'); return; }
+
+    // 정전 날: 손전등이 배터리를 씀
+    if (state.mode === 'blackout' && state.battery > 0) {
+      state.battery = Math.max(0, state.battery - dt * 0.3);
+      if (state.battery <= 0) { finishGame('battery'); return; }
+    }
+
+    // 위험한 기척을 3초 넘게 바라보면 [눈 마주침]
+    camera.getWorldDirection(tmpDir);
+    let looking = false;
+    for (const id of state.active) {
+      const target = watchTargets[id];
+      if (!target) continue;
+      if (id === 'mirror_me' && state.active.has('mirror_gone')) continue;
+      const p = target();
+      tmpTo.copy(p).sub(camera.position).normalize();
+      if (tmpTo.angleTo(tmpDir) < 0.2) { looking = true; state.stareId = id; break; }
+    }
+    state.stare = looking ? state.stare + dt : Math.max(0, state.stare - dt * 2);
+    if (state.stare >= 3) { finishGame('stare'); return; }
   }
 
-  // 스마트폰 시계 · 배터리
-  const mins = Math.floor(state.minutes);
-  $('phone-time').textContent = fmt(mins);
-  const bat = Math.max(3, Math.floor(16 - (state.minutes / 60) * 13));
-  $('phone-battery-text').textContent = `${bat}%`;
-  $('phone-battery-bar').style.width = `${Math.max(10, (bat / 16) * 100)}%`;
+  updatePhoneUI();
 
-  // 심박 비네팅 & 심장 박동
-  const intensity = state.tension / 100;
+  // 심박 비네팅 & 심장 박동 (클라이맥스엔 더 빠르게)
+  const intensity = Math.min(1, state.tension / 100 + state.stare * 0.15);
   const pulse = Math.sin(nowMs * (0.004 + intensity * 0.009)) * 0.5 + 0.5;
   $('tension-vignette').style.opacity = String(intensity * (0.45 + pulse * 0.55));
   if (state.tension > 24 || state.hiding) {
     state.hbCooldown -= dt;
     if (state.hbCooldown <= 0) {
       audio.playHeartbeat(Math.max(0.18, intensity), state.hiding);
-      state.hbCooldown = Math.max(0.42, 1.32 - intensity * 0.82);
+      state.hbCooldown = Math.max(0.36, 1.32 - intensity * 0.82) * (phase === 'climax' ? 0.72 : 1);
     }
   }
+}
+const tmpDir = new THREE.Vector3();
+const tmpTo = new THREE.Vector3();
+
+const BRIGHT_LABEL = ['밝기 어둡게', '밝기 보통', '밝기 밝게'];
+function updatePhoneUI() {
+  const mins = Math.floor(state.minutes);
+  let time = fmt(mins);
+  let date = '12월 23일 수요일';
+  if (state.fake.active > 0) { time = '04:00'; date = '12월 32일 목요일'; }
+  if (state.freeze.active > 0) time = '03:59';
+  $('phone-time').textContent = time;
+  $('phone-date').textContent = date;
+  const bat = Math.ceil(state.battery);
+  $('phone-battery-text').textContent = `${bat}%`;
+  $('phone-battery-bar').style.width = `${Math.max(6, (state.battery / 16) * 100)}%`;
+  $('phone-battery-bar').style.background = bat <= 3 ? 'rgba(248,113,113,0.9)' : '';
+  document.body.classList.toggle('bright-low', state.brightness === 0);
+  document.body.classList.toggle('bright-high', state.brightness === 2);
+  document.body.classList.toggle('phone-off', state.battery <= 0);
+  $('phone-dead').hidden = state.battery > 0;
+  $('bright-btn').textContent = BRIGHT_LABEL[state.brightness];
+  // 숨
+  const holding = state.holdingBreath && state.breathLock <= 0 && state.breath > 0;
+  $('breath-fill').style.width = `${state.breath}%`;
+  $('breath-state').textContent = holding ? '참는 중' : state.breathLock > 0 ? '헐떡임' : '보통';
+  document.body.classList.toggle('holding-breath', holding);
 }
 
 function setHiding(flag) {
@@ -554,7 +856,10 @@ function setHiding(flag) {
   audio.playRustle();
   audio.setMuffled(flag);
   document.body.classList.toggle('is-hiding', flag);
-  if (!flag) state.peeks++;
+  if (!flag) {
+    state.peeks++;
+    if (state.fake.active > 0) finishGame('fake');
+  }
 }
 
 function showScreen(name) {
@@ -563,62 +868,90 @@ function showScreen(name) {
   }
 }
 
-function startGame() {
+function startGame(mode = 'normal') {
   audio.init();
   audio.startAmbience();
   audio.setMuffled(false);
 
   Object.assign(state, {
-    screen: 'play', hiding: false, minutes: 0, tension: 0, peeks: 0,
+    screen: 'play', mode, hiding: false, minutes: 0, tension: 0, peeks: 0,
     lastAnomaly: null, nextAnomalyAt: 5 + Math.random() * 2, hbCooldown: 1.0,
+    battery: 16, brightness: 1, breath: 100, holdingBreath: false, breathLock: 0,
+    listen: 0, listenExposure: 0, msgIndex: 0, pendingMsg: null, stare: 0, draft: 0,
+    fake: { at: Math.random() < 0.75 ? 49 + Math.random() * 5 : null, active: 0, done: false },
+    freeze: { planned: Math.random() < 0.5, active: 0, done: false },
+    door: { eligible: state.codex.size >= ANOMALY_COUNT, offered: false },
   });
   state.active.clear();
   state.sessionFound.clear();
+  holdPointers.clear();
+  breathPointers.clear();
   rig.rack.position.copy(RACK_HOME);
   rig.handle.rotation.z = 0;
-  document.body.classList.remove('is-hiding');
+  document.body.classList.remove('is-hiding', 'cold');
+  document.body.classList.toggle('blackout', mode === 'blackout');
+  $('listen-warning').hidden = true;
+  $('read-btn').hidden = true;
+  $('door-btn').hidden = true;
 
-  $('phone-notif-sender').textContent = '알림';
-  $('phone-notif-text').textContent = '이불 속은 안전합니다.';
+  setNotif('알림', mode === 'blackout' ? '정전 · 휴대폰 불빛만 남았습니다.' : '이불 속은 안전합니다.');
+  updatePhoneUI();
   showScreen('play');
 }
 
-function finishGame(survived) {
+function finishGame(endingId, detail) {
+  if (state.screen !== 'play') return;
   state.screen = 'result';
   state.hiding = false;
-  document.body.classList.remove('is-hiding');
+  state.holdingBreath = false;
+  document.body.classList.remove('is-hiding', 'holding-breath', 'cold');
+  $('listen-warning').hidden = true;
   audio.setMuffled(false);
 
+  const ending = ENDING_BY_ID[endingId];
+  const isNew = !state.endings.has(endingId);
+  state.endings.add(endingId);
+  if (endingId === 'morning') state.cleared = true;
   const mins = Math.floor(state.minutes);
-  if (mins > state.bestMins) { state.bestMins = mins; persistSave(); }
+  if (mins > state.bestMins) state.bestMins = mins;
+  persistSave();
   updateMetaUI();
 
-  if (!survived) {
+  if (!ending.good) {
     audio.playScare();
     document.body.classList.add('scare-impact');
     setTimeout(() => document.body.classList.remove('scare-impact'), 700);
   }
   showScreen('result');
 
-  if (survived) {
-    $('result-kicker').textContent = '04:00 AM · 생존';
-    $('result-title').textContent = '새벽이 밝았습니다';
-    $('result-desc').textContent = '고요한 네 시. 방문 밖의 기척은 사라졌지만, 침대 옆 마룻바닥에는 차가운 습기 하나가 남아 있습니다.';
-  } else {
-    $('result-kicker').textContent = `${fmt(mins)} · 발각`;
-    $('result-title').textContent = '들켜버렸습니다';
-    $('result-desc').textContent = state.lastAnomaly
-      ? `[${state.lastAnomaly.title}] — 이불 밖을 너무 오래 바라보았습니다. 어둠 속에서 시선이 마주쳤습니다.`
-      : '이불 밖의 어둠을 너무 오래 바라보았습니다.';
+  let desc = ending.desc;
+  if (endingId === 'caught') {
+    if (detail === 'light') desc = '이불 틈으로 새어 나간 휴대폰 불빛을, 문밖의 그것이 보았습니다.';
+    else if (state.lastAnomaly) desc = `[${state.lastAnomaly.title}] — 이불 밖을 너무 오래 바라보았습니다. 어둠 속에서 시선이 마주쳤습니다.`;
   }
+  if (endingId === 'stare' && state.stareId) {
+    const a = ANOMALIES.find((x) => x.id === state.stareId);
+    if (a) desc = `[${a.title}] — ${ending.desc}`;
+  }
+  $('result-kicker').textContent = endingId === 'morning'
+    ? `04:00 AM · 생존${state.mode === 'blackout' ? ' (정전된 날)' : ''}`
+    : `${fmt(mins)} · ${ending.name}`;
+  $('result-ending').textContent = `엔딩 · ${ending.name}${isNew ? ' · NEW' : ''}`;
+  $('result-title').textContent = ending.title;
+  $('result-desc').textContent = desc;
   $('stat-peeks').textContent = `${state.peeks}회`;
-  $('stat-anomalies').textContent = `${state.sessionFound.size} / 10`;
+  $('stat-anomalies').textContent = `${state.sessionFound.size}종`;
+  $('stat-endings').textContent = `${state.endings.size} / ${ENDINGS.length}`;
   $('stat-best').textContent = state.bestMins > 0 ? fmt(state.bestMins) : '—';
 }
 
 // =========================================================================
 // 9. 입력 (마우스 · 터치 · 키보드)
 // =========================================================================
+const holdPointers = new Set();
+const breathPointers = new Set();
+let spaceDown = false;
+
 function lookAt(clientX, clientY) {
   const nx = (clientX / window.innerWidth) * 2 - 1;
   const ny = (clientY / window.innerHeight) * 2 - 1;
@@ -626,30 +959,55 @@ function lookAt(clientX, clientY) {
   state.targetPitch = -ny * 0.38 - 0.04;
 }
 const isUI = (el) => el.closest('button') || el.closest('#codex-modal');
+function refreshHolds() {
+  setHiding(spaceDown || holdPointers.size > 0);
+  setBreath(shiftDown || breathPointers.size > 0);
+}
+let shiftDown = false;
 
-window.addEventListener('pointermove', (e) => lookAt(e.clientX, e.clientY));
+window.addEventListener('pointermove', (e) => {
+  if (!breathPointers.has(e.pointerId)) lookAt(e.clientX, e.clientY);
+});
 window.addEventListener('pointerdown', (e) => {
   if (isUI(e.target)) return;
+  if (e.button === 2) { breathPointers.add(e.pointerId); refreshHolds(); return; }
   lookAt(e.clientX, e.clientY);
-  setHiding(true);
+  holdPointers.add(e.pointerId);
+  refreshHolds();
 });
-window.addEventListener('pointerup', () => setHiding(false));
-window.addEventListener('pointercancel', () => setHiding(false));
-window.addEventListener('blur', () => setHiding(false));
+function releasePointer(e) {
+  holdPointers.delete(e.pointerId);
+  breathPointers.delete(e.pointerId);
+  refreshHolds();
+}
+window.addEventListener('pointerup', releasePointer);
+window.addEventListener('pointercancel', releasePointer);
+window.addEventListener('contextmenu', (e) => { if (state.screen === 'play') e.preventDefault(); });
+window.addEventListener('blur', () => { holdPointers.clear(); breathPointers.clear(); spaceDown = false; shiftDown = false; refreshHolds(); });
 
-const holdBtn = $('hold-blanket-btn');
-holdBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); setHiding(true); });
+$('hold-blanket-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); holdPointers.add(e.pointerId); refreshHolds(); });
+$('breath-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); breathPointers.add(e.pointerId); refreshHolds(); });
+$('bright-btn').addEventListener('click', cycleBrightness);
+$('read-btn').addEventListener('click', readMessage);
+$('door-btn').addEventListener('click', openDoor);
 
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && state.screen === 'play') {
-    e.preventDefault();
-    if (!e.repeat) setHiding(true);
-  }
+  if (state.screen !== 'play') return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { spaceDown = true; refreshHolds(); } }
+  else if (e.key === 'Shift') { shiftDown = true; refreshHolds(); }
+  else if (e.repeat) return;
+  else if (e.code === 'KeyB') cycleBrightness();
+  else if (e.code === 'KeyR') readMessage();
+  else if (e.code === 'KeyO') openDoor();
 });
-window.addEventListener('keyup', (e) => { if (e.code === 'Space') setHiding(false); });
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space') { spaceDown = false; refreshHolds(); }
+  if (e.key === 'Shift') { shiftDown = false; refreshHolds(); }
+});
 
-$('start-btn').addEventListener('click', startGame);
-$('retry-btn').addEventListener('click', startGame);
+$('start-btn').addEventListener('click', () => startGame('normal'));
+$('start-hard-btn').addEventListener('click', () => startGame('blackout'));
+$('retry-btn').addEventListener('click', () => startGame(state.mode));
 $('to-title-btn').addEventListener('click', () => { state.screen = 'title'; showScreen('title'); });
 
 function toggleSound() {
@@ -663,34 +1021,69 @@ $('sound-toggle-title').addEventListener('click', toggleSound);
 $('sound-toggle-play').addEventListener('click', toggleSound);
 
 function updateMetaUI() {
-  $('title-codex-count').textContent = `(${state.codex.size} / 10)`;
-  $('codex-sub').textContent = `발견 ${state.codex.size} / 10`;
+  $('title-codex-count').textContent = `(${state.codex.size} / ${ANOMALY_COUNT})`;
+  $('codex-sub').textContent = `기척 ${state.codex.size} / ${ANOMALY_COUNT} · 엔딩 ${state.endings.size} / ${ENDINGS.length}`;
   $('title-best').textContent = state.bestMins > 0 ? `최고 기록 ${fmt(state.bestMins)}` : '최고 기록 —';
+  $('start-hard-btn').hidden = !state.cleared;
+  $('hard-locked').hidden = state.cleared;
 }
 
+// 도감
+const PHASE_LABEL = { explore: '탐색기', pressure: '압박기', climax: '클라이맥스', special: '특수' };
+const ENDING_HINT = {
+  morning: '04:00까지 버티세요.',
+  caught: '이불 밖을 너무 오래 보면…',
+  stare: '그것과 오래 눈을 맞추면…',
+  breath: '귀를 기울일 때 숨을 참지 못하면…',
+  fake: '너무 이른 아침을 믿으면…',
+  battery: '휴대폰 불빛을 아끼지 않으면…',
+  door: '기척 도감 20종을 모두 모은 뒤의 마지막 문자.',
+};
+let codexTab = 'anomaly';
+function codexItem(found, titleText, bodyText, num, tag) {
+  const item = document.createElement('div');
+  item.className = `codex-item${found ? ' found' : ''}`;
+  const head = document.createElement('div');
+  head.className = 'codex-item-head';
+  const title = document.createElement('span');
+  title.className = 'codex-item-title';
+  title.textContent = titleText;
+  if (tag) {
+    const t = document.createElement('span');
+    t.className = 'phase';
+    t.textContent = tag;
+    title.append(t);
+  }
+  const n = document.createElement('span');
+  n.className = 'codex-item-num';
+  n.textContent = num;
+  head.append(title, n);
+  const p = document.createElement('p');
+  p.textContent = bodyText;
+  item.append(head, p);
+  return item;
+}
+function renderCodex() {
+  $('tab-anomaly').classList.toggle('on', codexTab === 'anomaly');
+  $('tab-ending').classList.toggle('on', codexTab === 'ending');
+  const items = codexTab === 'anomaly'
+    ? ANOMALIES.map((a, i) => {
+      const found = state.codex.has(a.id);
+      return codexItem(found, found ? a.title : '???', found ? a.desc : a.hint, `#${String(i + 1).padStart(2, '0')}`, PHASE_LABEL[a.phase]);
+    })
+    : ENDINGS.map((e, i) => {
+      const found = state.endings.has(e.id);
+      return codexItem(found, found ? e.name : (e.hidden ? '히든' : '???'), found ? e.desc : ENDING_HINT[e.id], String.fromCharCode(65 + i));
+    });
+  $('codex-list').replaceChildren(...items);
+}
 function openCodex() {
   updateMetaUI();
-  const list = $('codex-list');
-  list.replaceChildren(...ANOMALIES.map((a, idx) => {
-    const found = state.codex.has(a.id);
-    const item = document.createElement('div');
-    item.className = `codex-item${found ? ' found' : ''}`;
-    const head = document.createElement('div');
-    head.className = 'codex-item-head';
-    const title = document.createElement('span');
-    title.className = 'codex-item-title';
-    title.textContent = found ? a.title : '???';
-    const num = document.createElement('span');
-    num.className = 'codex-item-num';
-    num.textContent = `#${String(idx + 1).padStart(2, '0')}`;
-    head.append(title, num);
-    const p = document.createElement('p');
-    p.textContent = found ? a.desc : a.hint;
-    item.append(head, p);
-    return item;
-  }));
+  renderCodex();
   $('codex-modal').hidden = false;
 }
+$('tab-anomaly').addEventListener('click', () => { codexTab = 'anomaly'; renderCodex(); });
+$('tab-ending').addEventListener('click', () => { codexTab = 'ending'; renderCodex(); });
 $('open-codex-title').addEventListener('click', openCodex);
 $('open-codex-result').addEventListener('click', openCodex);
 $('close-codex-btn').addEventListener('click', () => { $('codex-modal').hidden = true; });
@@ -714,34 +1107,42 @@ function animate() {
 
   updateGame(dt, performance.now());
 
-  // 시선 (부드럽게 따라감) + 숨쉬기
+  // 시선 (부드럽게 따라감) + 숨쉬기 (숨을 참으면 멈춤)
   state.yaw += (state.targetYaw - state.yaw) * Math.min(1, dt * 4.5);
   state.pitch += (state.targetPitch - state.pitch) * Math.min(1, dt * 4.5);
-  const breath = Math.sin(t * 1.2) * 0.008;
+  const breathing = state.holdingBreath && state.breath > 0 && state.breathLock <= 0 ? 0 : 1;
+  const breath = Math.sin(t * (state.breathLock > 0 ? 4 : 1.2)) * 0.008 * breathing;
   camera.rotation.y = state.yaw;
   camera.rotation.x = state.pitch + breath * 0.6;
 
   // 이불 속: 몸을 웅크림 / 긴장도가 높으면 떨림
-  const shake = state.screen === 'play' && !state.hiding ? (state.tension / 100) * 0.012 : 0;
+  const shake = state.screen === 'play' && !state.hiding ? (state.tension / 100) * 0.012 + state.stare * 0.004 : 0;
   const targetY = state.hiding ? 0.62 : EYE.y + breath;
   camera.position.x = EYE.x + (Math.random() - 0.5) * shake;
   camera.position.y += (targetY - camera.position.y) * Math.min(1, dt * 7) + (Math.random() - 0.5) * shake;
   camera.position.z = EYE.z;
 
-  // 달빛: 가끔 구름이 스치듯 깜빡
+  // 조명: 정전 날은 달빛·환경광이 거의 없음
+  const dark = state.mode === 'blackout' && state.screen !== 'title';
   if (Math.random() < 0.004) state.flicker = 0.35;
   state.flicker *= 0.9;
-  const moonTarget = (state.hiding ? 2.5 : 9) * (1 + state.flicker);
+  const moonTarget = dark ? 0 : (state.hiding ? 2.5 : 9) * (1 + state.flicker);
   moonLight.intensity += (moonTarget - moonLight.intensity) * Math.min(1, dt * 5);
+  ambientLight.intensity = dark ? 0.12 : 1.1;
+  hemiLight.intensity = dark ? 0.04 : 0.6;
+  nightFill.intensity = dark ? 0.03 : 0.55;
+  const torchOn = dark && state.screen === 'play' && !state.hiding && state.battery > 0;
+  rig.flashlight.intensity += ((torchOn ? 7 : 0) - rig.flashlight.intensity) * Math.min(1, dt * 10);
 
-  // 커튼 흔들림
+  // 커튼 흔들림 (찬바람이 불면 크게)
+  const sway = 0.035 * (1 + state.draft * 5);
   for (const c of rig.curtains) {
     const pos = c.geometry.attributes.position;
     const base = c.userData.base;
     for (let i = 0; i < pos.count; i++) {
       const y = base[i * 3 + 1];
       const k = (0.65 - y) / 1.3; // 아래로 갈수록 더 흔들림
-      pos.setZ(i, base[i * 3 + 2] + Math.sin(t * 1.4 + y * 2 + c.userData.side) * 0.035 * k);
+      pos.setZ(i, base[i * 3 + 2] + Math.abs(Math.sin(t * (1.4 + state.draft * 2) + y * 2 + c.userData.side)) * sway * k);
     }
     pos.needsUpdate = true;
   }
@@ -751,9 +1152,10 @@ function animate() {
     let y = dustPos.getY(i) - dt * 0.03;
     if (y < 0) y = 2.2;
     dustPos.setY(i, y);
-    dustPos.setX(i, dustPos.getX(i) + Math.sin(t * 0.5 + i) * dt * 0.01);
+    dustPos.setX(i, dustPos.getX(i) + Math.sin(t * 0.5 + i) * dt * 0.01 * (1 + state.draft * 6));
   }
   dustPos.needsUpdate = true;
+  rig.dust.visible = !dark;
 
   applyAnomalies(t, dt);
   renderer.render(scene, camera);
@@ -762,5 +1164,5 @@ function animate() {
 updateMetaUI();
 animate();
 
-// 테스트용 훅 (콘솔에서 기척을 바로 확인할 때)
-window.__blanket = { state, triggerAnomaly, ANOMALIES };
+// 테스트용 훅 (콘솔에서 기척·엔딩을 바로 확인할 때)
+window.__blanket = { state, triggerAnomaly, finishGame, startGame, ANOMALIES };
