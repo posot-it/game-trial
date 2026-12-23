@@ -29,6 +29,33 @@ export class CinematicAudio {
     this.master.connect(this.ctx.destination);
   }
 
+  // 헤드폰 방향감: 듣는 사람(카메라) 위치·방향
+  setListener(pos, fwd) {
+    if (!this.ctx) return;
+    const L = this.ctx.listener;
+    const t = this.ctx.currentTime;
+    if (L.positionX) {
+      L.positionX.setTargetAtTime(pos.x, t, 0.05); L.positionY.setTargetAtTime(pos.y, t, 0.05); L.positionZ.setTargetAtTime(pos.z, t, 0.05);
+      L.forwardX.setTargetAtTime(fwd.x, t, 0.05); L.forwardY.setTargetAtTime(fwd.y, t, 0.05); L.forwardZ.setTargetAtTime(fwd.z, t, 0.05);
+      L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0;
+    } else {
+      L.setPosition(pos.x, pos.y, pos.z);
+      L.setOrientation(fwd.x, fwd.y, fwd.z, 0, 1, 0);
+    }
+  }
+
+  makePanner(pos) {
+    const p = this.ctx.createPanner();
+    p.panningModel = 'HRTF';
+    p.distanceModel = 'inverse';
+    p.refDistance = 1.2;
+    p.rolloffFactor = 0.8;
+    if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; }
+    else p.setPosition(pos.x, pos.y, pos.z);
+    p.connect(this.muffle);
+    return p;
+  }
+
   setEnabled(flag) {
     this.enabled = flag;
     if (this.master && this.ctx) {
@@ -131,7 +158,7 @@ export class CinematicAudio {
     });
   }
 
-  tone(type, f0, f1, t0, dur, vol, dest = this.muffle, ramp = 'exp') {
+  tone(type, f0, f1, t0, dur, vol, dest = this.cueDest || this.muffle, ramp = 'exp') {
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = type;
@@ -144,8 +171,13 @@ export class CinematicAudio {
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
 
-  playCue(type) {
+  playCue(type, pos) {
     if (!this.ctx || !this.enabled) return;
+    this.cueDest = pos ? this.makePanner(pos) : this.muffle;
+    try { this.cueBody(type); } finally { this.cueDest = null; }
+  }
+
+  cueBody(type) {
     if (type === 'silence') { this.triggerSilence(4); return; }
     const now = this.ctx.currentTime;
 
@@ -159,7 +191,7 @@ export class CinematicAudio {
     } else if (type === 'click') {
       this.tone('square', 980, 980, now, 0.03, 0.06);
     } else if (type === 'creak') {
-      this.tone('sawtooth', 145, 108, now, 0.4, 0.045, this.muffle, 'lin');
+      this.tone('sawtooth', 145, 108, now, 0.4, 0.045, this.cueDest, 'lin');
     } else if (type === 'vibe') {
       // 휴대폰 진동 (부-웅 x3)
       [0, 0.55, 1.1].forEach(o => {
@@ -173,7 +205,7 @@ export class CinematicAudio {
         g.gain.setValueAtTime(0.04, now + o);
         g.gain.setValueAtTime(0.0001, now + o + 0.38);
         const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
-        osc.connect(lp); lp.connect(g); g.connect(this.muffle);
+        osc.connect(lp); lp.connect(g); g.connect(this.cueDest);
         osc.start(now + o); am.start(now + o); osc.stop(now + o + 0.4); am.stop(now + o + 0.4);
       });
     } else if (type === 'doorlock') {
@@ -192,7 +224,7 @@ export class CinematicAudio {
         const g = this.ctx.createGain();
         g.gain.setValueAtTime(0.2, now + o);
         g.gain.exponentialRampToValueAtTime(0.001, now + o + 0.17);
-        src.connect(flt); flt.connect(g); g.connect(this.muffle);
+        src.connect(flt); flt.connect(g); g.connect(this.cueDest);
         src.start(now + o);
         this.tone('sine', 70, 40, now + o, 0.12, 0.12);
       });
@@ -209,15 +241,15 @@ export class CinematicAudio {
       g.gain.setValueAtTime(0.001, now);
       g.gain.linearRampToValueAtTime(0.12, now + 1.2);
       g.gain.exponentialRampToValueAtTime(0.001, now + 2.95);
-      src.connect(flt); flt.connect(g); g.connect(this.muffle);
+      src.connect(flt); flt.connect(g); g.connect(this.cueDest);
       src.start(now);
     } else if (type === 'birds') {
       // 너무 이른 새소리 + 알람
       for (let i = 0; i < 7; i++) {
         const o = i * 0.42 + Math.random() * 0.1;
         const f = 2600 + Math.random() * 900;
-        this.tone('sine', f, f * 1.35, now + o, 0.09, 0.05, this.muffle, 'lin');
-        this.tone('sine', f * 1.2, f * 0.9, now + o + 0.1, 0.08, 0.04, this.muffle, 'lin');
+        this.tone('sine', f, f * 1.35, now + o, 0.09, 0.05, this.cueDest, 'lin');
+        this.tone('sine', f * 1.2, f * 0.9, now + o + 0.1, 0.08, 0.04, this.cueDest, 'lin');
       }
       [0, 0.25, 0.5, 1.2, 1.45, 1.7].forEach(o => this.tone('triangle', 880, 880, now + o, 0.14, 0.06));
     } else if (type === 'gasp') {
@@ -246,7 +278,7 @@ export class CinematicAudio {
       g.gain.setValueAtTime(0.001, now);
       g.gain.linearRampToValueAtTime(type === 'breath' ? 0.24 : 0.08, now + 0.2);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-      src.connect(flt); flt.connect(g); g.connect(this.master);
+      src.connect(flt); flt.connect(g); g.connect(this.cueDest);
       src.start(now);
     }
   }

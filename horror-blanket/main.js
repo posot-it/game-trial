@@ -59,6 +59,15 @@ const state = {
   door: { eligible: false, offered: false },
   stare: 0,
   draft: 0,
+  // 바뀐 곳 찾기 · 다가오는 그것
+  gaze: { id: null, time: 0 },
+  ages: {}, // 확인하지 않은 기척이 남아 있던 시간(게임 분)
+  figureStage: 0, // 0 없음 · 1 방문 앞 · 2 방 가운데 · 3 침대 옆
+  timers: [],
+  gapPeek: false,
+  torch: false,
+  confirmed: 0,
+  clock: 0,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -555,11 +564,19 @@ function applyAnomalies(t, dt) {
   rig.pendant.rotation.z = Math.sin(t * 3.1) * 0.09 * (rig.swing || 0);
   rig.pendant.rotation.x = Math.cos(t * 2.3) * 0.05 * (rig.swing || 0);
 
-  // 침대 옆 그림자 (나를 향해 몸을 숙임)
-  rig.figure.visible = A.has('beside_bed');
-  if (rig.figure.visible) {
-    rig.figure.rotation.y = Math.atan2(camera.position.x - 0.95, camera.position.z - 0.55) + Math.sin(t * 0.7) * 0.05;
-    rig.figure.rotation.x = 0.16;
+  // 다가오는 그림자: 방문 앞 → 방 가운데 → 침대 옆 (나를 향해 몸을 돌림)
+  const stage = state.figureStage;
+  if (stage > 0) {
+    rig.figure.visible = true;
+    if (rig.figure.userData.stage !== stage) {
+      rig.figure.position.copy(FIG_POS[stage]); // 보지 않는 사이에 순간이동
+      rig.figure.userData.stage = stage;
+    }
+    rig.figure.rotation.y = Math.atan2(camera.position.x - rig.figure.position.x, camera.position.z - rig.figure.position.z) + Math.sin(t * 0.7) * 0.05;
+    rig.figure.rotation.x = stage === 3 ? 0.16 : 0;
+  } else {
+    rig.figure.visible = false;
+    rig.figure.userData.stage = 0;
   }
 
   // 찬바람 세기
@@ -577,14 +594,131 @@ const anomalyOnce = {
   },
 };
 
-// 바라보면 위험한 기척의 위치 ([눈 마주침] 판정용)
-const watchTargets = {
-  blind_eyes: () => rig.eyes.getWorldPosition(tmpVec),
+// 그림자가 서는 자리 (0은 숨어 있을 때)
+const FIG_POS = [
+  new THREE.Vector3(DOOR.x, 0, ROOM.back - 1),
+  new THREE.Vector3(DOOR.x + 0.1, 0, ROOM.back + 0.45),
+  new THREE.Vector3(-0.75, 0, -0.7),
+  new THREE.Vector3(0.95, 0, 0.55),
+];
+
+// 바라봐서 '확인'할 수 있는 기척의 위치 (presence = 다가오는 그림자)
+const TARGETS = {
+  door_handle: () => rig.handle.getWorldPosition(tmpVec),
   door_shadow: () => tmpVec.set(DOOR.x, 0.05, ROOM.back + 0.1),
-  beside_bed: () => rig.figure.localToWorld(tmpVec.set(0, 1.9, 0)),
+  hall_sensor: () => tmpVec.set(DOOR.x, 0.05, ROOM.back + 0.1),
+  blind_eyes: () => rig.eyes.getWorldPosition(tmpVec),
+  coat_closer: () => rig.rack.localToWorld(tmpVec.set(0, 1.0, 0)),
   long_padding: () => rig.rack.localToWorld(tmpVec.set(-0.05, 1.8, 0)),
+  mirror_mismatch: () => rig.mirror.getWorldPosition(tmpVec),
   mirror_me: () => rig.mirror.getWorldPosition(tmpVec),
+  mirror_gone: () => rig.mirrorGhost.getWorldPosition(tmpVec),
+  wet_steps: () => tmpVec.set(-1.55, 0.02, -1.25),
+  beside_bed: () => rig.figure.localToWorld(tmpVec.set(0, 1.9, 0)),
+  presence: () => rig.figure.localToWorld(tmpVec.set(0, 1.6, 0)),
 };
+const WATCH = new Set(ANOMALIES.filter((a) => a.watch).map((a) => a.id).concat('presence'));
+
+// 소리가 나는 자리 (헤드폰 방향감)
+const v3 = (x, y, z) => () => new THREE.Vector3(x, y, z);
+const SOUND_POS = {
+  door_handle: v3(DOOR.x, 1, ROOM.back), door_shadow: v3(DOOR.x, 0.1, ROOM.back - 0.3), hall_sensor: v3(DOOR.x, 0.2, ROOM.back - 0.5),
+  wet_steps: v3(DOOR.x, 0.1, ROOM.back - 0.2), blind_eyes: v3(0.25, 1.6, ROOM.back), window_knock: v3(0.25, 1.6, ROOM.back),
+  cold_draft: v3(0.25, 1.4, ROOM.back), coat_closer: () => rig.rack.position.clone().setY(1), long_padding: () => rig.rack.position.clone().setY(1.6),
+  mirror_mismatch: v3(ROOM.x, 1, -0.55), mirror_me: v3(ROOM.x, 1, -0.55), mirror_gone: v3(ROOM.x, 1, -0.55),
+  upstairs_step: v3(0, ROOM.h + 0.5, 1.4), under_bed_vibe: v3(0.2, 0, 1.7), doorlock: v3(-2.6, 1.2, ROOM.front + 1.5),
+  presence: () => rig.figure.position.clone().setY(1.2),
+};
+
+function after(sec, fn) { state.timers.push({ at: state.clock + sec, fn }); }
+
+function setFigureStage(n) {
+  const prev = state.figureStage;
+  state.figureStage = Math.max(0, Math.min(3, n));
+  if (state.figureStage === 3) {
+    if (!state.active.has('beside_bed')) {
+      state.active.add('beside_bed');
+      state.sessionFound.add('beside_bed');
+      state.lastAnomaly = ANOMALIES.find((a) => a.id === 'beside_bed');
+      addCodex('beside_bed');
+      audio.playCue('breath', new THREE.Vector3(0.95, 1.5, 0.55));
+      startListen();
+    }
+  } else {
+    state.active.delete('beside_bed');
+  }
+  if (state.figureStage > prev && state.figureStage < 3) {
+    audio.playCue('step', FIG_POS[state.figureStage].clone().setY(0.2));
+  }
+}
+
+let toastTimer = 0;
+function toast(text) {
+  const el = $('confirm-toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 900);
+}
+
+// 바뀐 곳을 '확인'함
+function confirmTarget(id) {
+  if (id === 'presence') {
+    setFigureStage(state.figureStage - 1);
+    toast('물러났다');
+  } else if (id === 'beside_bed') {
+    setFigureStage(2);
+    toast('물러났다');
+  } else {
+    state.active.delete(id);
+    delete state.ages[id];
+    toast('확인');
+  }
+  state.confirmed++;
+  state.tension = Math.max(0, state.tension - 18);
+  audio.playCue('click');
+}
+
+// 지금 바라보는 기척 찾기 (화면 가운데 기준)
+function gazedTarget() {
+  camera.getWorldDirection(tmpDir);
+  const ids = [...state.active].filter((id) => TARGETS[id] && !ANOMALIES.find((a) => a.id === id)?.transient);
+  if (state.figureStage === 1 || state.figureStage === 2) ids.push('presence');
+  let best = null, bestAng = 0.2;
+  for (const id of ids) {
+    if ((id === 'mirror_me' || id === 'mirror_mismatch') && state.active.has('mirror_gone')) continue;
+    tmpTo.copy(TARGETS[id]()).sub(camera.position).normalize();
+    const ang = tmpTo.angleTo(tmpDir);
+    if (ang < bestAng) { bestAng = ang; best = id; }
+  }
+  return best;
+}
+
+function updateGaze(dt, viewing) {
+  const ring = $('gaze-ring');
+  const g = state.gaze;
+  const id = viewing ? gazedTarget() : null;
+  if (id !== g.id) {
+    // 눈을 마주쳤다가 피하면 확인 (0.8초 이상 봤을 때)
+    if (g.id && WATCH.has(g.id) && g.time >= 0.8) confirmTarget(g.id);
+    g.id = id; g.time = 0;
+  }
+  if (!id) { ring.hidden = true; return false; }
+  g.time += dt * (state.gapPeek && state.hiding ? 0.6 : 1);
+  ring.hidden = false;
+  if (WATCH.has(id)) {
+    ring.classList.toggle('danger', g.time >= 0.8);
+    ring.style.setProperty('--p', String(Math.min(1, g.time / 3)));
+    state.stare = g.time;
+    state.stareId = id === 'presence' ? 'beside_bed' : id;
+    if (g.time >= 3) { finishGame('stare'); return true; }
+  } else {
+    ring.classList.remove('danger');
+    ring.style.setProperty('--p', String(Math.min(1, g.time / 1)));
+    if (g.time >= 1) { confirmTarget(id); g.id = null; g.time = 0; ring.hidden = true; }
+  }
+  return false;
+}
 
 // =========================================================================
 // 8. 게임 진행
@@ -622,14 +756,21 @@ function triggerAnomaly() {
   if (pool.length === 0) return;
   const pick = pool[Math.floor(Math.random() * pool.length)];
 
-  state.active.add(pick.id);
   state.sessionFound.add(pick.id);
   state.lastAnomaly = pick;
   addCodex(pick.id);
 
-  audio.playCue(pick.sound);
+  if (pick.id === 'beside_bed') {
+    setFigureStage(3);
+  } else {
+    state.active.add(pick.id);
+    if (!pick.transient) state.ages[pick.id] = 0;
+    audio.playCue(pick.sound, SOUND_POS[pick.id]?.());
+    if (pick.listen) startListen();
+    // 소리·잠깐의 변화만 있는 기척은 몇 초 뒤 사라짐
+    if (pick.transient) after(8, () => { state.active.delete(pick.id); delete state.ages[pick.id]; });
+  }
   anomalyOnce[pick.id]?.();
-  if (pick.listen) startListen();
 
   // 폰에는 알리지 않음: 소리와 방 안의 변화로만 알아채야 함
 
@@ -693,6 +834,19 @@ function updateGame(dt, nowMs) {
     return;
   }
   const phase = phaseAt(state.minutes);
+  state.clock += dt;
+  state.timers = state.timers.filter((tm) => (tm.at <= state.clock ? (tm.fn(), false) : true));
+
+  // --- 확인하지 않은 기척은 시간이 지나면 그림자가 되어 다가옴 ---
+  const ageRate = state.hiding && !state.gapPeek ? 1 : 0.25; // 게임 분 기준
+  for (const id of Object.keys(state.ages)) {
+    state.ages[id] += dt * ageRate;
+    if (state.ages[id] >= 9) {
+      state.active.delete(id);
+      delete state.ages[id];
+      setFigureStage(state.figureStage + 1);
+    }
+  }
 
   // --- 숨 참기 게이지 ---
   const holding = state.holdingBreath && state.breathLock <= 0 && state.breath > 0;
@@ -726,15 +880,22 @@ function updateGame(dt, nowMs) {
   if (state.hiding) {
     // 이불 안: 시간 흐름 (시계가 멈춘 동안은 정지)
     if (state.freeze.active > 0) state.freeze.active -= dt;
-    else state.minutes = Math.min(60, state.minutes + dt * 1.0);
+    else state.minutes = Math.min(60, state.minutes + dt * (state.gapPeek ? 0.3 : 1.0));
 
-    // 밝기가 높으면 이불 틈으로 빛이 새어 긴장도가 오름
-    if (state.brightness === 2) state.tension = Math.min(100, state.tension + dt * 4);
+    // 틈으로 보기: 안전하진 않지만 걷는 것보단 덜 위험
+    if (state.gapPeek) {
+      state.tension = Math.min(100, state.tension + dt * threatRate() * 0.35);
+      if (state.torch) state.battery = Math.max(0, state.battery - dt * 0.3);
+      if (updateGaze(dt, true)) return;
+    } else if (state.brightness === 2) state.tension = Math.min(100, state.tension + dt * 4);
     else state.tension = Math.max(0, state.tension - dt * (state.brightness === 0 ? 8.5 : 7.2));
     if (state.tension >= 100) { finishGame('caught', 'light'); return; }
 
-    // 배터리
-    state.battery = Math.max(0, state.battery - dt * [0.11, 0.2, 0.6][state.brightness]);
+    // 배터리 (폰을 보는 동안만)
+    if (!state.gapPeek) {
+      updateGaze(dt, false);
+      state.battery = Math.max(0, state.battery - dt * [0.11, 0.2, 0.6][state.brightness]);
+    }
     if (state.battery <= 0) { finishGame('battery'); return; }
 
     // 기척 (클라이맥스엔 더 자주)
@@ -781,33 +942,19 @@ function updateGame(dt, nowMs) {
   } else {
     // 이불 밖: 시간은 거의 멈추고, 기척이 있을수록 긴장도 급상승
     state.minutes = Math.min(60, state.minutes + dt * 0.04);
-    // 둘러볼 시간: 기척 없음 약 50초 · 기척 있음 약 28초 · 침대 옆 그림자 약 16초
-    const base = state.active.has('beside_bed') ? 6 : (state.active.size > 0 ? 3.5 : 2);
-    const rate = base * (state.mode === 'blackout' ? 1.25 : 1);
-    state.tension = Math.min(100, state.tension + dt * rate);
+    state.tension = Math.min(100, state.tension + dt * threatRate());
     if (state.tension >= 100) { finishGame('caught'); return; }
 
-    // 정전 날: 손전등이 배터리를 씀
-    if (state.mode === 'blackout' && state.battery > 0) {
+    // 손전등은 배터리를 씀
+    if (state.torch && state.battery > 0) {
       state.battery = Math.max(0, state.battery - dt * 0.3);
       if (state.battery <= 0) { finishGame('battery'); return; }
     }
+    if (updateGaze(dt, true)) return;
 
-    // 위험한 기척을 3초 넘게 바라보면 [눈 마주침]
-    camera.getWorldDirection(tmpDir);
-    let looking = false;
-    for (const id of state.active) {
-      const target = watchTargets[id];
-      if (!target) continue;
-      if (id === 'mirror_me' && state.active.has('mirror_gone')) continue;
-      const p = target();
-      tmpTo.copy(p).sub(camera.position).normalize();
-      if (tmpTo.angleTo(tmpDir) < 0.2) { looking = true; state.stareId = id; break; }
-    }
-    state.stare = looking ? state.stare + dt : Math.max(0, state.stare - dt * 2);
-    if (state.stare >= 3) { finishGame('stare'); return; }
   }
 
+  if (!state.gaze.id || !WATCH.has(state.gaze.id)) state.stare = 0;
   updatePhoneUI();
 
   // 심박 비네팅 & 심장 박동 (클라이맥스엔 더 빠르게)
@@ -824,6 +971,15 @@ function updateGame(dt, nowMs) {
 }
 const tmpDir = new THREE.Vector3();
 const tmpTo = new THREE.Vector3();
+
+// 이불 밖에서 긴장도가 오르는 속도: 남은 기척이 많고 그림자가 가까울수록 빠름
+// (기척 없음 약 50초 · 기척 1~2개 약 25~30초 · 침대 옆 그림자 약 15초)
+function threatRate() {
+  let n = 0;
+  for (const id of state.active) if (!ANOMALIES.find((a) => a.id === id)?.transient) n++;
+  let r = 2 + Math.min(n, 4) * 1.0 + [0, 0.8, 1.6, 4][state.figureStage];
+  return r * (state.mode === 'blackout' ? 1.25 : 1);
+}
 
 const BRIGHT_LABEL = ['밝기 어둡게', '밝기 보통', '밝기 밝게'];
 function updatePhoneUI() {
@@ -857,9 +1013,29 @@ function setHiding(flag) {
   audio.setMuffled(flag);
   document.body.classList.toggle('is-hiding', flag);
   if (!flag) {
+    setGap(false);
     state.peeks++;
     if (state.fake.active > 0) finishGame('fake');
   }
+}
+
+function setGap(flag) {
+  if (state.screen !== 'play' || !state.hiding) flag = false;
+  if (state.gapPeek === flag) return;
+  state.gapPeek = flag;
+  audio.setMuffled(state.hiding && !flag);
+  document.body.classList.toggle('gap-peek', flag);
+  $('gap-btn').classList.toggle('on', flag);
+  if (flag) audio.playRustle();
+}
+function toggleTorch() {
+  if (state.screen !== 'play') return;
+  state.torch = !state.torch;
+  updateTorchBtn();
+}
+function updateTorchBtn() {
+  $('torch-btn').textContent = state.torch ? '손전등 켜짐 (F)' : '손전등 꺼짐 (F)';
+  $('torch-btn').classList.toggle('on', state.torch);
 }
 
 function showScreen(name) {
@@ -881,7 +1057,13 @@ function startGame(mode = 'normal') {
     fake: { at: Math.random() < 0.75 ? 49 + Math.random() * 5 : null, active: 0, done: false },
     freeze: { planned: Math.random() < 0.5, active: 0, done: false },
     door: { eligible: state.codex.size >= ANOMALY_COUNT, offered: false },
+    gaze: { id: null, time: 0 }, ages: {}, figureStage: 0, timers: [], gapPeek: false,
+    torch: mode === 'blackout', confirmed: 0, clock: 0,
   });
+  document.body.classList.remove('gap-peek');
+  $('gap-btn').classList.remove('on');
+  $('gaze-ring').hidden = true;
+  updateTorchBtn();
   state.active.clear();
   state.sessionFound.clear();
   holdPointers.clear();
@@ -904,7 +1086,9 @@ function finishGame(endingId, detail) {
   state.screen = 'result';
   state.hiding = false;
   state.holdingBreath = false;
-  document.body.classList.remove('is-hiding', 'holding-breath', 'cold');
+  document.body.classList.remove('is-hiding', 'holding-breath', 'cold', 'gap-peek');
+  state.gapPeek = false;
+  $('gaze-ring').hidden = true;
   $('listen-warning').hidden = true;
   audio.setMuffled(false);
 
@@ -940,7 +1124,7 @@ function finishGame(endingId, detail) {
   $('result-title').textContent = ending.title;
   $('result-desc').textContent = desc;
   $('stat-peeks').textContent = `${state.peeks}회`;
-  $('stat-anomalies').textContent = `${state.sessionFound.size}종`;
+  $('stat-anomalies').textContent = `${state.confirmed}회`;
   $('stat-endings').textContent = `${state.endings.size} / ${ENDINGS.length}`;
   $('stat-best').textContent = state.bestMins > 0 ? fmt(state.bestMins) : '—';
 }
@@ -955,9 +1139,11 @@ let spaceDown = false;
 function lookAt(clientX, clientY) {
   const nx = (clientX / window.innerWidth) * 2 - 1;
   const ny = (clientY / window.innerHeight) * 2 - 1;
-  state.targetYaw = -nx * 0.85;
-  state.targetPitch = -ny * 0.38 - 0.04;
+  state.targetYaw = -nx * 1.0;
+  state.targetPitch = -ny * 0.48 - 0.02;
 }
+// 터치: 화면을 끌어서 둘러보기 (이불은 아래 버튼으로)
+const touchLook = new Map();
 const isUI = (el) => el.closest('button') || el.closest('#codex-modal');
 function refreshHolds() {
   setHiding(spaceDown || holdPointers.size > 0);
@@ -966,16 +1152,26 @@ function refreshHolds() {
 let shiftDown = false;
 
 window.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') {
+    const last = touchLook.get(e.pointerId);
+    if (!last) return;
+    state.targetYaw = Math.max(-1, Math.min(1, state.targetYaw + (e.clientX - last.x) / window.innerWidth * 2.2));
+    state.targetPitch = Math.max(-0.5, Math.min(0.46, state.targetPitch + (e.clientY - last.y) / window.innerHeight * 1.2));
+    touchLook.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    return;
+  }
   if (!breathPointers.has(e.pointerId)) lookAt(e.clientX, e.clientY);
 });
 window.addEventListener('pointerdown', (e) => {
   if (isUI(e.target)) return;
+  if (e.pointerType === 'touch') { touchLook.set(e.pointerId, { x: e.clientX, y: e.clientY }); return; }
   if (e.button === 2) { breathPointers.add(e.pointerId); refreshHolds(); return; }
   lookAt(e.clientX, e.clientY);
   holdPointers.add(e.pointerId);
   refreshHolds();
 });
 function releasePointer(e) {
+  touchLook.delete(e.pointerId);
   holdPointers.delete(e.pointerId);
   breathPointers.delete(e.pointerId);
   refreshHolds();
@@ -988,6 +1184,8 @@ window.addEventListener('blur', () => { holdPointers.clear(); breathPointers.cle
 $('hold-blanket-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); holdPointers.add(e.pointerId); refreshHolds(); });
 $('breath-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); breathPointers.add(e.pointerId); refreshHolds(); });
 $('bright-btn').addEventListener('click', cycleBrightness);
+$('gap-btn').addEventListener('click', () => setGap(!state.gapPeek));
+$('torch-btn').addEventListener('click', toggleTorch);
 $('read-btn').addEventListener('click', readMessage);
 $('door-btn').addEventListener('click', openDoor);
 
@@ -997,6 +1195,8 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'Shift') { shiftDown = true; refreshHolds(); }
   else if (e.repeat) return;
   else if (e.code === 'KeyB') cycleBrightness();
+  else if (e.code === 'KeyE') setGap(!state.gapPeek);
+  else if (e.code === 'KeyF') toggleTorch();
   else if (e.code === 'KeyR') readMessage();
   else if (e.code === 'KeyO') openDoor();
 });
@@ -1098,6 +1298,7 @@ window.addEventListener('resize', () => {
 // 10. 렌더 루프
 // =========================================================================
 const clock = new THREE.Clock();
+const listenDir = new THREE.Vector3();
 const dustPos = rig.dust.geometry.attributes.position;
 
 function animate() {
@@ -1117,7 +1318,7 @@ function animate() {
 
   // 이불 속: 몸을 웅크림 / 긴장도가 높으면 떨림
   const shake = state.screen === 'play' && !state.hiding ? (state.tension / 100) * 0.012 + state.stare * 0.004 : 0;
-  const targetY = state.hiding ? 0.62 : EYE.y + breath;
+  const targetY = state.hiding ? (state.gapPeek ? 0.7 : 0.62) : EYE.y + breath;
   camera.position.x = EYE.x + (Math.random() - 0.5) * shake;
   camera.position.y += (targetY - camera.position.y) * Math.min(1, dt * 7) + (Math.random() - 0.5) * shake;
   camera.position.z = EYE.z;
@@ -1131,7 +1332,7 @@ function animate() {
   ambientLight.intensity = dark ? 0.12 : 1.1;
   hemiLight.intensity = dark ? 0.04 : 0.6;
   nightFill.intensity = dark ? 0.03 : 0.55;
-  const torchOn = dark && state.screen === 'play' && !state.hiding && state.battery > 0;
+  const torchOn = state.torch && state.screen === 'play' && (!state.hiding || state.gapPeek) && state.battery > 0;
   rig.flashlight.intensity += ((torchOn ? 7 : 0) - rig.flashlight.intensity) * Math.min(1, dt * 10);
 
   // 커튼 흔들림 (찬바람이 불면 크게)
@@ -1158,6 +1359,8 @@ function animate() {
   rig.dust.visible = !dark;
 
   applyAnomalies(t, dt);
+  camera.getWorldDirection(listenDir);
+  audio.setListener(camera.position, listenDir);
   renderer.render(scene, camera);
 }
 
@@ -1165,4 +1368,4 @@ updateMetaUI();
 animate();
 
 // 테스트용 훅 (콘솔에서 기척·엔딩을 바로 확인할 때)
-window.__blanket = { state, triggerAnomaly, finishGame, startGame, ANOMALIES };
+window.__blanket = { state, triggerAnomaly, finishGame, startGame, setFigureStage, ANOMALIES };

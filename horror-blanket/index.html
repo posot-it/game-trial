@@ -55,7 +55,7 @@
         <div class="breath-label mono"><span>숨</span><span id="breath-state">보통</span></div>
         <div class="breath-bar"><div id="breath-fill"></div></div>
       </div>
-      <p class="phone-tip">손을 떼면 이불 밖을 확인합니다<br /><span class="mono">B 밝기 · Shift/우클릭 숨 참기</span></p>
+      <p class="phone-tip">손을 떼면 이불 밖을 확인합니다<br /><span class="mono">E 틈으로 보기 · B 밝기 · Shift/우클릭 숨 참기</span></p>
     </div>
   </div>
 
@@ -68,7 +68,7 @@
 
     <div class="kicker mono">3:00 AM</div>
     <h1 class="serif">이불 밖은 금지</h1>
-    <p class="serif lead">새벽 3시, 방문 밖이 조용해질 때까지 이불 밖으로 나오지 마세요.</p>
+    <p class="serif lead">새벽 3시, 방문 밖이 조용해질 때까지 이불 밖으로 나오지 마세요.<br /><span class="how">이불을 걷으면 방에서 바뀐 곳을 찾아 바라보세요. 눈이 마주치는 것은 잠깐만 보고 피하세요.</span></p>
     <div class="title-actions">
       <button id="start-btn" class="underlined-btn serif">[잠자리에 들기]</button>
       <button id="start-hard-btn" class="underlined-btn serif hard" hidden>[정전된 날]</button>
@@ -81,12 +81,16 @@
   <section id="screen-play" class="ui-layer ui-hidden">
     <button id="sound-toggle-play" class="corner tr link">음향 켜짐</button>
     <div id="listen-warning" class="serif" hidden>무언가 귀를 기울이고 있다 · 숨을 참으세요</div>
+    <div id="gaze-ring" hidden></div>
+    <div id="confirm-toast" class="serif"></div>
     <div class="hud-row">
       <button id="bright-btn" class="hud-btn">밝기 보통</button>
       <button id="hold-blanket-btn">길게 눌러 이불 덮기 (Space)</button>
       <button id="breath-btn" class="hud-btn">숨 참기</button>
     </div>
     <div class="hud-row2">
+      <button id="gap-btn" class="hud-btn">틈으로 보기 (E)</button>
+      <button id="torch-btn" class="hud-btn">손전등 꺼짐 (F)</button>
       <button id="read-btn" class="hud-btn" hidden>문자 읽기 (R)</button>
       <button id="door-btn" class="hud-btn door" hidden>문 열어주기 (O)</button>
     </div>
@@ -100,7 +104,7 @@
     <p id="result-desc" class="serif lead"></p>
     <div class="stats">
       <div><div class="stat-label">이불 걷은 횟수</div><div id="stat-peeks" class="mono">0회</div></div>
-      <div><div class="stat-label">이번에 본 기척</div><div id="stat-anomalies" class="mono">0</div></div>
+      <div><div class="stat-label">확인한 기척</div><div id="stat-anomalies" class="mono">0</div></div>
       <div><div class="stat-label">모은 엔딩</div><div id="stat-endings" class="mono">0 / 7</div></div>
       <div><div class="stat-label">최고 기록</div><div id="stat-best" class="mono">—</div></div>
     </div>
