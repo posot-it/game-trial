@@ -51,6 +51,9 @@ def building(mode):
     else:
         for i in range(26): c.rectangle(x0+i*5,y0,2.4,130); c.set_source_rgba(.4,.25,.12,.55); c.fill()
         c.rectangle(x0,y0,200,200); c.set_source_rgba(.5,.33,.18,.45); c.fill()
+    if mode==2: # someone in the dark window next door
+        l,t=P(.06+2*.235,2/5.4+.05); r,bt=P(.06+2*.235+.17,2/5.4+.155); c.restore(); c.save(); c.rectangle(l,t,r-l,bt-t); c.clip()
+        person(c,l+34,t+96,.92,(.075,.07,.07)); c.save(); c.translate(l+34,t+25); c.scale(7,9.5); c.arc(0,0,1,0,7); c.restore(); c.set_source_rgb(.2,.17,.15); c.fill()
     c.restore(); c.rectangle((x0+x1)/2+18,y0,3,y1-y0); c.set_source_rgb(.2,.16,.13); c.fill()
     a=arr(s)
     # branches in front
@@ -123,3 +126,44 @@ for i in range(60):
     x,y=int(R.integers(0,W)),int(R.normal(640,90)); r=int(R.integers(10,42)); col=[(60,140,235),(90,180,250),(70,70,215),(190,165,130)][int(R.integers(0,4))]; l=im.copy(); cv2.circle(l,(x,y),r,col,-1,cv2.LINE_AA); im=cv2.addWeighted(l,.32,im,.68,0)
 im=cv2.GaussianBlur(im,(0,0),4); ref=cv2.GaussianBlur(cv2.flip(im[380:760],0),(0,0),sigmaX=6,sigmaY=40); im[720:1100]=cv2.addWeighted(im[720:1100],.4,ref,.55,0)
 im=cv2.GaussianBlur(im,(0,0),3); cv2.imwrite('img/wall.jpg',noise((im*.8).astype(np.uint8),4),[1,70])
+
+# sleeping person photographed from the bedroom door: a height map lit by the phone's own light
+def smooth(h,w,s): 
+    n=cv2.GaussianBlur(R.normal(0,1,(h,w)).astype(np.float32),(0,0),s); return n/n.std()
+def bed(mode):
+    H,W=900,900; yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
+    def blob(x,y,rx,ry,a): 
+        c,s=math.cos(a),math.sin(a); u=((xx-x)*c+(yy-y)*s)/rx; v=(-(xx-x)*s+(yy-y)*c)/ry; return np.exp(-(u*u+v*v)**1.25)
+    body=np.maximum.reduce([blob(430,420,170,130,.2)*92,blob(500,560,130,170,-.5)*84,blob(420,700,190,85,.35)*66,blob(300,800,90,70,.2)*44])
+    wx,wy=smooth(H,W,60)*34,smooth(H,W,60)*34
+    u=(xx+wx)*.8+(yy+wy)*.6; v=(xx-wy)*-.45+(yy+wx)*.9
+    folds=(1-np.abs(np.sin(u/47)))**2.2*11*(.35+.65*np.clip(smooth(H,W,70),0,1))+(1-np.abs(np.sin(v/71)))**2.5*12*np.clip(smooth(H,W,80),0,1)
+    h=body+folds+smooth(H,W,7)*.5
+    edge=265+18*np.sin(xx/80)+wx*.25
+    blanket=1/(1+np.exp(-(yy-edge)/5)); h=h*blanket+blanket*16
+    pil=np.exp(-(((xx-440)/255)**4+((yy-165)/120)**4)); h=h+(pil*62+smooth(H,W,26)*2.5*pil)*(1-blanket)
+    h=cv2.GaussianBlur(h,(0,0),2.2)
+    gy,gx=np.gradient(h); n=np.sqrt(gx*gx+gy*gy+1); L=np.array([-.42,.52,.74]); sh=np.clip((-gx*L[0]-gy*L[1]+L[2])/n,0,1)
+    alb=blanket[...,None]*np.array([.44,.36,.33])+(1-blanket[...,None])*np.array([.60,.66,.70])
+    im=alb*(sh**1.25)[...,None]
+    # hair: strands over a rounded head turned away
+    q=((xx-452)/80)**2+((yy-205)/76)**2; head=1/(1+np.exp((q-1+.12*smooth(H,W,9))*9)); head*=1-blanket*.96
+    ang=np.arctan2(yy-165,xx-440); st=cv2.resize(cv2.GaussianBlur(R.normal(0,1,(60,1400)).astype(np.float32),(0,0),sigmaX=1.3,sigmaY=14),(1400,1000))
+    st/=st.std(); hair=st[np.clip(np.sqrt((xx-440)**2+(yy-165)**2)*3,0,999).astype(int),np.clip((ang+3.1416)*220,0,1399).astype(int)]
+    hv=np.clip(.055+.028*hair+.05*np.exp(-((q-.35)/.2)**2),.01,.3)[...,None]*np.array([.85,.95,1.1])
+    shadow=cv2.GaussianBlur(head.astype(np.float32),(0,0),18)[...,None]; im=im*(1-.5*shadow); im=im*(1-head[...,None])+hv*head[...,None]
+    im=(np.clip(im,0,1)*255).astype(np.uint8)
+    OW,OH=720,960; room=np.zeros((OH,OW,3),np.uint8); room[:]=(13,15,17)
+    room[:330]=(30,34,38); cv2.rectangle(room,(60,190),(700,350),(16,22,33),-1); cv2.rectangle(room,(60,190),(700,199),(30,40,56),-1)
+    src=np.float32([[60,30],[860,30],[860,890],[60,890]])
+    dst=np.float32([[165,300],[655,285],[830,820],[60,870]]) if mode==1 else np.float32([[-190,60],[980,20],[1250,1230],[-420,1290]])
+    M=cv2.getPerspectiveTransform(src,dst); w=cv2.warpPerspective(im,M,(OW,OH),flags=cv2.INTER_AREA); m=np.zeros((H,W),np.uint8); m[30:890,60:860]=255; m=cv2.GaussianBlur(cv2.warpPerspective(m,M,(OW,OH)),(0,0),2)[...,None]/255.
+    a=room*(1-m)+w*m
+    if mode==1:
+        side=np.zeros((OH,OW),np.float32); cv2.fillPoly(side,[np.array([[60,868],[830,818],[830,960],[60,960]])],1); a=a*(1-side[...,None]*.72)+np.array([20,22,28])*side[...,None]*.7
+        dr=np.zeros((OH,OW),np.float32); cv2.fillPoly(dr,[np.array([[0,0],[118,0],[92,960],[0,960]])],1); dr=cv2.GaussianBlur(dr,(0,0),9)[...,None]; a=a*(1-dr)+np.array([17,20,24])*dr
+    Y,X=np.mgrid[0:OH,0:OW]; cx,cy,sp=(400,470,330) if mode==1 else (370,400,390)
+    fall=.16+1.0*np.exp(-(((X-cx)/sp)**2+((Y-cy)/(sp*1.1))**2)); a=a*fall[...,None]*np.array([.8,.95,1.06])*(.92 if mode==1 else .85)
+    a=np.clip(a,0,255).astype(np.uint8); k=np.zeros((7,7),np.float32); cv2.line(k,(0,2),(6,4),1,1); a=cv2.filter2D(a,-1,k/k.sum()); a=cv2.GaussianBlur(a,(0,0),1.5)
+    cv2.imwrite(f'img/bed{mode}.jpg',noise(a,9),[1,68])
+for m in (1,2): bed(m)

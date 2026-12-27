@@ -2,7 +2,13 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>부재중 23통</title>
-<meta name="claude:search" content="새벽에 캘린더 일정을 누르면 부재중 전화와 문자가 쏟아지는 휴대폰 화면 속 공포 이야기 게임. 답장을 고르고 사진, 메모, 현관 카메라에서 단서를 찾아 세 가지 결말을 본다. 어두운 휴대폰 화면, 거친 밤 사진, 흑백 복도 영상. Horror found phone game, chat fiction, interactive phone thriller.">
+<meta property="og:title" content="부재중 23통">
+<meta property="og:description" content="새벽 2시 13분. 문 열어주지 말 것.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://posot-it.github.io/game-trial/missed-23/">
+<meta property="og:image" content="https://posot-it.github.io/game-trial/missed-23/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="새벽에 캘린더 일정을 누르면 부재중 전화와 문자가 쏟아지는 휴대폰 화면 속 공포 이야기 게임. 답장을 고르고 사진, 메모, 현관 카메라에서 단서를 찾아 숨은 결말과 둘째 날 밤까지 여섯 가지 결말을 본다. 어두운 휴대폰 화면, 거친 밤 사진, 흑백 복도 영상. Horror found phone game, chat fiction, interactive phone thriller.">
 <style>
 :root{color-scheme:dark;--bg:#0b0c0e;--card:#1c1e22;--line:#2a2d32;--ink:#f1f2f4;--dim:#9a9fa8;--me:#2f5fd0;--red:#e5484d}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
@@ -51,6 +57,7 @@ header button{width:44px;font-size:28px;font-weight:300;flex:none}header h2{font
 .reply button{border:1px solid #4a6ec4;border-radius:22px;padding:10px 17px;text-align:left}
 .box{border:1px solid var(--line);border-radius:22px;padding:10px 17px;color:#666b74}
 .pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.pics img{width:100%;aspect-ratio:1;object-fit:cover}
+.zoom{display:block;width:100%;overflow:auto;flex:none;max-height:66vh}.zoom img{width:100%}.zoom.in img{width:225%;max-width:none}
 .pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px;justify-content:center;margin-top:18px}.pad button{height:74px;border-radius:50%;background:var(--card);font-size:27px;font-weight:300}
 .pin{text-align:center;font-size:24px;letter-spacing:14px;padding:18px 0 8px 14px}
 .over{position:absolute;inset:0;z-index:5;background:#000;display:flex;flex-direction:column}
@@ -77,26 +84,30 @@ header button{width:44px;font-size:28px;font-weight:300;flex:none}header h2{font
 const $=s=>document.querySelector(s),view=$('#view'),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const KEY='late-message-v2',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const iso=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
-const fresh=()=>{const d=new Date();return{name:'',app:'start',phase:'idle',base:[d.getFullYear(),d.getMonth(),d.getDate()],min:133,node:null,i:0,log:[],call:[],pile:0,had:false,un:{d:0,u:0},th:null,typing:'',cam:false,live:0,rec:0,pin:'',miss:0,y:d.getFullYear(),m:d.getMonth()+1,d:0,pic:null,note:null,ending:null,path:null,check:null,sealed:false}};
-let S=fresh(),T=0,L=0,seen={},sound=true;
+const fresh=()=>{const d=new Date();return{name:'',app:'start',phase:'idle',base:[d.getFullYear(),d.getMonth(),d.getDate()],min:133,node:null,i:0,log:[],call:[],pile:0,had:false,un:{d:0,u:0,n:0},th:null,night:1,meta:false,info:false,zoom:false,from:null,ng:{},seenOn:false,typing:'',cam:false,live:0,rec:0,pin:'',miss:0,y:d.getFullYear(),m:d.getMonth()+1,d:0,pic:null,note:null,ending:null,path:null,check:null,sealed:false}};
+let S=fresh(),T=0,L=0,Q=0,seen={},sound=true;
 try{seen=JSON.parse(localStorage.getItem(KEY+'-end'))||{}}catch{}
 const day=n=>new Date(S.base[0],S.base[1],S.base[2]+n),kd=d=>`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
-const hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const hm=q=>{const m=(q+1440)%1440;return `${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`};
 const call=n=>{const c=n.charCodeAt(n.length-1)-0xAC00;return c<0||c>11171?n:n+(c%28?'아':'야')},fill=s=>s.replace('@',call(S.name));
 const move=()=>{const n=day(0),y=n.getFullYear()-(n<new Date(n.getFullYear(),2,10)?1:0);return new Date(y,2,9)};
 
 /* ---------- 소리 ---------- */
-let ac=null,mast=null,amb=null;
+let ac=null,mast=null,amb=null,pan=0;
+function out(a){if(!pan||!a.createStereoPanner)return mast;const p=a.createStereoPanner();p.pan.value=pan;p.connect(mast);return p}
 function audio(){if(!sound)return null;try{if(!ac){ac=new AudioContext();mast=ac.createGain();mast.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}catch{return null}}
-function hiss(len,f,q,vol,t=0,type='lowpass',atk=.02){const a=audio();if(!a)return;const b=a.createBuffer(1,a.sampleRate*len,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),l=a.createBiquadFilter(),g=a.createGain(),n=a.currentTime+t;s.buffer=b;l.type=type;l.frequency.value=f;l.Q.value=q;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(vol,n+atk);g.gain.linearRampToValueAtTime(0,n+len);s.connect(l).connect(g).connect(mast);s.start(n)}
-function tone(f,len,vol,t=0,type='sine',lp=0,end=0){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(end)o.frequency.exponentialRampToValueAtTime(end,n+len);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(vol,n+.008);g.gain.setValueAtTime(vol,n+len*.6);g.gain.linearRampToValueAtTime(0,n+len);let p=o;if(lp){const l=a.createBiquadFilter();l.frequency.value=lp;o.connect(l);p=l}p.connect(g).connect(mast);o.start(n);o.stop(n+len+.05)}
+function hiss(len,f,q,vol,t=0,type='lowpass',atk=.02){const a=audio();if(!a)return;const b=a.createBuffer(1,a.sampleRate*len,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),l=a.createBiquadFilter(),g=a.createGain(),n=a.currentTime+t;s.buffer=b;l.type=type;l.frequency.value=f;l.Q.value=q;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(vol,n+atk);g.gain.linearRampToValueAtTime(0,n+len);s.connect(l).connect(g).connect(out(a));s.start(n)}
+function tone(f,len,vol,t=0,type='sine',lp=0,end=0){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(end)o.frequency.exponentialRampToValueAtTime(end,n+len);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(vol,n+.008);g.gain.setValueAtTime(vol,n+len*.6);g.gain.linearRampToValueAtTime(0,n+len);let p=o;if(lp){const l=a.createBiquadFilter();l.frequency.value=lp;o.connect(l);p=l}p.connect(g).connect(out(a));o.start(n);o.stop(n+len+.05)}
 const FX={
  buzz(ms=220){if(!sound)return;try{navigator.vibrate?.(ms)}catch{}tone(158,ms/1000,.09,0,'sawtooth',420);tone(79,ms/1000,.1,0,'square',240)},
  tick(){tone(1180,.07,.05);tone(1570,.1,.04,.07)},
  ring(){[0,.17,.34,.9,1.07,1.24].forEach((t,i)=>tone([784,988,1175][i%3],.15,.09,t,'triangle'))},
  echo(){[0,.17,.34,.9,1.07,1.24].forEach((t,i)=>tone([784,988,1175][i%3],.17,.12,t+.13,'triangle',330))},
  knock(){[0,.34,.68].forEach(t=>{tone(120,.16,.5,t,'sine',0,48);hiss(.07,500,1,.3,t)})},
- breath(){hiss(1.5,900,.8,.1,0,'bandpass',.8);hiss(1.9,560,.8,.13,1.8,'bandpass',.5);hiss(1.5,900,.8,.1,4.1,'bandpass',.8)},
+ breath(){for(let k=0;k<3;k++){pan=k%2?.55:-.55;const t=k*3.9;hiss(1.5,980,.9,.12,t,'bandpass',.9);hiss(2,520,.8,.17,t+1.75,'bandpass',.45);hiss(1.7,240,.6,.1,t+1.8,'lowpass',.5)}pan=0},
+ near(){pan=-.5;[0,.17,.34,.9,1.07,1.24].forEach((t,i)=>tone([784,988,1175][i%3],.17,.17,t,'triangle',900));pan=0;FX.buzz(700)},
+ run(){for(let i=0;i<9;i++){tone(92,.09,.32,i*.21,'sine',0,50);hiss(.05,700,1,.14,i*.21)}},
+ steps(){for(let i=0;i<6;i++){pan=.1+i*.14;tone(80,.12,.26-i*.035,i*.62,'sine',0,46)}pan=0},
  low(){tone(46,3.2,.3,0,'sine',0,31);hiss(2.6,180,1,.18,0,'lowpass',1.4)},
  handle(){hiss(.05,2600,3,.25,0,'bandpass');hiss(.06,1900,3,.3,.16,'bandpass');hiss(.05,2800,3,.25,.5,'bandpass');tone(190,.07,.2,.52,'triangle')}};
 function ambient(on){const a=on?audio():ac;if(!a)return;if(on&&!amb){const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();o.frequency.value=52;o2.frequency.value=52.7;g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(.075,a.currentTime+12);o.connect(g);o2.connect(g);g.connect(mast);o.start();o2.start();amb={g,s(){o.stop();o2.stop()}}}else if(!on&&amb){amb.s();amb=null}}
@@ -109,13 +120,13 @@ const N={
  b:{s:['집 어디. 거실?'],c:[['아니 내 방. 침대','b1']]},
  b1:{s:[{w:3200},'그럼 저건 누구야',{p:'win1'},'3층 너네 집 거실 맞지'],c:[['맞는데… 나 방에 있어','c'],['옷걸이 아니야?','b2']]},
  b2:{s:['옷걸이가 손을 흔드냐'],c:[['나 지금 혼자 있는데','c']]},
- c:{s:[{w:2600},{p:'win2'},'없어졌어','안쪽으로 들어갔어','네 방 쪽으로'],c:[['무서워. 나 어떻게 해','e'],['방문 잠갔어','c2']]},
+ c:{s:[{w:2600},{p:'win2'},'없어졌어','안쪽으로 들어갔어','네 방 쪽으로'],c:[['무서워. 나 어떻게 해','e'],['방문 잠갔어','c2'],['이 사진 어제 찍은 거잖아','x1','d','meta']]},
  c2:{s:['잠근다고 되겠냐','네 방 창문도 뻑뻑해서 잘 안 열리잖아'],c:[['그걸 네가 어떻게 알아','c3']]},
  c3:{s:[{w:3400},'놀러 갔을 때 봤지','지금 그게 중요해?'],c:[['그럼 나 어떻게 해','e']]},
  e:{s:['조용히 현관으로 나와','내가 올라갈게','불 켜지 말고','소리 내지 말고',{w:3500},{fx:'knock'},'문 앞이야','열어 줘',{w:1500},{u:'@ 나 도현이야'},{u:'이거 엄마 폰'},{u:'나 어제 폰 잃어버렸다고 했잖아'},{u:'방금 위치 찍어 봤는데'},{u:'너네 집으로 떠'},{u:'내 번호로 뭐가 오든 문 열지 마'}],k:1,
-  c:[['알았어. 지금 열게','A0'],['너 진짜 도현이 맞아?','g'],['문 앞에 도현이 와 있다는데. 누가 진짜야','u1','u']]},
- g:{s:['뭔 소리야','나 말고 또 누가 있는데',{w:1800},'빨리','안에 있다니까'],c:[['알았어. 지금 열게','A0'],['문 앞에 도현이 와 있다는데. 누가 진짜야','u1','u']]},
- u1:{th:'u',s:['중2 때 네가 내 자전거 도랑에 빠뜨리고 모른 척했잖아','그거 너랑 나밖에 몰라','현관 카메라 있지','그거 봐. 문은 열지 말고',{d:'왜 답이 없어'},{d:'나 춥다'}],gate:'현관 카메라로 문 앞을 확인할 수 있다.',c:[['알았어. 지금 열게','A0','d']]},
+  c:[['알았어. 지금 열게','A0'],['너 진짜 도현이 맞아?','g'],['창문 사진 어제 찍은 거잖아','x1','d','meta'],['문 앞에 도현이 와 있다는데. 누가 진짜야','u1','u']]},
+ g:{s:['뭔 소리야','나 말고 또 누가 있는데',{w:1800},'빨리','안에 있다니까'],c:[['알았어. 지금 열게','A0'],['창문 사진 어제 찍은 거잖아','x1','d','meta'],['문 앞에 도현이 와 있다는데. 누가 진짜야','u1','u']]},
+ u1:{th:'u',s:['중2 때 네가 내 자전거 도랑에 빠뜨리고 모른 척했잖아','그거 너랑 나밖에 몰라','현관 카메라 있지','그거 봐. 문은 열지 말고',{d:'왜 답이 없어'},{d:'나 춥다'}],gate:['현관 카메라로 문 앞을 확인할 수 있다.','현관 카메라 열기','cam'],c:[['알았어. 지금 열게','A0','d']]},
  h:{s:[{w:2200},'카메라에 불 들어왔네',{w:2600},'안 자고 있었구나',{fx:'handle'},{w:1600}],end:'ring'},
  call:{ch:1,s:[{fx:'breath'},{cap:'숨소리가 들린다'},{w:4200},'안에 있는 거 알아',{w:1500},'그 창문 말이야. 어제도 봤거든',{w:1800},'문 열어'],c:[['경찰 불렀어. 지금 오고 있어','B0'],['(숨을 참고 아무 말도 하지 않는다)','C0']]},
  B0:{ch:1,s:[{w:2600},'…그래?',{w:1500},'빨리 오라고 해',{cap:'통화가 끊겼다. 계단 내려가는 소리가 들린다'}],end:'B'},
@@ -123,18 +134,45 @@ const N={
  C0:{ch:1,s:[{w:4500},'자는구나',{w:2200},'그럼 내일 또 올게',{cap:'통화가 끊겼다. 발소리는 들리지 않는다'}],end:'C'},
  C:{th:'u',s:[{t:31},{sep:1},'신고했어. 경찰 다녀갔대','복도에 아무도 없었다네','내 폰 위치도 방금 꺼졌어','내일 바로 번호 정지할게',{w:3000},{note:1}],end:'fin'},
  A0:{s:[{fx:'handle'},{w:3200},'고마워',{w:3000},{u:'@'},{u:'문 열었어?'},{w:2000},{u:'대답해'},{w:2600},{u:'제발'}],end:'A'}};
-const END={A:['고마워','다음 날 아침, 잃어버렸다던 도현의 휴대폰이 우리 집 식탁 위에 놓여 있었다. 배터리는 100%였다. 사진첩 마지막 사진은 자고 있는 내 얼굴이었다.','cam1'],B:['커튼','그 사진은 복도가 비어 있다는 말을 들은 뒤에 도착했다. 커튼은 내가 5분 전에 쳤다.','win3'],C:['공유 캘린더','내일 새벽 2시에 새 일정이 생겼다. ‘문 열어 줄 것’. 도현님이 추가함.','cam2']};
-const PIC={win1:['촬영 시각','어제 오전 2:03'],win2:['촬영 시각','어제 오전 2:04'],win3:['촬영 시각','오늘 오전 2:41']};
-const EVS=()=>{const o={[iso(day(0))]:['문 열어주지 말 것','오전 2:00','도현님이 어젯밤 11:58에 추가함 · 공유 캘린더'],[iso(day(-1))]:['도현이랑 저녁','오후 7:00',''],[iso(move())]:['이사','오전 9:00','엄마가 도와주러 오심'],[iso(day(3))]:['관리비','','자동이체'],[iso(day(-9))]:['치과','오후 4:30','']};if(S.ending==='C')o[iso(day(1))]=['문 열어 줄 것','오전 2:00','도현님이 방금 추가함 · 공유 캘린더'];return o};
+Object.assign(N,{
+ x1:{s:[{w:4200},'사진 정보도 볼 줄 아네',{w:2600},'그럼 이것도 봐',{p:'bed1'},{w:2200},'어제는 문 열려 있었어','오늘은 왜 잠갔어'],c:[['경찰이랑 통화 중이야. 네가 보낸 사진 다 넘겼어','x2'],['도현이 폰 위치, 지금도 찍히고 있어','x2']]},
+ x2:{s:[{w:4200},'…',{w:1500},{fx:'steps'},{w:3500},'다음엔 정보 지우고 보낼게',{w:2500},{u:'@ 나 도현이. 이거 엄마 폰이야'},{u:'어제 잃어버린 내 폰, 위치가 너네 집으로 떠서 신고했어'},{u:'문 열지 말고 있어'}],end:'D'},
+ D:{th:'u',s:[{t:24},{sep:1},'잡았대. 1층에서','내 폰도 그 사람이 갖고 있었대',{w:2600},'근데 좀 이상해','자기는 망만 봤대','사진은 위에 있는 사람이 찍은 거래'],end:'fin'},
+ p:{th:'u',s:[{w:1500},'봤다','지금 네 방이야?'],c:[['응. 거실에 너 자고 있는 줄 알았어','q'],['너 지금 우리 집 거실에 있잖아','p2']]},
+ p2:{th:'u',s:['나 지금 우리 집이야','거기 간 거 나 아니라고'],c:[['그럼 거실에서 코 고는 사람 누구야','q']]},
+ q:{th:'u',s:[{w:1800},'신고했어. 15분 걸린대','그때까지 네가 안다는 거 티 내지 마',{w:3200},{n:'안 자?'},{n:'문틈으로 폰 불빛 보여'}],c:[['물 마시려다가. 이제 잘 거야','r','n'],['너 누구야','r2','n'],['나보고 안 자냐는데 어떡해','q2']]},
+ q2:{th:'u',s:['평소처럼 답해','나라고 믿는 척해'],c:[['물 마시려다가. 이제 잘 거야','r','n'],['너 누구야','r2','n']]},
+ r2:{th:'n',s:[{w:3600},'도현이지','왜 그래 무섭게'],c:[['아 잠결에. 미안. 잘게','r'],['도현이는 지금 자기 집이래','r3']]},
+ r3:{th:'n',s:[{w:4200},'누가 그래',{w:2400},'지금 누구랑 문자하는데'],c:[['아무도. 잠꼬대야. 잘게','r']]},
+ r:{th:'n',s:['그래 잘 자',{w:2800},'아 근데','너 이불 또 걷어찼더라','아까 덮어 줬어',{w:1800},{u:'뭐래'}],c:[['이불 덮어 줬대. 내 방에 들어왔었나 봐','s','u']]},
+ s:{th:'u',s:[{w:2200},'지금 거실에 있는 거 확실해?','코 고는 소리만 들었잖아','그 번호로 전화 걸어 봐','벨이 어디서 울리는지만 듣고 끊어'],gate:['전화 앱에서 ‘도현 새 번호’로 걸어 보자.','전화 열기','tel']},
+ dial:{ch:1,k:1,s:[{cap:'신호가 간다'},{w:2600},{fx:'near'},{cap:'벨소리가 들린다'},{w:2800},{fx:'near'},{cap:'거실이 아니다'},{w:3000},{fx:'near'},{cap:'침대 밑이다'},{w:3000},{fx:'breath'},{cap:'전화를 받았다. 숨소리가 두 번 들린다'},{w:2200},{cap:'휴대폰에서 한 번. 아래에서 한 번'},{w:5200},'안 자네'],c:[['(불을 켠다)','F0'],['(맨발로 뛰어나간다)','E0']]},
+ F0:{ch:1,s:[{w:1200},{cap:'침대 밑에는 아무도 없다'},{w:2800},{cap:'통화가 끊겼다'}],end:'F'},
+ F:{th:'n',s:[{w:3800},{p:'bed2'},{w:1800},'불 끄고 자','눈부셔'],end:'fin'},
+ E0:{ch:1,s:[{fx:'run'},{cap:'현관문을 열고 계단으로 뛰었다'},{w:2600},{cap:'통화가 아직 이어져 있다'},{w:2600},'신발은 신고 가지'],end:'E'},
+ E:{th:'u',s:[{t:13},{sep:1},'1층에 경찰 보이지','나도 택시 타고 거의 다 왔어','너 보인다',{w:3200},'경찰이 올라가 봤는데 아무도 없대',{w:2200},'근데 네 침대 밑에','이불이 깔려 있대'],end:'fin'}});
+/* 답을 안 고르고 있으면 오는 재촉 */
+const NAG={a:['읽은 거 다 보여'],b:['거실이냐고'],b1:['왜 답이 없어'],b2:['지금도 흔들어'],c:['보고 있잖아. 답해'],c3:['시간 없어'],
+ e:['왜 안 열어',['문 잠갔네','handle'],['안에 있는 거 알아','knock']],g:[['빨리','knock'],['문 잠갔네','handle']],u1:['누구랑 문자해',['들려','knock']],x1:['전화하는 소리 안 들리는데'],
+ q:['안 자는 거 알아','폰 뒤집어 놔도 보여'],q2:['불빛 아직 있네'],r2:['왜 말이 없어'],r3:['누구냐고'],s:['아직 안 자네','나도 잠이 안 와']};
+function arm(){clearTimeout(Q);const k=S.node,l=NAG[k],i=S.ng[k]||0;if(!l||i>=l.length)return;Q=setTimeout(()=>{if(S.node!==k||S.phase!=='chat'||S.live)return arm();const x=l[i];S.ng[k]=i+1;if(Array.isArray(x)){FX[x[1]]();S.ng[k]=i+1}push(S.night===2?'n':'d',{x:Array.isArray(x)?x[0]:x});render(true);arm()},i?16000:21000)}
+const PILE2=[[70,'야 나 도현이. 방금 네 문자 봤어'],[72,'거실 춥지 않냐는 게 무슨 말이야'],[75,0,2],[78,'나 아직 새 폰 안 샀어'],[79,0,3],[81,'월요일에 산다고 했잖아'],[82,0,3],[88,'비번 누구한테 알려 준 거 아니지'],[89,0,4],[93,'@ 제발 받아'],[94,0,4],[101,'거기 간 거 나 아니야'],[102,0,5],[107,0,6],[110,'나 지금 우리 집이야'],[112,'소리 내지 말고 이것만 읽어']];
+const HIST=[[-29,'나 도현. 새 번호 저장해'],[-28,'오 새 폰 샀네',1],[-27,'어제 일 때문에 걱정돼서. 오늘 너네 집에서 자 줄게'],[-26,'고마워 ㅠㅠ 나 먼저 잘 수도 있어',1],[-25,'비번 뭐였지'],[-24,'0309',1],[-8,'도착. 너 자는 것 같아서 거실에서 잘게']];
+const pile=()=>S.night===2?PILE2:S.seenOn?[...PILE,[133,'화면 켜졌네'],[133,'여기서 다 보여']]:PILE;
+const miss=()=>S.night===2?27:23,TS=()=>S.night===2?['u','n']:['d','u'],MAIN=()=>TS()[0];
+const END={A:['고마워','다음 날 아침, 잃어버렸다던 도현의 휴대폰이 우리 집 식탁 위에 놓여 있었다. 배터리는 100%였다. 사진첩 마지막 사진은 자고 있는 내 얼굴이었다.','cam1'],B:['커튼','그 사진은 복도가 비어 있다는 말을 들은 뒤에 도착했다. 커튼은 내가 5분 전에 쳤다.','win3'],C:['공유 캘린더','내일 새벽 2시에 새 일정이 생겼다. ‘문 열어 줄 것’. 도현님이 추가함.','cam2'],D:['망본 사람','경찰이 잡은 사람은 3층에 올라간 적이 없다고 했다. 현관 카메라를 켰다. 연결할 수 없다고 나왔다.','win2'],E:['침대 밑','과자 봉지 네 개, 보조 배터리, 잃어버린 줄 알았던 내 양말. 하루 이틀 잔 자리가 아니라고 했다.','bed1'],F:['눈부셔','장롱 문이 손가락 하나만큼 열려 있었다. 자기 전에 분명히 닫은 문이었다.','bed2']};
+const ALL=Object.keys(END),cnt=()=>`여섯 결말 중 ${ALL.filter(k=>seen[k]).length}개를 봤어요.`;
+const PIC={win1:['촬영 시각','어제 오전 2:03'],win2:['촬영 시각','어제 오전 2:04'],win3:['촬영 시각','오늘 오전 2:41'],bed1:['촬영 시각','어제 오전 3:12'],bed2:['촬영 시각','방금']};
+const EVS=()=>{const n2=S.night===2,o={[iso(day(0))]:n2?['문 열어 줄 것','오전 2:00','도현님이 추가함 · 공유 캘린더']:['문 열어주지 말 것','오전 2:00','도현님이 어젯밤 11:58에 추가함 · 공유 캘린더'],[iso(day(-1))]:n2?['문 열어주지 말 것','오전 2:00','도현님이 추가함 · 공유 캘린더']:['도현이랑 저녁','오후 7:00',''],[iso(move())]:['이사','오전 9:00','엄마가 도와주러 오심'],[iso(day(3))]:['관리비','','자동이체'],[iso(day(-9))]:['치과','오후 4:30','']};if(S.ending==='C')o[iso(day(1))]=['문 열어 줄 것','오전 2:00','도현님이 방금 추가함 · 공유 캘린더'];return o};
 
 /* ---------- 진행 ---------- */
-const at=()=>N[S.node],nth=n=>n.th||'d',NM={d:'도현',u:'010-7*2*-2217'};
+const at=()=>N[S.node],nth=n=>n.th||'d',nm=t=>t==='d'?'도현':t==='n'?'도현 새 번호':S.night===2?'도현 엄마 폰':'010-7*2*-2217',avt=t=>t==='u'?S.night===2?'엄마':'?':'도현';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function go(n){S.node=n;S.i=0;run()}
 function push(th,o){S.typing='';S.log.push({th,at:S.min,...o});if(o.me||o.sep)return;const vis=S.app==='msg'&&S.th===th&&S.phase!=='call';if(!vis){S.un[th]++;banner(th,o.p?'사진을 보냈습니다.':o.x);FX.buzz(260)}FX.tick()}
-function run(){clearTimeout(T);const n=at();if(!n)return;S.typing='';
- if(S.i>=n.s.length){if(n.k&&!S.check)S.check=JSON.stringify(S);if(n.end)T=setTimeout(()=>finish(n.end),n.end==='fin'?5200:1200);render();return}
- const x=n.s[S.i],str=typeof x==='string',txt=str?x:x.u||x.d,to=x.u?'u':x.d?'d':nth(n);
+function run(){clearTimeout(T);clearTimeout(Q);const n=at();if(!n)return;S.typing='';
+ if(S.i>=n.s.length){if(n.k&&!S.check)S.check=JSON.stringify(S);if(!n.ch&&!n.end)arm();if(n.end)T=setTimeout(()=>finish(n.end),n.end==='fin'?5200:1200);render();return}
+ const x=n.s[S.i],str=typeof x==='string',txt=str?x:x.u||x.n||x.d,to=x.u?'u':x.n?'n':x.d?'d':nth(n);
  let ms=x.w||(txt&&typeof txt==='string'?650+txt.length*62:x.p?1700:x.cap?1300:x.sep?1200:250);
  const type=!n.ch&&txt&&typeof txt==='string'||x.p;
  if(type){T=setTimeout(()=>{S.typing=to;render();T=setTimeout(step,ms)},420)}else{render();T=setTimeout(step,ms)}
@@ -146,59 +184,60 @@ function run(){clearTimeout(T);const n=at();if(!n)return;S.typing='';
 function finish(e){
  if(e==='ring'){S.phase='ring';S.check=JSON.stringify({...S,check:null});ring();render()}
  else if(e==='fin'||e==='A'){if(e==='A')S.path='A';S.ending=S.path;seen[S.path]=1;try{localStorage.setItem(KEY+'-end',JSON.stringify(seen))}catch{}S.phase='end';S.node=null;$('#banner').innerHTML='';FX.low();render()}
- else{S.path=e;S.phase='chat';S.app='msg';S.th='u';go(e)}}
+ else{S.path=e;S.phase='chat';S.app='msg';S.th=nth(N[e]);go(e)}}
 function ring(){clearTimeout(T);if(S.phase!=='ring')return;FX.ring();FX.echo();FX.buzz(900);T=setTimeout(ring,2600)}
-function burst(){clearTimeout(T);S.phase='burst';render(true);if(S.pile>=PILE.length){S.phase='pile';ambient(true);render();return}
- T=setTimeout(()=>{S.pile++;FX.buzz(PILE[S.pile-1][2]?300:170);burst()},S.pile<1?2600:S.pile<4?1050:S.pile<8?560:S.pile<19?260:1150)}
-let bt=0;function banner(th,t){clearTimeout(bt);$('#banner').innerHTML=`<button class="n new" data-a="${th==='cal'?'open:cal':'th:'+th}"><i class="av ${th==='u'?'u':''}" style="font-style:normal">${th==='cal'?day(0).getDate():th==='u'?'?':'도현'}</i><div><strong>${th==='cal'?'캘린더':NM[th]}</strong><span>${esc(t)}</span></div><time>지금</time></button>`;bt=setTimeout(()=>$('#banner').innerHTML='',5000)}
-function liveOn(){clearTimeout(L);S.live=1;render();L=setTimeout(()=>{S.live=2;FX.low();render();L=setTimeout(()=>{S.live=3;tone(58,1.4,.45,0,'sawtooth',160,38);hiss(.5,1500,.7,.3);try{navigator.vibrate?.(120)}catch{}render();L=setTimeout(()=>{if(S.node==='u1'||S.node==='g'||S.node==='e'){S.log=S.log.slice();S.th='d';go('h')}},3200)},5200)},2600)}
+function burst(){clearTimeout(T);S.phase='burst';render(true);if(S.pile>=pile().length){S.phase='pile';ambient(true);render();if(S.night===1&&!S.seenOn)T=setTimeout(()=>{S.seenOn=true;S.pile+=1;FX.buzz(350);render(true);T=setTimeout(()=>{S.pile+=1;FX.buzz(500);render(true)},2600)},4200);return}
+ T=setTimeout(()=>{S.pile++;const p=pile()[S.pile-1];FX.buzz(p[2]?320:170);if(p[2]>2)FX.tick();burst()},S.pile<1?2800:S.pile<3?1200:S.pile<6?600:S.pile<pile().length-4?190:S.pile<pile().length-2?900:1700)}
+let bt=0;function banner(th,t){clearTimeout(bt);$('#banner').innerHTML=`<button class="n new" data-a="${th==='cal'?'open:cal':'th:'+th}"><i class="av ${th==='u'?'u':''}" style="font-style:normal">${th==='cal'?day(0).getDate():avt(th)}</i><div><strong>${th==='cal'?'캘린더':nm(th)}</strong><span>${esc(t)}</span></div><time>지금</time></button>`;bt=setTimeout(()=>$('#banner').innerHTML='',5000)}
+function liveOn(){clearTimeout(L);S.live=1;render();L=setTimeout(()=>{S.live=2;FX.low();render();L=setTimeout(()=>{S.live=3;tone(58,1.4,.45,0,'sawtooth',160,38);hiss(.5,1500,.7,.3);try{navigator.vibrate?.(120)}catch{}render();L=setTimeout(()=>{S.live=4;FX.handle();render();L=setTimeout(()=>{if(S.node==='u1'){S.th='d';go('h')}},2600)},3000)},5200)},2600)}
 function resume(){if(S.phase==='burst')burst();else if(S.phase==='ring'){ring();render()}else{if(S.app==='cam'&&S.live){S.live=0}render();if(S.node)run()}}
 
 /* ---------- 화면 ---------- */
 const I={msg:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',tel:'<path d="M6 3l4 1 1 5-3 2a14 14 0 0 0 5 5l2-3 5 1 1 4c-1 3-4 3-7 2A20 20 0 0 1 4 10C3 7 3 4 6 3z"/>',pic:'<path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/><circle cx="16" cy="9" r="1.5"/>',memo:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>',cam:'<path d="M3 7h12v10H3zM15 11l6-3v8l-6-3z"/>',log:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 const head=(t,b='open:home',r='')=>`<header><button data-a="${b}" aria-label="뒤로">‹</button><h2>${t}</h2>${r}</header>`;
-const img=(k,a)=>`<img src="img/${k}.jpg" alt="${a||''}">`,ALT={win1:'밤에 찍은 건물. 불 켜진 창문에 손을 든 사람의 그림자',win2:'같은 창문. 불은 켜져 있고 사람은 없다',win3:'같은 창문에 커튼이 쳐져 있다'};
+const img=(k,a)=>`<img src="img/${k}.jpg" alt="${a||''}">`,ALT={win1:'밤에 찍은 건물. 불 켜진 창문에 손을 든 사람의 그림자',win2:'같은 창문. 불은 켜져 있고 사람은 없다',win3:'같은 창문에 커튼이 쳐져 있다',bed1:'어두운 방 침대에 누가 이불을 덮고 자고 있다. 방문 쪽에서 찍었다',bed2:'자고 있는 사람의 뒤통수를 바로 위에서 찍은 사진'};
 const V={
- start:()=>`<div class="wall"></div><form class="fill"><div><h1 style="font-size:40px;line-height:1.1;font-weight:700">부재중 23통</h1><p style="margin-top:12px">새벽 2시 13분. 자다 깨서 휴대폰을 켰다. 캘린더에 내가 적지 않은 일정이 하나 있다.</p></div><div class="stack"><label for="nm" class="dim">이야기 속 이름 (성 빼고)</label><input id="nm" maxlength="8" autocomplete="off" placeholder="민서" value="${esc(S.name)}"><button class="main">휴대폰 켜기</button><p class="dim">공포 이야기예요. 갑자기 소리와 진동이 나고, 낯선 사람이 집 앞에 있는 장면이 나와요. 전부 지어낸 이야기이고 실제 전화나 문자는 가지 않아요. 이어폰을 끼면 더 잘 들려요.</p></div></form>`,
- home:()=>{const n=S.un.d+S.un.u;return `<div class="wall"></div><div class="fill"><div style="text-align:center"><p class="t" id="big">${hm(S.min)}</p><p>${kd(day(0))}</p></div><div class="apps">${[['cal','캘린더','#f1f2f4',S.phase==='idle'?1:0],['msg','메시지','#2f9e58',n],['tel','전화','#2b7de0',S.had&&!S.ending?23:0],['pic','사진','#8a5bd0'],['memo','메모','#c98a1b'],['cam','현관 카메라','#33475b'],['log','기록','#3a3d44']].map(([k,t,c,b])=>`<button class="app" data-a="open:${k}"><i style="background:${c};color:#111">${k==='cal'?day(0).getDate():ic(k)}</i>${t}${b?`<b>${b}</b>`:''}</button>`).join('')}</div></div>`},
+ start:()=>`<div class="wall"></div><form class="fill"><div><h1 style="font-size:40px;line-height:1.1;font-weight:700">부재중 23통</h1><p style="margin-top:12px">새벽 2시 13분. 자다 깨서 휴대폰을 켰다. 캘린더에 내가 적지 않은 일정이 하나 있다.</p></div><div class="stack"><label for="nm" class="dim">이야기 속 이름 (성 빼고)</label><input id="nm" maxlength="8" autocomplete="off" placeholder="민서" value="${esc(S.name)}"><button class="main">휴대폰 켜기</button>${seen.C?'<button type="button" class="sub" data-a="night2">둘째 날 밤부터</button>':''}<p class="dim">공포 이야기예요. 갑자기 소리와 진동이 나고, 낯선 사람이 집 앞이나 집 안에 있는 장면이 나와요. 전부 지어낸 이야기이고 실제 전화나 문자는 가지 않아요. 이어폰을 끼면 더 잘 들려요.</p></div></form>`,
+ home:()=>{const n=S.un.d+S.un.u+S.un.n;return `<div class="wall"></div><div class="fill"><div style="text-align:center"><p class="t" id="big">${hm(S.min)}</p><p>${kd(day(0))}</p></div><div class="apps">${[['cal','캘린더','#f1f2f4',S.phase==='idle'?1:0],['msg','메시지','#2f9e58',n],['tel','전화','#2b7de0',S.had&&!S.ending?miss():0],['pic','사진','#8a5bd0'],['memo','메모','#c98a1b'],['cam','현관 카메라','#33475b'],['log','기록','#3a3d44']].map(([k,t,c,b])=>`<button class="app" data-a="open:${k}"><i style="background:${c};color:#111">${k==='cal'?day(0).getDate():ic(k)}</i>${t}${b?`<b>${b}</b>`:''}</button>`).join('')}</div></div>`},
  cal:()=>{const E=EVS(),f=new Date(S.y,S.m-1,1).getDay(),n=new Date(S.y,S.m,0).getDate(),e=E[`${S.y}-${S.m}-${S.d}`];
   return head('캘린더')+`<div class="body"><div style="display:flex;align-items:center;justify-content:space-between"><button data-a="mon:-1" aria-label="이전 달" style="width:44px;font-size:26px">‹</button><p style="font-size:21px;font-weight:600">${S.y}년 ${S.m}월</p><button data-a="mon:1" aria-label="다음 달" style="width:44px;font-size:26px">›</button></div><div class="grid">${[...'일월화수목금토'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(f)}${Array.from({length:n},(_,i)=>{const d=i+1,k=`${S.y}-${S.m}-${d}`;return `<button class="day ${E[k]?'ev':''} ${k===iso(day(0))?'on':''} ${d===S.d?'sel':''}" data-a="day:${d}">${d}</button>`}).join('')}</div>${S.d?e?`<button class="row" data-a="event"><div><strong>${e[0]}</strong><span class="dim">${e[1]}</span><span class="dim">${e[2]}</span></div></button>`:'<p class="dim" style="padding:16px 4px">일정 없음</p>':`<p class="dim" style="padding:16px 4px">${S.phase==='idle'?'오늘 일정 1개. 날짜를 누르면 보여요.':'날짜를 누르면 일정이 보여요.'}</p>`}</div>`},
  msg:()=>{if(!S.had)return head('메시지')+'<div class="body"><p class="dim">새 메시지가 없습니다.</p></div>';
-  const has=S.log.some(l=>l.th==='u');
-  if(!S.th)return head('메시지')+`<div class="body">${(has?['u','d']:['d']).map(t=>{const l=S.log.filter(x=>x.th===t&&!x.sep).pop();return `<button class="row" data-a="th:${t}"><i class="av ${t==='u'?'u':''}" style="font-style:normal">${t==='u'?'?':'도현'}</i><div><strong>${NM[t]}</strong><span class="dim">${l?l.p?'사진':esc(l.x):'이거 보면 소리 내지 말고 답장만 해'}</span></div>${S.un[t]?`<b class="cnt">${S.un[t]}</b>`:''}</button>`}).join('')}</div>`;
-  const n=at(),t=S.th,done=n&&S.i>=n.s.length&&!n.ch&&!n.end,cs=done?(n.c||[]).map((c,i)=>[c,i]).filter(([c])=>(c[2]||nth(n))===t):[];
+  const has=S.night===2||S.log.some(l=>l.th==='u');
+  if(!S.th)return head('메시지')+`<div class="body">${(S.night===2?['n','u']:has?['u','d']:['d']).map(t=>{const l=S.log.filter(x=>x.th===t&&!x.sep).pop();return `<button class="row" data-a="th:${t}"><i class="av ${t==='u'?'u':''}" style="font-style:normal">${avt(t)}</i><div><strong>${nm(t)}</strong><span class="dim">${l?l.p?'사진':esc(l.x):t==='n'?HIST[6][1]:pile().at(-1)[1]}</span></div>${S.un[t]?`<b class="cnt">${S.un[t]}</b>`:''}</button>`}).join('')}</div>`;
+  const n=at(),t=S.th,done=n&&S.i>=n.s.length&&!n.ch&&!n.end,cs=done?(n.c||[]).map((c,i)=>[c,i]).filter(([c])=>(c[2]||nth(n))===t&&(!c[3]||S[c[3]])):[];
   let r=cs.map(([c,i])=>`<button data-a="say:${i}">${c[0]}</button>`).join('');
-  if(done&&n.gate&&t==='u')r=`<p class="dim">${n.gate}</p><button data-a="open:cam">현관 카메라 열기</button>`;
+  if(done&&n.gate&&t==='u')r=`<p class="dim">${n.gate[0]}</p><button data-a="open:${n.gate[2]}">${n.gate[1]}</button>`;
   if(!r)r=`<p class="box">${S.phase==='end'?'답장할 수 없습니다':'메시지 입력'}</p>`;
-  const old=t==='d'?PILE.map(p=>p[1]?`<div class="l"><div class="m">${esc(fill(p[1]))}</div><time>${hm(p[0])}</time></div>`:`<div class="sep miss">부재중 전화${p[2]>1?` ${p[2]}통`:''} · ${hm(p[0])}</div>`).join(''):'<div class="sep">연락처에 없는 번호입니다</div>';
+  const old=t==='n'?HIST.map(h=>`<div class="l${h[2]?' me':''}"><div class="m">${h[1]}</div><time>${hm(h[0])}</time></div>`).join('')+'<div class="sep">오늘</div>':t===MAIN()?pile().map(p=>p[1]?`<div class="l"><div class="m">${esc(fill(p[1]))}</div><time>${hm(p[0])}</time></div>`:`<div class="sep miss">부재중 전화${p[2]>1?` ${p[2]}통`:''} · ${hm(p[0])}</div>`).join(''):'<div class="sep">연락처에 없는 번호입니다</div>';
   const g=S.log.filter(l=>l.th===t);
-  return head(NM[t],'list',S.un[t==='d'?'u':'d']?`<b class="cnt">${S.un[t==='d'?'u':'d']}</b>`:'')+`<div class="body" id="sc"><div class="msgs">${old}${g.map((l,i)=>{const c=i===g.length-1?' new':'';return l.sep?`<div class="sep">${hm(l.at)}</div>`:`<div class="l${l.me?' me':''}${c}">${l.p?`<div class="m pic">${img(l.p,ALT[l.p])}</div>`:`<div class="m">${esc(l.x)}</div>`}<time>${l.me&&g.slice(i).some(x=>!x.me)?'읽음<br>':''}${hm(l.at)}</time></div>`}).join('')}${S.typing===t?'<div class="l"><div class="m dots" aria-label="입력 중"><i></i><i></i><i></i></div></div>':''}</div></div><div class="reply">${r}</div>`},
- tel:()=>head('최근 통화')+`<div class="body">${S.had?PILE.filter(p=>p[2]).reverse().map(p=>`<div class="row"><div><strong style="color:#ff8a8d">도현${p[2]>1?` (${p[2]})`:''}</strong><span class="dim">부재중 · ${hm(p[0])}</span></div></div>`).join('')+`<p class="dim" style="padding:14px 4px">발신 기록 없음. 나는 오늘 도현에게 전화한 적이 없다.</p><button class="main" data-a="dial">도현에게 전화 걸기</button><p id="dial" style="padding:12px 4px" role="status"></p>`:'<p class="dim">최근 통화가 없습니다.</p>'}</div>`,
- pic:()=>{const g=['win1','win2','win3'].filter(k=>S.log.some(l=>l.p===k));return S.pic?head('사진','pic:')+`<div class="body" style="padding:0">${`<img src="img/${S.pic}.jpg" alt="${ALT[S.pic]}" style="width:100%">`}<div style="padding:16px"><p class="dim">${PIC[S.pic][0]}</p><p style="font-size:19px;font-weight:600">${S.pic==='win3'?'오늘 오전 '+hm((S.log.find(l=>l.p==='win3')||{at:161}).at-1).replace(/^0/,''):PIC[S.pic][1]}</p><p class="dim">보낸 사람: 도현</p></div></div>`:head('사진')+`<div class="body" style="padding:3px">${g.length?`<div class="pics">${g.map(k=>`<button data-a="pic:${k}" aria-label="${ALT[k]}">${img(k)}</button>`).join('')}</div>`:'<p class="dim" style="padding:14px">받은 사진이 없습니다.</p>'}</div>`},
- memo:()=>S.note?head(S.note==='pw'?'비번 모음':'어제','note:')+`<div class="body"><p>${S.note==='pw'?'와이파이: 공유기 밑에 붙어 있음<br><br>현관 카메라: 이사 온 날 네 자리<br><br>적어 두지 말라고 엄마가 그랬는데':'도현이 폰 잃어버림. 저녁 먹고 나와서 없어진 걸 알았다고 함.<br><br>잠금 안 걸어 놨대. 바보.<br><br>내일 점심에 같이 신고하러 가기'}</p></div>`:head('메모')+`<div class="body"><button class="row" data-a="note:y"><div><strong>어제</strong><span class="dim">${kd(day(-1))} 오후 11:40</span></div></button><button class="row" data-a="note:pw"><div><strong>비번 모음</strong><span class="dim">${kd(move())}</span></div></button></div>`,
- cam:()=>{const ready=['u1','h'].includes(S.node)||S.phase==='end'||S.path;
+  const ot=TS().find(x=>x!==t);return head(nm(t),'list',S.un[ot]?`<b class="cnt">${S.un[ot]}</b>`:'')+`<div class="body" id="sc"><div class="msgs">${old}${g.map((l,i)=>{const c=i===g.length-1?' new':'';return l.sep?`<div class="sep">${hm(l.at)}</div>`:`<div class="l${l.me?' me':''}${c}">${l.p?`<button class="m pic" data-a="view:${l.p}" aria-label="사진 크게 보기">${img(l.p,ALT[l.p])}</button>`:`<div class="m">${esc(l.x)}</div>`}<time>${l.me&&g.slice(i).some(x=>!x.me)?'읽음<br>':''}${hm(l.at)}</time></div>`}).join('')}${S.typing===t?'<div class="l"><div class="m dots" aria-label="입력 중"><i></i><i></i><i></i></div></div>':''}</div></div><div class="reply">${r}</div>`},
+ tel:()=>head('최근 통화')+`<div class="body">${S.had?(S.night===2?'<button class="row" data-a="dialn"><i class="av" style="font-style:normal">도현</i><div><strong>도현 새 번호</strong><span class="dim">눌러서 전화 걸기</span></div></button>':'')+pile().filter(p=>p[2]).reverse().map(p=>`<div class="row"><div><strong style="color:#ff8a8d">${nm(MAIN())}${p[2]>1?` (${p[2]})`:''}</strong><span class="dim">부재중 · ${hm(p[0])}</span></div></div>`).join('')+`${S.night===2?'':'<p class="dim" style="padding:14px 4px">발신 기록 없음. 나는 오늘 도현에게 전화한 적이 없다.</p><button class="main" data-a="dial">도현에게 전화 걸기</button>'}<p id="dial" style="padding:12px 4px" role="status"></p>`:'<p class="dim">최근 통화가 없습니다.</p>'}</div>`,
+ pic:()=>{const g=['win1','win2','win3','bed1','bed2'].filter(k=>S.log.some(l=>l.p===k));return S.pic?head('사진','back',`<button data-a="info" style="width:64px;font-size:16px;font-weight:600">정보</button>`)+`<div class="body" style="padding:0;display:flex;flex-direction:column"><button class="zoom${S.zoom?' in':''}" data-a="zoom" aria-label="${S.zoom?'원래 크기로':'확대'}"><img src="img/${S.pic}.jpg" alt="${ALT[S.pic]}"></button><p class="dim" style="padding:12px 16px">${S.zoom?'밀어서 둘러보고, 누르면 원래대로 돌아가요.':'누르면 확대돼요.'}</p><div ${S.info?'':'hidden'} style="padding:0 16px 16px"><p class="dim">${PIC[S.pic][0]}</p><p style="font-size:19px;font-weight:600">${S.pic==='win3'?'오늘 오전 '+hm((S.log.find(l=>l.p==='win3')||{at:161}).at-1).replace(/^0/,''):PIC[S.pic][1]}</p><p class="dim">보낸 사람: ${S.pic==='bed2'?'도현 새 번호':'도현'}</p></div></div>`:head('사진')+`<div class="body" style="padding:3px">${g.length?`<div class="pics">${g.map(k=>`<button data-a="pic:${k}" aria-label="${ALT[k]}">${img(k)}</button>`).join('')}</div>`:'<p class="dim" style="padding:14px">받은 사진이 없습니다.</p>'}</div>`},
+ memo:()=>S.note?head(S.note==='pw'?'비번 모음':'어제','note:')+`<div class="body"><p>${S.note==='pw'?'와이파이: 공유기 밑에 붙어 있음<br><br>현관 카메라: 이사 온 날 네 자리<br><br>적어 두지 말라고 엄마가 그랬는데':S.night===2?'도현이가 오늘 자고 간다고 함. 다행.<br><br>거실에 이불 꺼내 놓음.<br><br>경찰이 현관 비번 바꾸라고 했는데 내일 하자':'도현이 폰 잃어버림. 저녁 먹고 나와서 없어진 걸 알았다고 함.<br><br>잠금 안 걸어 놨대. 바보.<br><br>내일 점심에 같이 신고하러 가기'}</p></div>`:head('메모')+`<div class="body"><button class="row" data-a="note:y"><div><strong>어제</strong><span class="dim">${kd(day(-1))} 오후 11:40</span></div></button><button class="row" data-a="note:pw"><div><strong>비번 모음</strong><span class="dim">${kd(move())}</span></div></button></div>`,
+ cam:()=>{const n2=S.night===2,ready=n2||['u1','h'].includes(S.node)||S.phase==='end'||S.path;
   if(!S.cam)return head('현관 카메라')+`<div class="body"><p style="text-align:center;padding-top:10px">비밀번호를 입력하세요</p><p class="pin" aria-label="${S.pin.length}자리 입력됨">${'●'.repeat(S.pin.length)+'○'.repeat(4-S.pin.length)}</p><p class="dim" style="text-align:center;min-height:42px" role="status">${S.miss>=2?`캘린더 ${move().getFullYear()}년 3월에 이사한 날이 있다. 3월 2일이면 0302.`:S.miss?'비밀번호가 맞지 않습니다. 메모에 적어 둔 것 같다.':''}</p><div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'←'].map(k=>k===''?'<i></i>':`<button data-a="pin:${k}" ${k==='←'?'aria-label="지우기"':''}>${k}</button>`).join('')}</div></div>`;
-  const R=[[89,'cam1'],[107,'cam2'],[125,'cam3']],r=S.rec&&R[S.rec-1],d=day(0),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const f=!ready?'<div class="wait">연결이 불안정합니다</div>':S.live===1?'<div class="wait">연결 중…</div>':S.live===2?img('cam4','문 앞에 고개를 기울인 사람이 휴대폰을 들고 서 있다'):S.live===3?img('cam5','렌즈 바로 앞에 사람의 머리가 있다. 눈 두 개가 빛난다'):r?img(r[1],['빈 복도','복도 끝에 사람이 서 있다','사람이 우리 집 쪽으로 가까워져 있다'][S.rec-1]):S.phase==='end'||S.path?img('cam1','빈 복도'):'<div class="wait">아래에서 영상을 고르세요</div>';
-  return head('현관 카메라')+`<div class="feed">${f}${ready&&(S.live>1||r)?`<p>${stamp} ${r&&!S.live?hm(r[0]):hm(S.min)}</p>${S.live?'<em>● 실시간</em>':''}`:''}</div><div class="body">${ready?`${S.node==='u1'&&!S.live?'<button class="main" data-a="live">실시간 보기</button>':''}<p class="dim" style="padding-top:14px">움직임 감지 · 오늘</p>${R.map(([m],i)=>`<button class="row" data-a="rec:${i+1}"><div><strong>${hm(m)}</strong><span class="dim">${['11초','4분 52초','8분 10초'][i]}</span></div></button>`).join('')}`:'<p class="dim">잠시 후 다시 시도하세요.</p>'}</div>`},
- log:()=>head('기록')+`<div class="body"><p>세 결말 중 ${Object.keys(seen).length}개를 봤어요.</p>${['A','B','C'].map(k=>`<div class="row"><div><strong>${seen[k]?END[k][0]:'아직 못 본 결말'}</strong>${seen[k]?`<span class="dim">${END[k][1]}</span>`:''}</div></div>`).join('')}<div class="stack" style="margin-top:20px">${S.check&&S.phase==='end'?'<button class="main" data-a="rewind">마지막 갈림길로 돌아가기</button>':''}<button class="sub" data-a="mute">소리 ${sound?'끄기':'켜기'}</button><button class="sub" data-a="reset">처음부터 다시</button></div></div>`};
+  const R=n2?[[-9,'cam3']]:[[89,'cam1'],[107,'cam2'],[125,'cam3']],r=S.rec&&R[S.rec-1],d=day(0),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const f=!ready?'<div class="wait">연결이 불안정합니다</div>':S.live===1?'<div class="wait">연결 중…</div>':S.live===2?img('cam4','문 앞에 고개를 기울인 사람이 휴대폰을 들고 서 있다'):S.live===3?img('cam5','렌즈 바로 앞에 사람의 머리가 있다. 눈 두 개가 빛난다'):S.live===4?'<div class="wait">렌즈가 가려졌습니다</div>':r?img(r[1],n2?'사람이 고개를 기울인 채 우리 집 쪽에 서 있다':['빈 복도','복도 끝에 사람이 서 있다','사람이 우리 집 쪽으로 가까워져 있다'][S.rec-1]):n2||S.phase==='end'||S.path?img('cam1','빈 복도'):'<div class="wait">아래에서 영상을 고르세요</div>';
+  return head('현관 카메라')+`<div class="feed">${f}${ready&&(S.live>1||r)?`<p>${stamp} ${r&&!S.live?hm(r[0]):hm(S.min)}</p>${S.live?'<em>● 실시간</em>':''}`:''}</div><div class="body">${ready?`${S.node==='u1'&&!S.live?'<button class="main" data-a="live">실시간 보기</button>':''}<p class="dim" style="padding-top:14px">움직임 감지 · ${n2?'어젯밤':'오늘'}</p>${R.map(([m],i)=>`<button class="row" data-a="rec:${i+1}"><div><strong>${hm(m)}</strong><span class="dim">${n2?'14분 20초. 이후 나간 기록 없음':['11초','4분 52초','8분 10초'][i]}</span></div></button>`).join('')}`:'<p class="dim">잠시 후 다시 시도하세요.</p>'}</div>`},
+ log:()=>head('기록')+`<div class="body"><p>${cnt()}</p>${!seen.D?'<p class="dim">힌트: 받은 사진을 눌러서 자세히 보자.</p>':''}${ALL.map(k=>`<div class="row"><div><strong>${seen[k]?END[k][0]:'아직 못 본 결말'}</strong>${seen[k]?`<span class="dim">${END[k][1]}</span>`:''}</div></div>`).join('')}<div class="stack" style="margin-top:20px">${S.check&&S.phase==='end'?'<button class="main" data-a="rewind">마지막 갈림길로 돌아가기</button>':''}${seen.C?'<button class="sub" data-a="night2">둘째 날 밤 시작하기</button>':'<p class="dim">둘째 날 밤은 ‘내일 또 올게’라는 말을 들으면 열려요.</p>'}<button class="sub" data-a="mute">소리 ${sound?'끄기':'켜기'}</button><button class="sub" data-a="reset">처음부터 다시</button></div></div>`};
 const O={
- burst:()=>{const l=PILE.slice(0,S.pile).reverse();return `<div class="over lock"><div style="text-align:center"><p class="t">${hm(S.min)}</p><p>${kd(day(0))}</p></div><div class="pile ${S.phase==='burst'&&!calm&&S.pile?'shake':''}">${l.map((p,i)=>`<button class="n ${p[2]?'c':''} ${i?'':'new'}" data-a="read"><i class="av" style="font-style:normal">도현</i><div><strong>도현</strong><span>${p[1]?esc(fill(p[1])):`부재중 전화${p[2]>1?` ${p[2]}통`:''}`}</span></div><time>${hm(p[0])}</time></button>`).join('')}</div>${S.phase==='pile'?'<button class="main" style="margin-top:12px" data-a="read">도현 · 부재중 23통, 메시지 12개</button>':''}</div>`},
+ burst:()=>{const l=pile().slice(0,S.pile).reverse(),who=S.night===2?'도현 엄마 폰':'도현',av=S.night===2?'엄마':'도현';return `<div class="over lock"><div style="text-align:center"><p class="t">${hm(S.min)}</p><p>${kd(day(0))}</p></div><div class="pile ${S.phase==='burst'&&!calm&&S.pile?'shake':''}">${l.map((p,i)=>`<button class="n ${p[2]?'c':''} ${i?'':'new'}" data-a="read"><i class="av" style="font-style:normal">${av}</i><div><strong>${who}</strong><span>${p[1]?esc(fill(p[1])):`부재중 전화${p[2]>1?` ${p[2]}통`:''}`}</span></div><time>${hm(p[0])}</time></button>`).join('')}</div>${S.phase==='pile'?`<button class="main" style="margin-top:12px" data-a="read">${who} · 부재중 ${miss()}통, 메시지 ${pile().filter(p=>p[1]).length}개</button>`:''}</div>`},
  ring:()=>`<div class="over call"><div><p style="font-size:38px;font-weight:600">도현</p><p class="dim" style="margin-top:8px">휴대전화</p></div><p class="dim" style="font-size:16px">같은 벨소리가 현관문 밖에서도 들린다.</p><div class="two"><div><button data-a="deny" style="background:var(--red)" aria-label="거절"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)">${I.tel}</svg></button>거절</div><div><button data-a="pick" style="background:#2f9e58" aria-label="받기"><svg viewBox="0 0 24 24">${I.tel}</svg></button>받기</div></div></div>`,
- call:()=>{const n=at(),ok=n&&S.i>=n.s.length&&n.c;return `<div class="over call"><div><p style="font-size:30px;font-weight:600">도현</p><p class="dim">통화 중</p></div><div class="cap">${S.call.slice(-6).map((l,i,a)=>`<p class="${l.me?'me':l.c?'c':''}${i===a.length-1?' new':''}">${esc(l.x)}</p>`).join('')}</div><div class="stack" style="min-height:116px;align-content:end">${ok?n.c.map((c,i)=>`<button class="sub" data-a="say:${i}">${c[0]}</button>`).join(''):''}</div></div>`},
- end:()=>S.sealed?'':`<div class="over black"><div style="flex:1;min-height:0">${`<img src="img/${END[S.ending][2]}.jpg" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.75">`}</div><div class="stack" style="padding:24px 22px 26px"><h1 style="font-size:32px;line-height:1.1">${END[S.ending][0]}</h1><p>${END[S.ending][1]}</p><p class="dim">세 결말 중 ${Object.keys(seen).length}개를 봤어요. 지어낸 이야기입니다.</p><button class="main" data-a="rewind">마지막 갈림길로 돌아가기</button><button class="sub" data-a="seal">휴대폰 더 둘러보기</button></div></div>`};
+ call:()=>{const n=at(),ok=n&&S.i>=n.s.length&&n.c;return `<div class="over call"><div><p style="font-size:30px;font-weight:600">${S.night===2?'도현 새 번호':'도현'}</p><p class="dim">통화 중</p></div><div class="cap">${S.call.slice(-6).map((l,i,a)=>`<p class="${l.me?'me':l.c?'c':''}${i===a.length-1?' new':''}">${esc(l.x)}</p>`).join('')}</div><div class="stack" style="min-height:116px;align-content:end">${ok?n.c.map((c,i)=>`<button class="sub" data-a="say:${i}">${c[0]}</button>`).join(''):''}</div></div>`},
+ end:()=>S.sealed?'':`<div class="over black"><div style="flex:1;min-height:0">${`<img src="img/${END[S.ending][2]}.jpg" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.75">`}</div><div class="stack" style="padding:24px 22px 26px"><h1 style="font-size:32px;line-height:1.1">${END[S.ending][0]}</h1><p>${END[S.ending][1]}</p><p class="dim">${cnt()} 지어낸 이야기입니다.</p>${S.check?'<button class="main" data-a="rewind">마지막 갈림길로 돌아가기</button>':''}${S.ending==='C'?'<button class="sub" data-a="night2">다음 날 밤으로</button>':''}<button class="sub" data-a="seal">휴대폰 더 둘러보기</button></div></div>`};
 O.pile=O.burst;
 let ek='';
 function render(anim){
- const b=$('.body'),top=b?b.scrollTop:0,k=[S.app,S.pic,S.note,S.th].join(),same=view.dataset.k===k,near=b&&b.id==='sc'?b.scrollHeight-b.scrollTop-b.clientHeight<140:true;
+ const b=$('.body'),top=b?b.scrollTop:0,k=[S.app,S.pic,S.note,S.th].join(),zz=$('.zoom'),zp=zz&&[zz.scrollLeft,zz.scrollTop],same=view.dataset.k===k,near=b&&b.id==='sc'?b.scrollHeight-b.scrollTop-b.clientHeight<140:true;
  if(S.app==='msg'&&S.th&&!O[S.phase])S.un[S.th]=0;
  if(S.phase==='end'&&!S.sealed&&ek===S.ending+k)return;ek=S.phase==='end'&&!S.sealed?S.ending+k:'';
  tickbar();view.innerHTML=V[S.app]()+(O[S.phase]?O[S.phase]():'');view.dataset.k=k;
  if(anim!==true)view.querySelectorAll('.new').forEach(e=>e.classList.remove('new'));
+ if(zp&&same&&$('.zoom'))[$('.zoom').scrollLeft,$('.zoom').scrollTop]=zp;
  const n=$('.body');if(n){if(n.id==='sc'&&(near||!same))n.scrollTop=n.scrollHeight;else if(same)n.scrollTop=top}
  if(S.app!=='start')save()}
-function tickbar(){$('#clock').textContent=hm(S.min);const p=Math.max(1,11-Math.floor((S.min-133)/4));$('#bp').textContent=p+'%';$('#bat i').style.width=Math.max(8,p)+'%';const g=$('#big');if(g)g.textContent=hm(S.min)}
+function tickbar(){$('#clock').textContent=hm(S.min);const p=Math.max(1,11-Math.floor((S.min-(S.night===2?112:133))/4));$('#bp').textContent=p+'%';$('#bat i').style.width=Math.max(8,p)+'%';const g=$('#big');if(g)g.textContent=hm(S.min)}
 setInterval(()=>{if(S.app!=='start'&&S.phase!=='end'){S.min++;tickbar()}},60000);
 
 const A={
@@ -206,22 +245,24 @@ const A={
  list(){S.th=null;render()},th(t){clearTimeout(L);S.live=0;S.app='msg';S.th=t;$('#banner').innerHTML='';render()},
  mon(d){const c=day(0),b=c.getFullYear()*12+c.getMonth();let m=S.y*12+S.m-1+ +d;m=Math.max(b-14,Math.min(b+3,m));S.y=Math.floor(m/12);S.m=m%12+1;S.d=0;render()},
  day(d){S.d=+d;render()},event(){if(S.phase==='idle'&&`${S.y}-${S.m}-${S.d}`===iso(day(0)))burst()},
- read(){if(S.phase!=='pile')return;S.phase='chat';S.had=true;S.app='msg';S.th='d';go('a')},
- say(i){const n=at();if(!n||S.i<n.s.length||!n.c)return;const c=n.c[i];if(!c)return;if(n.ch)S.call.push({me:1,x:c[0]});else push(c[2]||nth(n),{me:1,x:c[0]});if(c[1]==='u1')S.th='u';go(c[1])},
- pic(k){S.pic=k||null;render()},note(k){S.note=k||null;render()},
+ read(){if(S.phase!=='pile')return;S.phase='chat';S.had=true;S.app='msg';S.th=MAIN();go(S.night===2?'p':'a')},
+ say(i){const n=at();if(!n||S.i<n.s.length||!n.c)return;const c=n.c[i];if(!c)return;if(c[1]==='x1'&&!S.check)S.check=JSON.stringify(S);if(n.ch)S.call.push({me:1,x:c[0]});else push(c[2]||nth(n),{me:1,x:c[0]});go(c[1])},
+ pic(k){S.pic=k||null;S.zoom=S.info=false;S.from=null;render()},view(k){S.from=S.th;S.app='pic';S.pic=k;S.zoom=S.info=false;render()},back(){const t=S.from;S.pic=S.from=null;if(t){S.app='msg';S.th=t}render()},info(){S.info=!S.info;if(S.pic==='win1'||S.pic==='win2')S.meta=true;render()},zoom(){S.zoom=!S.zoom;render();const z=$('.zoom');if(S.zoom){z.scrollLeft=z.scrollWidth*.42;z.scrollTop=z.scrollHeight*.28}},
+ dialn(){if(S.node!=='s'||S.i<at().s.length){$('#dial').textContent=S.phase==='end'?'없는 번호입니다.':'지금 걸면 깬 걸 들킨다.';return}clearTimeout(Q);S.phase='call';S.call=[];go('dial')},
+ night2(){clearTimeout(T);clearTimeout(L);clearTimeout(Q);ambient(false);const n=S.name||'민서',c=S.cam;S=fresh();Object.assign(S,{name:n,cam:c,night:2,min:112,app:'home'});ek='';$('#banner').innerHTML='';render()},note(k){S.note=k||null;render()},
  pin(k){if(k==='←')S.pin=S.pin.slice(0,-1);else if(S.pin.length<4)S.pin+=k;if(S.pin.length===4){if(S.pin==='0309')S.cam=true;else{S.miss++;FX.buzz(200)}S.pin=''}render()},
  rec(i){clearTimeout(L);S.live=0;S.rec=+i;render()},live(){if(S.node!=='u1'||S.i<at().s.length)return;S.rec=0;liveOn()},
  dial(){$('#dial').textContent='신호가 간다. 현관 쪽에서 희미하게 벨소리가 들린다. 바로 끊었다.';FX.echo()},
  pick(){clearTimeout(T);S.phase='call';S.call=[];go('call')},deny(){clearTimeout(T);S.path='C';S.phase='call';S.call=[{c:1,x:'거절했다. 문밖의 벨소리도 같이 멈췄다'}];go('C0')},
- rewind(){clearTimeout(T);clearTimeout(L);const c=S.check;if(!c)return;S={...JSON.parse(c)};S.live=0;if(S.phase==='ring'){S.check=c;ring();render()}else{S.app='msg';S.th='d';render();run()}},
+ rewind(){clearTimeout(T);clearTimeout(Q);clearTimeout(L);const c=S.check;if(!c)return;S={...JSON.parse(c)};S.live=0;if(S.phase==='ring'){S.check=c;ring();render()}else{S.check=null;if(S.phase!=='call'){S.app='msg';S.th=MAIN()}render();run()}},
  seal(){S.sealed=true;S.app='home';ek='';ambient(false);render()},
  mute(){sound=!sound;if(!sound)ambient(false);render()},
- reset(){clearTimeout(T);clearTimeout(L);ambient(false);const n=S.name;S=fresh();S.name=n;try{localStorage.removeItem(KEY)}catch{}render()}};
+ reset(){clearTimeout(T);clearTimeout(Q);clearTimeout(L);ambient(false);const n=S.name;S=fresh();S.name=n;try{localStorage.removeItem(KEY)}catch{}render()}};
 $('#phone').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;audio();const s=b.dataset.a,i=s.indexOf(':');i<0?A[s]():A[s.slice(0,i)](s.slice(i+1))});
 view.addEventListener('submit',e=>{e.preventDefault();audio();S.name=$('#nm').value.trim()||'민서';S.app='home';render()});
 view.addEventListener('input',e=>{if(e.target.id==='nm')S.name=e.target.value});
-for(const k of['win1','win2','win3','cam1','cam2','cam3','cam4','cam5'])new Image().src=`img/${k}.jpg`;
-function boot(d){let o=d&&d.v===2&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.app in V)S={...fresh(),...o};resume()}
+for(const k of['win1','win2','win3','cam1','cam2','cam3','cam4','cam5','bed1','bed2'])new Image().src=`img/${k}.jpg`;
+function boot(d){let o=d&&d.v===2&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.app in V)S={...fresh(),...o,un:{d:0,u:0,n:0,...o.un}};resume()}
 window.claude?.hot?.snapshot?.(()=>({v:2,S}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
