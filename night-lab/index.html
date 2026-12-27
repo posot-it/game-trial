@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>야간 접수</title>
+<meta property="og:title" content="야간 접수">
+<meta property="og:description" content="밤 11시. 벽에 난 투입구로 시료가 들어온다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://posot-it.github.io/game-trial/night-lab/">
+<meta property="og:image" content="https://posot-it.github.io/game-trial/night-lab/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="밤에 혼자 근무하는 수질 분석실 공포 게임. 벽의 투입구로 들어온 시료를 pH 시험지, 질산은, 불꽃 반응, 뷰렛 시약으로 검사하고 기준표와 맞춰 판정한다. 시료가 점점 이상해지고 네 가지 결말이 있다. 초록빛 타일 벽과 철제 투입구 그림. Chemistry lab night shift horror puzzle game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e1411;--card:#1b2520;--line:#33423a;--ink:#eaf0ea;--dim:#9db0a4;--paper:#ece8d9;--pen:#1c2a4a;--red:#c8372d}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#070a08;color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#g{position:relative;height:100dvh;max-width:480px;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#scene{position:relative;flex:none;height:min(105.5vw,506px,58dvh);overflow:hidden;background:#070a08}
+#world{position:absolute;left:50%;top:0;width:720px;height:760px;transform-origin:0 0;isolation:isolate}
+#world>img,#world>canvas{position:absolute;inset:0;width:720px;height:760px}
+#dark{opacity:0;transition:opacity .5s}#mir{position:absolute;left:234px;top:132px;width:252px;height:202px;opacity:0;transition:opacity 1.4s;mix-blend-mode:screen;isolation:isolate}
+#mir img{width:100%;height:100%;display:block}#mir i{position:absolute;inset:0;mix-blend-mode:multiply}
+.off #dark{opacity:1}.off #mir{opacity:1}
+.flick #lab{animation:fl 2.4s}@keyframes fl{0%,12%,18%,40%,46%,52%{opacity:1}14%,43%,49%{opacity:.25}}
+#time{position:absolute;left:14px;top:10px;font-weight:700;font-size:20px;text-shadow:0 1px 5px #000a;z-index:2}
+#menu{position:absolute;right:8px;top:4px;z-index:2;padding:0 10px;font-weight:500;text-shadow:0 1px 5px #000}
+#ui{flex:1;display:flex;flex-direction:column;padding:12px 14px 16px;gap:10px;min-height:0}
+#say{flex:1;font-size:18px;min-height:48px;display:flex;align-items:center;overflow:auto}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.tools button{background:var(--card);border-radius:10px;padding:7px 2px;font-size:14px;line-height:1.25;min-height:54px}
+.tools button[data-done]{box-shadow:inset 0 0 0 1px #6d8a7a}.tools small{display:block;font-size:13px;color:var(--dim)}
+.docs{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:7px}.docs button{border:1px solid var(--line);border-radius:10px;font-size:14px;min-height:48px}
+.docs .go{background:var(--paper);color:#16201b;font-weight:700;border:0}
+button:disabled{opacity:.4;cursor:default}
+#sheet{position:absolute;inset:0;z-index:5;background:#040605cc;display:flex;flex-direction:column;justify-content:flex-end}#sheet:empty{display:none}
+.pp{background:var(--paper);color:#1a221d;padding:20px 18px 22px;max-height:92%;overflow:auto;animation:in .25s ease-out;border-radius:4px 4px 0 0}@keyframes in{from{transform:translateY(40px);opacity:0}}
+.pp h2{font-size:22px;line-height:1.2;margin-bottom:12px}
+.pp dl{display:grid;grid-template-columns:86px minmax(0,1fr);margin:0;border-top:2px solid #1a221d}
+.pp dt,.pp dd{margin:0;padding:9px 6px;border-bottom:1px solid #b9b5a4;display:flex;align-items:center}.pp dt{font-size:14px;color:#56604f}
+.pp dd,.pen{font:27px/1.15 "Nanum Pen Script","IBM Plex Sans KR",cursive;color:var(--pen)}
+.stamp{color:var(--red);border:3px solid var(--red);display:inline-block;padding:2px 12px;font-weight:700;font-size:22px;transform:rotate(-7deg);margin:12px 0 0 6px}
+.pp table{width:100%;border-collapse:collapse;font-size:13px}.pp th,.pp td{padding:9px 3px;border-bottom:1px solid #b9b5a4;text-align:left;font-weight:400}.pp th{color:#56604f}.pp td:first-child{font-weight:700}
+.pp .ok{width:100%;background:#1a221d;color:var(--paper);border-radius:10px;margin-top:16px;font-weight:700;min-height:50px}
+.pp .alt{width:100%;border:1px solid #1a221d;border-radius:10px;margin-top:9px;min-height:48px;padding:0 14px}
+.pp input{width:100%;height:54px;border:0;border-bottom:2px solid var(--pen);background:none;font:28px "Nanum Pen Script",cursive;color:var(--pen);user-select:text;-webkit-user-select:text;margin-top:6px;border-radius:0}
+.note{color:#56604f;font-size:14px;margin-top:12px}
+.full{position:absolute;inset:0;z-index:8;background:#070a08;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 20px 28px;gap:14px}.full>img{position:absolute;inset:0 0 auto;width:100%;height:62%;object-fit:cover;object-position:50% 20%;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}.full>*{position:relative}
+.full h1{font-size:44px;line-height:1.08;font-weight:700}.full .ok{background:var(--paper);color:#16201b;border-radius:10px;font-weight:700;min-height:52px}.full .alt{border:1px solid #51665b;border-radius:10px;min-height:48px}
+.full input{height:52px;border-radius:10px;border:1px solid #51665b;background:var(--card);padding:0 14px;font-size:17px;width:100%;user-select:text;-webkit-user-select:text}.dim{color:var(--dim);font-size:14px}
+</style></head><body>
+<div id="g">
+<div id="scene"><div id="world"><img id="lab" src="img/lab.jpg" alt="초록빛 타일 벽에 유리창이 달린 철제 투입구가 있고, 앞에 실험대가 있다"><img id="dark" src="img/dark.jpg" alt=""><div id="mir"><img src="img/r1.jpg" alt=""><i></i></div><canvas id="cv" width="720" height="760"></canvas></div><span id="time">23:10</span><button id="menu" data-a="menu">메뉴</button></div>
+<div id="ui"><p id="say" role="status"></p>
+<div class="tools"><button data-a="test:ph">pH<small>시험지</small></button><button data-a="test:ag">질산은<small>앙금</small></button><button data-a="test:fl">불꽃<small>반응</small></button><button data-a="test:bi">뷰렛<small>단백질</small></button></div>
+<div class="docs"><button data-a="form">의뢰서</button><button data-a="ref">기준표</button><button data-a="log">일지</button><button class="go" data-a="judge">판정하기</button></div></div>
+<div id="sheet"></div><div id="cover"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),KEY='night-lab-v1',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const REF=[['수돗물','7','조금 흐림','변화 없음','하늘색'],['증류수','7','맑음','변화 없음','하늘색'],['소금물','7','흰 앙금','노랑','하늘색'],['시멘트 침출수','12','갈색 앙금','주황빛 빨강','하늘색'],['구리 배관수','5','조금 흐림','초록','하늘색'],['사람 체액','7','흰 앙금','노랑','보라색']];
+const PH={5:['#e0a030','주황빛 노랑, 5쯤이다'],7:['#7da63a','풀빛, 7쯤이다'],12:['#283b86','진한 파랑, 12쯤이다']};
+const AG={haze:'아주 옅게 흐려졌다.',white:'하얀 앙금이 생겨 가라앉는다.',brown:'갈색 앙금이 생겼다.'},FL={none:['#5aa0ff','불꽃색이 그대로다.'],yellow:['#ffb52a','불꽃이 진한 노란색이 됐다.'],red:['#ff5a28','불꽃이 주황빛 빨간색이 됐다.'],green:['#3fe08a','불꽃이 초록색이 됐다.']};
+const D=[
+{t:'23:10',where:'3층 탕비실 정수기',note:'벽지까지 젖음',ans:0,ph:7,ag:'haze',fl:'none',bi:0,m:'r1',in:'투입구 안쪽에서 첫 시료가 들어왔다. 의뢰서부터 읽자.',out:'판정서를 투입구에 넣었다. 안쪽에서 누가 바로 집어 갔다.'},
+{t:'23:52',where:'2층 휴게실 가습기',note:'안개처럼 뿌옇게 나옴',ans:2,ph:7,ag:'white',fl:'yellow',bi:0,m:'r1',in:'두 번째 시료. 병이 조금 미지근하다.',out:'문이 닫히기 전에 안쪽에서 물 떨어지는 소리가 났다. 오늘 근무자는 나 혼자라고 들었다.'},
+{t:'00:46',where:'지하 2층 복도 벽',note:'에폭시로 메운 자국 있음',ans:3,ph:12,ag:'brown',fl:'red',bi:0,m:'r2',in:'병 바깥에 회색 가루가 묻어 있다.',out:'관리실에 지하 2층이 어디냐고 물었다. 십 년 전에 막아서 내려가는 문이 없다고 한다.'},
+{t:'01:38',where:'지하 2층 벽, 더 안쪽',note:'있던 자리에 도로 둘 것',ans:5,ph:7,ag:'white',fl:'yellow',bi:1,m:'r3',in:'투입구 유리 안쪽에 손자국이 찍혀 있다.',out:'판정서를 넣자 안쪽에서 유리를 두드렸다. 세 번. 고맙다는 뜻 같았다.'},
+{t:'02:41',where:'접수대 위 컵',note:'어제보다 따뜻함',ans:4,ph:5,ag:'haze',fl:'green',bi:0,m:'r4',in:'접수대 위 컵이면 내 컵이다. 돌아보니 컵이 없다.',out:'컵이 제자리에 돌아와 있다. 아까 두 모금 마셨다.'},
+{t:'03:41',where:'본인',note:'',ans:-1,m:'r5',in:'빈 병이 들어왔다. 의뢰서 글씨가 내 글씨다.'}];
+const VOID={ph:'시험지가 젖지 않는다. 병은 비어 있다.',ag:'시약을 떨어뜨렸다. 바닥에 닿는 소리가 나지 않는다.',fl:'불을 붙였다. 유리에 아무도 비치지 않는다. 나도.',bi:'빈 병인데 보라색이 천천히 차오른다.'};
+const END={wall:['세로쓰기','관리인이 망치를 들고 내려왔다. 벽은 세 겹이었고, 안에 있던 사람은 살아 있었다. 그런데 자기는 의뢰서를 쓴 적이 없다고 했다. 글씨는 전부 벽 바깥쪽에서 쓴 것이었다.'],ok:['접수 완료','새벽 4시, 투입구 문이 안쪽에서 열렸다. 다음 날 밤, 새로 온 담당자에게 첫 시료가 도착했다. 의뢰인 칸에는 내 이름이 적혀 있었다.'],trash:['폐기','싱크대에 부었다. 빈 병인데 한참 동안 쏟아졌다. 퇴근길에 3층 탕비실에서 누가 물 따르는 소리가 났다.'],again:['재검','세 번째 판정서가 돌아왔다. ‘직접 가져가겠음’. 투입구는 사람이 드나들 만한 크기였다. 왜 그걸 이제 알았을까.']};
+const fresh=()=>({on:false,name:'',i:0,r:{},w:0,ends:[],hist:[],back:false,tip:0,say:'',end:null,read:false});
+let S=fresh(),seen={},snd=true,busy=false,fx=null,raf=0;
+try{seen=JSON.parse(localStorage.getItem(KEY+'-end'))||{}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+/* 소리 */
+let ac,mast,hum;
+function A0(){if(!snd)return null;try{if(!ac){ac=new AudioContext();mast=ac.createGain();mast.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}catch{return null}}
+function nz(len,f,q,v,t=0,type='lowpass',atk=.02){const a=A0();if(!a)return;const b=a.createBuffer(1,a.sampleRate*len,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),l=a.createBiquadFilter(),g=a.createGain(),n=a.currentTime+t;s.buffer=b;l.type=type;l.frequency.value=f;l.Q.value=q;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+atk);g.gain.linearRampToValueAtTime(0,n+len);s.connect(l).connect(g).connect(mast);s.start(n)}
+function tn(f,len,v,t=0,type='sine',end=0){const a=A0();if(!a)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(end)o.frequency.exponentialRampToValueAtTime(end,n+len);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.006);g.gain.linearRampToValueAtTime(0,n+len);o.connect(g).connect(mast);o.start(n);o.stop(n+len+.02)}
+const X={drop(t=0){tn(900,.09,.13,t,'sine',1700)},click(){nz(.03,3000,2,.3,0,'bandpass');tn(210,.05,.15,.01)},hatch(){nz(.6,420,2,.35,0,'bandpass',.2);tn(95,.22,.4,.55,'triangle',55);nz(.12,900,1,.3,.55)},paper(){nz(.25,4200,.7,.12,0,'highpass',.08)},knock(n=3){for(let i=0;i<n;i++){tn(150,.13,.45,i*.42,'sine',70);nz(.05,1300,2,.22,i*.42,'bandpass')}},fire(){nz(4.6,700,.6,.12,0,'bandpass',.3)},low(){tn(48,3,.35,0,'sine',33)},breath(){[0,2.1].forEach(t=>{nz(1,950,.9,.13,t,'bandpass',.6);nz(1.1,520,.9,.17,t+1,'bandpass',.3)})},stamp(){tn(110,.1,.5,0,'sine',50);nz(.05,800,1,.3)}};
+function humOn(on){const a=on?A0():ac;if(!a)return;if(on&&!hum){const o=a.createOscillator(),l=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.value=120;l.type='bandpass';l.frequency.value=480;l.Q.value=3;g.gain.value=.035;o.connect(l).connect(g).connect(mast);o.start();hum=o}else if(!on&&hum){hum.stop();hum=null}}
+
+/* 실험대 그림 */
+const cv=$('#cv'),c=cv.getContext('2d'),ez=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+function glass(x,y,w,h,lv,col,al,sed,sc,cloudy,r=12){
+ const p=new Path2D();p.moveTo(x-w/2,y-h);p.lineTo(x-w/2,y-r);p.quadraticCurveTo(x-w/2,y,x-w/2+r,y);p.lineTo(x+w/2-r,y);p.quadraticCurveTo(x+w/2,y,x+w/2,y-r);p.lineTo(x+w/2,y-h);
+ c.save();c.globalAlpha*=.35;c.fillStyle='#050806';c.beginPath();c.ellipse(x+w*.12,y+1,w*.66,w*.1+3,0,0,7);c.fill();c.restore();
+ c.save();c.clip(p);c.fillStyle='rgba(225,240,232,.1)';c.fillRect(x-w,y-h,w*2,h);
+ if(lv){const top=y-h*lv;c.fillStyle=rgba(col,al);c.fillRect(x-w,top,w*2,h);const e=Math.max(2,w*.045);if(cloudy){c.fillStyle=`rgba(236,240,236,${cloudy})`;c.fillRect(x-w,top,w*2,h)}
+  if(sed){const sh=h*.17*sed,gg=c.createLinearGradient(0,y-sh*2.2,0,y);gg.addColorStop(0,rgba(sc,0));gg.addColorStop(.55,rgba(sc,.75));gg.addColorStop(1,rgba(sc,.98));c.fillStyle=gg;c.fillRect(x-w,y-sh*2.2,w*2,sh*2.2)}
+  c.fillStyle='rgba(255,255,255,.34)';c.beginPath();c.ellipse(x,top,w/2,e,0,0,7);c.fill();c.fillStyle=rgba(col,Math.min(1,al+.12));c.beginPath();c.ellipse(x,top+1,w/2-2,e-1,0,0,7);c.fill()}
+ const g=c.createLinearGradient(x-w/2,0,x+w/2,0);[[0,.5],[.08,.1],[.17,.5],[.24,.06],[.8,0],[.92,.22],[1,.45]].forEach(([o,a])=>g.addColorStop(o,`rgba(255,255,255,${a})`));c.fillStyle=g;c.fillRect(x-w,y-h,w*2,h);c.restore();
+ c.strokeStyle='rgba(235,248,240,.62)';c.lineWidth=2;c.stroke(p);c.beginPath();c.ellipse(x,y-h,w/2+1,Math.max(3,w*.055),0,0,7);c.stroke()}
+function draw(){
+ c.clearRect(0,0,720,760);if(!S.on)return;const s=D[S.i],now=performance.now(),q=fx?(now-fx.t)/fx.d:1,k=fx&&fx.k,R=S.r,V=S.i===5,off=$('#scene').classList.contains('off');
+ const T=n=>k===n?Math.min(1,q):R[n]?1:0;
+ // 유리 안쪽 손자국
+ if(S.i>2&&!off){const hand=(x,y,z,f)=>{c.save();c.translate(x,y);c.scale(z*f,z);c.filter='blur(2.2px)';c.fillStyle='rgba(206,224,214,.42)';c.beginPath();c.ellipse(0,0,17,20,0,0,7);c.fill();[[-19,-9,-.95,17],[-12,-34,-.18,20],[-1,-39,0,22],[10,-35,.16,20],[19,-24,.36,16]].forEach(([a,b,r,l])=>{c.save();c.translate(a,b);c.rotate(r);c.beginPath();c.ellipse(0,0,4.8,l*.72,0,0,7);c.fill();c.restore()});c.restore()};hand(408,268,1.1,1);if(S.i>3)hand(312,274,1.1,-1);if(S.i>4){c.save();c.filter='blur(3px)';const g=c.createRadialGradient(360,205,3,360,205,46);g.addColorStop(0,'rgba(215,230,222,.6)');g.addColorStop(1,'rgba(215,230,222,0)');c.fillStyle=g;c.fillRect(280,140,160,130);c.restore()}}
+ c.globalAlpha=off?.34:1;
+ // 시험관 꽂이
+ const br=off?.5:1;c.fillStyle='#5d4a33';c.fillRect(52,648,154,17);c.fillStyle='#7a6345';c.fillRect(52,641,154,8);
+ const ag=T('ag'),bi=T('bi');
+ glass(92,652,30,112,ag?.52:0,V?'#dfe8e2':'#dce9e4',.3,ag&&!V&&s.ag!=='haze'?ez(ag*1.5-.5):0,s.ag==='brown'?'#5b3518':'#f4f5f2',ag&&!V?(s.ag==='haze'?.16:s.ag==='white'?.55:.2)*ez(ag*2-.5):0,14);
+ const pur=V||s.bi;glass(162,652,30,112,bi?(V?.1+.5*ez(bi):.52):0,pur&&bi>.35?'#8a4fc0':'#8fc9e6',.62*(bi?1:0),0,'#fff',0,14);
+ c.fillStyle='#3f3122';c.fillRect(48,664,162,13);c.fillStyle='#8a7152';c.fillRect(48,660,162,5);
+ // 비커
+ const inn=k==='in'?ez(q):1;c.save();c.globalAlpha*=inn;c.translate(0,(1-inn)*-70);glass(352,694,126,158,V?0:.56,s.fl==='green'?'#8fd0dc':'#d5e6df',s.fl==='green'?.36:.2,0,'#fff',s.fl==='red'?.12:0);
+ c.fillStyle='#e9e5d6';c.fillRect(324,640,57,27);c.fillStyle='#1c2a4a';c.font='22px "Nanum Pen Script",cursive';c.textAlign='center';c.fillText(V?'04:00':'시료 '+(S.i+1),352,661);c.restore();
+ // pH 시험지
+ const ph=T('ph');if(ph){const dip=k==='ph'?Math.sin(Math.min(1,q*1.5)*Math.PI):0,x=k==='ph'&&q<.67?352:252,y=k==='ph'&&q<.67?520+dip*70:674;c.save();c.translate(x,y);if(!(k==='ph'&&q<.67))c.rotate(1.35);c.fillStyle='#e8d77a';c.fillRect(-8,-42,16,84);if(!V){c.globalAlpha*=ez(ph*2.4-.7);c.fillStyle=PH[s.ph][0];c.fillRect(-8,8,16,34)}c.restore()}
+ if((k==='ag'||k==='bi')&&q<.4){const x=k==='ag'?92:162;c.fillStyle=k==='ag'?'#e7f1ec':'#5fb4dd';for(let i=0;i<3;i++){const p=(q*3.4+i*.4)%1.1;c.beginPath();c.ellipse(x,478+p*110,3.4,5,0,0,7);c.fill()}c.fillStyle='#39443e';c.fillRect(x-6,424,12,30);c.fillStyle='rgba(230,242,236,.6)';c.fillRect(x-3,454,6,24)}
+ // 버너
+ c.globalAlpha=off?.7:1;const bg=c.createLinearGradient(566,0,602,0);bg.addColorStop(0,'#30363a');bg.addColorStop(.35,'#b8c2bd');bg.addColorStop(1,'#3c4441');c.fillStyle='rgba(5,8,6,.35)';c.beginPath();c.ellipse(592,699,58,11,0,0,7);c.fill();c.fillStyle='#39413d';c.beginPath();c.ellipse(584,692,48,12,0,0,7);c.fill();c.fillStyle='#59645e';c.beginPath();c.ellipse(584,688,46,10,0,0,7);c.fill();c.fillStyle=bg;c.fillRect(571,594,26,94);c.fillRect(566,640,36,17);c.fillStyle='#1b201d';c.beginPath();c.ellipse(584,594,13,4,0,0,7);c.fill();
+ c.globalAlpha=1;
+ if(k==='fl'&&q>.06&&q<.95){const w=now/90,h=1+.05*Math.sin(w*1.7)+.04*Math.sin(w*2.9),mix=ez((q-.24)*7),col=V?'#5aa0ff':FL[s.fl][0],fl=(cl,a,ww,hh)=>{const g=c.createLinearGradient(0,594,0,594-hh);g.addColorStop(0,rgba('#4c8cff',a*.5));g.addColorStop(.35,rgba(cl,a));g.addColorStop(1,rgba(cl,0));c.fillStyle=g;c.beginPath();c.moveTo(584-ww*.6,594);c.bezierCurveTo(584-ww*1.5,594-hh*.35,584-ww*.45,594-hh*.7,584+3*Math.sin(w),594-hh);c.bezierCurveTo(584+ww*.45,594-hh*.7,584+ww*1.5,594-hh*.35,584+ww*.6,594);c.fill()};
+  c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(584,530,8,584,530,330);g.addColorStop(0,rgba(col,.10+.32*mix));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.fillRect(200,150,520,610);c.globalAlpha=1-mix*.8;fl('#5aa0ff',.8,17,128*h);c.globalAlpha=mix;fl(col,.95,21,168*h);c.globalAlpha=1;fl('#cfe4ff',.6,8,48*h);c.restore();
+  if(q>.16&&q<.86){c.strokeStyle='#aeb8b2';c.lineWidth=2.5;c.beginPath();c.moveTo(716,566);c.lineTo(598,548);c.stroke();c.beginPath();c.arc(592,547,6,0,7);c.strokeStyle=mix>.4?'#fff3d8':'#aeb8b2';c.stroke()}}}
+function loop(){draw();if(fx&&performance.now()-fx.t<fx.d)raf=requestAnimationFrame(loop);else if(fx){const f=fx;fx=null;draw();f.end&&f.end()}}
+function play(k,d,end){cancelAnimationFrame(raf);fx={k,d:calm&&k!=='fl'?200:d,t:performance.now(),end};loop()}
+function fit(){const r=$('#scene').getBoundingClientRect(),z=Math.max(r.width/720,r.height/760);$('#world').style.transform=`scale(${z}) translate(-360px,${Math.min(0,(r.height/z-760))}px)`}
+new ResizeObserver(fit).observe($('#scene'));
+
+/* 진행 */
+function tell(t){S.say=t;$('#say').textContent=t;save()}
+function ui(){const s=D[S.i],n=Object.keys(S.r).length;$('#time').textContent=s.t;document.querySelectorAll('.tools button').forEach(b=>{b.disabled=busy||!S.read;b.toggleAttribute('data-done',!!S.r[b.dataset.a.slice(5)])});document.querySelectorAll('.docs button').forEach(b=>b.disabled=busy);const j=$('.go');j.disabled=busy||(S.i<5?n<2:!S.read);j.textContent=S.i<5&&n<2?`검사 ${n}/2`:S.i===5?'처리하기':'판정하기';$('#say').textContent=S.say;$('#lab').style.filter=S.i===5?'brightness(.62) saturate(.7)':S.i===4?'brightness(.84)':''}
+function arrive(i){S.i=i;S.r={};S.back=false;S.read=false;busy=true;S.say=D[i].in;X.hatch();ui();save();if(i>1){$('#scene').classList.remove('flick');void $('#scene').offsetWidth;$('#scene').classList.add('flick')}play('in',1100,()=>{busy=false;ui()})}
+function test(k){if(busy||!S.read)return;busy=true;X.click();const s=D[S.i],V=S.i===5;S.say=k==='fl'?'불을 끄고 버너를 켰다. 유리는 보지 말자.':'';
+ const done=t=>{busy=false;S.r[k]=1;tell(t);ui();draw()};ui();
+ if(k==='ph'){X.drop(.5);play(k,2300,()=>done(V?VOID.ph:'시험지 색은 '+PH[s.ph][1]+'.'))}
+ if(k==='ag'){[.1,.45,.8].forEach(X.drop);play(k,3000,()=>done(V?VOID.ag:AG[s.ag]))}
+ if(k==='bi'){[.1,.45,.8].forEach(X.drop);if(s.bi||V)setTimeout(X.low,1100);play(k,V?4600:3000,()=>{done(V?VOID.bi:s.bi?'보라색으로 변했다. 단백질이 들어 있다.':'하늘색 그대로다. 단백질은 없다.');if(S.i===3)setTimeout(()=>X.knock(1),700)})}
+ if(k==='fl'){const m=$('#mir');m.querySelector('img').src=`img/${s.m}.jpg`;m.querySelector('i').style.background=V?'#5aa0ff':FL[s.fl][0];$('#scene').classList.add('off');X.click();humOn(false);X.fire();if(S.i>1)setTimeout(X.low,1500);if(S.i>3)setTimeout(X.breath,1300);if(S.i===2||S.i===3)setTimeout(()=>X.knock(2),3300);
+  play(k,5600,()=>{$('#scene').classList.remove('off');X.click();humOn(true);done(V?VOID.fl:FL[s.fl][1]+(S.i===2?' 유리에 내 뒤쪽이 비쳤던 것 같다.':S.i===3?' 뒤를 돌아봤다. 아무도 없다.':S.i===4?' 이번에는 돌아보지 않았다.':''))})}}
+function judge(a){close();const s=D[S.i];X.stamp();
+ if(a!==s.ans){S.w++;if(S.w>=3)return end('again');S.back=true;S.r={};X.hatch();draw();tell(S.w===1?'판정서가 그대로 돌아왔다. 빨간 글씨로 ‘다시’라고 적혀 있다.':'또 돌아왔다. 종이가 젖어 있다. 한 번 더 틀리면 안 될 것 같다.');ui();return}
+ S.hist.push([s.t,s.where,s.note,REF[a][0]]);busy=true;ui();X.hatch();if(S.i===3)setTimeout(()=>X.knock(3),1500);tell(s.out);setTimeout(()=>{sheet(`<h2>${D[S.i].t}, 판정 완료</h2><p>${s.out}</p><span class="stamp">${REF[a][0]}</span><button class="ok" data-a="next">다음 시료 받기</button>`,true)},1700);save()}
+function end(k){S.end=k;seen[k]=1;try{localStorage.setItem(KEY+'-end',JSON.stringify(seen))}catch{}save();close();humOn(false);X.low();if(k==='again'||k==='ok')setTimeout(X.hatch,900);cover()}
+let locked=false;function sheet(h,lock){locked=!!lock;$('#sheet').innerHTML=`<div class="pp" role="dialog">${h}</div>`;X.paper()}
+function close(){locked=false;$('#sheet').innerHTML=''}
+function cover(){const C=$('#cover');if(S.on&&!S.end){C.innerHTML='';return}
+ const n=Object.keys(END).filter(k=>seen[k]).length;
+ C.innerHTML=S.end?`<div class="full"><img src="img/${S.end==='wall'?'lab':'dark'}.jpg" alt="" style="${S.end==='wall'?'':'filter:brightness(3.4)'}"><h1>${END[S.end][0]}</h1><p>${END[S.end][1]}</p><p class="dim">네 결말 중 ${n}개를 봤어요. 지어낸 이야기입니다.</p><button class="ok" data-a="last">마지막 시료로 돌아가기</button><button class="alt" data-a="new">처음부터 다시</button></div>`
+ :`<form class="full"><img src="img/lab.jpg" alt=""><h1>야간 접수</h1><p>수질분석센터, 밤 11시부터 새벽 4시까지 혼자 근무한다. 벽에 난 투입구로 시료가 들어오면 검사하고, 무엇인지 적어 돌려보낸다.</p><label for="nm" class="dim">담당자 이름</label><input id="nm" maxlength="8" autocomplete="off" placeholder="민서" value="${esc(S.name)}"><button class="ok">근무 시작</button><p class="dim">공포 이야기예요. 소리가 나고 화면이 어두워지며 형체가 비치는 장면이 있어요. ${n?`네 결말 중 ${n}개를 봤어요.`:'10분쯤 걸려요.'}</p></form>`}
+const F={
+ form(){const s=D[S.i];S.read=true;sheet(`<h2>시료 분석 의뢰서</h2><dl><dt>의뢰인</dt><dd>${S.i===5?esc(S.name):'야간 담당'}</dd><dt>채취 장소</dt><dd>${s.where}</dd><dt>채취 시각</dt><dd>${S.i===5?'04:00':s.t}</dd><dt>특이사항</dt><dd>${s.note||'&nbsp;'}</dd></dl>${S.back?'<span class="stamp">다시</span>':''}${S.i===5?'<p class="note">지금은 03:41이다. 04:00은 아직 오지 않았다.</p>':''}<button class="ok" data-a="close">검사하러 가기</button>`);if(S.say===s.in)S.say=S.i===0?'검사를 두 가지 이상 하고, 기준표와 맞춰 판정하자.':S.say;ui();save()},
+ ref(){sheet(`<h2>기준표</h2><table><thead><tr><th>시료</th><th>pH</th><th>질산은</th><th>불꽃</th><th>뷰렛</th></tr></thead><tbody>${REF.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">질산은은 염화 이온을 만나면 흰 앙금이 된다. 센 염기에서는 갈색 앙금이 생긴다. 뷰렛 시약은 단백질이 있으면 보라색이 된다.</p><p class="pen" style="margin-top:10px">불꽃 볼 때 유리 보지 말 것. 전임자</p><button class="ok" data-a="close">닫기</button>`)},
+ log(){const s=D[S.i];sheet(`<h2>근무 일지</h2>${S.hist.length||S.read?`<table><thead><tr><th style="width:52px">시각</th><th>특이사항</th><th style="width:84px">판정</th></tr></thead><tbody>${S.hist.map(h=>`<tr><td>${h[0]}</td><td class="pen">${h[2]}</td><td>${h[3]}</td></tr>`).join('')}${S.read?`<tr><td>${s.t}</td><td class="pen">${s.note}</td><td>검사 중</td></tr>`:''}</tbody></table>`:'<p>아직 적은 것이 없다.</p>'}<button class="ok" data-a="close">닫기</button>`)},
+ judge(){if(S.i<5)return sheet(`<h2>이 시료는 무엇인가</h2>${REF.map((r,i)=>`<button class="alt" data-a="ans:${i}" style="text-align:left">${r[0]}</button>`).join('')}<button class="ok" data-a="close">조금 더 볼게</button>`);
+  sheet(`<h2>마지막 시료</h2><p>병은 비어 있고 의뢰인은 나다.</p><button class="alt" data-a="end:ok">도장을 찍고 접수한다</button><button class="alt" data-a="end:trash">싱크대에 버린다</button><form style="margin-top:20px"><label for="rp">투입구에 넣을 회신을 쓴다</label><input id="rp" maxlength="20" autocomplete="off">${S.tip?`<p class="pen" style="margin-top:10px">${S.tip===1?'특이사항을 처음부터':'첫 글자만'}</p>`:''}<button class="ok">회신 넣기</button></form><button class="alt" data-a="close">조금 더 생각한다</button>`)},
+ ans(i){judge(+i)},end(k){if(S.i===5)end(k)},close(){close()},next(){close();arrive(S.i+1)},test,
+ menu(){sheet(`<h2>메뉴</h2><button class="alt" data-a="mute">소리 ${snd?'끄기':'켜기'}</button><button class="alt" data-a="new">처음부터 다시</button><button class="ok" data-a="close">닫기</button>`)},
+ mute(){snd=!snd;humOn(snd);F.menu()},
+ new(){const n=S.name;cancelAnimationFrame(raf);fx=null;busy=false;S=fresh();S.name=n;$('#scene').classList.remove('off');humOn(false);close();save();ui();cover();draw()},
+ last(){S.end=null;if(S.hist.length<5){S.w=1;S.r={};S.back=true;S.say='판정서가 책상 위에 돌아와 있다. 다시 검사하자.'}humOn(true);cover();ui();draw();save()}};
+$('#g').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){A0();const [a,x]=b.dataset.a.split(':');F[a](x)}else if(e.target.id==='sheet'&&!locked)close()});
+$('#g').addEventListener('submit',e=>{e.preventDefault();A0();if($('#nm')){S.name=$('#nm').value.trim()||'민서';S.on=true;cover();humOn(true);arrive(0);return}
+ const v=$('#rp').value.replace(/\s/g,'');if(!v)return;if(v.includes('벽')&&v.includes('안'))return end('wall');S.tip=Math.min(2,S.tip+1);X.hatch();save();tell('회신이 젖어서 돌아왔다. 밑에 한 줄이 더 적혀 있다.');F.judge()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!locked)close()});
+for(const k of['r2','r3','r4','r5'])new Image().src=`img/${k}.jpg`;
+document.fonts?.ready.then(()=>draw());
+function boot(d){let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o)S={...fresh(),...o};
+ fit();ui();cover();draw();if(S.on&&!S.end&&S.hist.length>S.i)arrive(S.i+1)}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script></body></html>
