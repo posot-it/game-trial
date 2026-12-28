@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>20초 먼저</title>
+<meta property="og:title" content="20초 먼저">
+<meta property="og:description" content="시청자들이 나보다 20초 먼저 본다. 방금 문이 열렸다고 한다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://posot-it.github.io/game-trial/live-20/">
+<meta property="og:image" content="https://posot-it.github.io/game-trial/live-20/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="혼자 켠 라이브 방송 화면 속 공포 게임. 시청자 댓글이 내 화면보다 20초 먼저 일어날 일을 알려 준다. 쏟아지는 댓글을 읽고 제한 시간 안에 숨을 곳과 행동을 고른다. 빈 의자가 있는 어두운 방 영상, 여섯 결말. Live stream horror game, chat predicts the future.">
+<style>
+:root{color-scheme:dark;--ink:#fff;--red:#e8303a;--card:#16181cdd}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}h1,p{margin:0}
+#g{position:relative;height:100dvh;max-width:480px;margin:auto;overflow:hidden;background:#000}
+.st{position:absolute;left:0;top:0;width:720px;height:1280px;transform-origin:0 0;overflow:hidden;background:#000}
+.cam{position:absolute;inset:0;animation:hand 9s ease-in-out infinite alternate}@keyframes hand{0%{transform:scale(1.02) translate(0,0)}35%{transform:scale(1.024) translate(-3px,2px)}70%{transform:scale(1.02) translate(3px,-2px)}100%{transform:scale(1.026) translate(1px,3px)}}
+.st img{position:absolute;left:0;top:0;width:720px;height:1280px}.st .leaf{left:478px;width:196px;height:742px;transform-origin:100% 50%;transition:transform 3.2s cubic-bezier(.3,0,.5,1)}
+.open .leaf{transform:scaleX(.13)}.lit{position:absolute;inset:0;transition:filter .12s}.dark .lit{filter:brightness(.4) saturate(.62)}
+.st .fig{opacity:0;transform-origin:576px 738px;transition:transform 3.4s ease-in-out,opacity .5s}
+.door .fig{opacity:1}.mid .fig{opacity:1;transform:translate(-190px,60px) scale(1.4)}.near .fig{opacity:1;transform:translate(-190px,330px) scale(3)}.robe .fig{opacity:1;transform:translate(-448px,46px) scale(1.24)}.behind .fig{opacity:.8;transform:translate(98px,0)}
+.st .seat{opacity:0;transition:opacity .9s}.sit .seat{opacity:1}.sit .seat{animation:br 4.6s ease-in-out infinite}@keyframes br{50%{transform:translateY(-3px) scale(1.004)}}
+.st .face{opacity:0}.boo .face{opacity:1;animation:boo .9s ease-out both;z-index:3}@keyframes boo{0%{transform:scale(.8)}100%{transform:scale(1.35)}}
+.st canvas{position:absolute;inset:0;width:720px;height:1280px;opacity:.09;mix-blend-mode:screen;z-index:4}.dark canvas{opacity:.085}.dark.door .fig,.dark.behind .fig{filter:brightness(2.3)}.dark .seat{filter:brightness(1.5)}
+.glitch .cam{animation:gl .3s steps(3) 2}@keyframes gl{33%{transform:translate(-22px,4px) skewX(3deg)}66%{transform:translate(18px,-6px)}}
+#shade{position:absolute;inset:0;background:linear-gradient(#0009,transparent 16%,transparent 42%,#000b 78%,#000e);pointer-events:none}#off{position:absolute;inset:0;background:#000;display:none;place-content:center;text-align:center;font-size:19px;padding-bottom:45vh}.offair #off{display:grid}
+#top{position:absolute;left:12px;right:8px;top:8px;display:flex;align-items:center;gap:8px;z-index:3}
+#live{background:var(--red);border-radius:5px;padding:2px 8px;font-weight:700;font-size:14px}.offair #live{background:#555}
+#view{background:#0008;border-radius:5px;padding:2px 9px;font-weight:600}#mute{margin-left:auto;padding:0 8px;text-shadow:0 1px 4px #000}
+#hud{position:absolute;left:12px;right:12px;top:54px;z-index:3;background:#000a;border-radius:8px;padding:8px 12px 10px;font-weight:600;display:none}#hud.on{display:block}#hud b{float:right;font-variant-numeric:tabular-nums;font-size:18px;line-height:1.1}#hud i{display:block;height:5px;margin-top:7px;background:var(--red);transform-origin:0 0;border-radius:3px}
+#bot{position:absolute;left:0;right:0;bottom:0;padding:0 12px 16px;display:flex;flex-direction:column;z-index:3;height:58%;justify-content:flex-end}
+#me{align-self:center;text-align:center;background:#000b;padding:5px 13px;border-radius:6px;font-size:17px;margin-bottom:8px}#me:empty,#don:empty,#pin:empty{display:none}
+#don{align-self:stretch;background:linear-gradient(90deg,#7a2bd0,#c02f86);border-radius:10px;padding:10px 14px;margin-bottom:8px;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}#don b{display:block;font-size:14px;opacity:.9}#don span{font-size:18px;font-weight:600}@keyframes pop{from{transform:scale(.8);opacity:0}}
+#chat{flex:0 1 250px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%);text-shadow:0 1px 3px #000}
+#chat p{flex:none}#chat b{font-weight:600;margin-right:6px}#chat .k{font-size:17px;font-weight:600}#chat .y{background:#fff;color:#111;border-radius:6px;padding:3px 9px;align-self:flex-start;text-shadow:none}
+#pin{background:var(--card);border-left:3px solid #ffd34d;border-radius:4px 8px 8px 4px;padding:7px 12px;margin-top:8px;font-size:17px;font-weight:600}#pin small{display:block;font-size:13px;font-weight:400;color:#ffd34d}
+#act{display:grid;gap:7px;margin-top:10px}#act:empty{display:none}#act button{background:#fff;color:#111;border-radius:12px;min-height:50px;padding:8px 14px;font-weight:600;font-size:16px;position:relative;overflow:hidden}#act.row{grid-template-columns:repeat(3,minmax(0,1fr))}#act button[aria-pressed=true]{background:var(--red);color:#fff}
+#act .bar{height:4px;background:#fff3;border-radius:2px;overflow:hidden;grid-column:1/-1}.bar i{display:block;height:100%;background:#fff;transform-origin:0 0}
+#cap{position:absolute;z-index:4;left:50%;top:104px;width:184px;height:327px;margin-left:-92px;border:4px solid #fff;overflow:hidden;box-shadow:0 10px 40px #000;transform:rotate(-2deg);display:none}#cap.on{display:block;animation:pop .3s}#cap .st{transform:scale(.2445)}
+.full{position:absolute;inset:0;z-index:8;background:#000d;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px 28px;gap:14px;animation:fd 1s}@keyframes fd{from{opacity:0}}.first{background:linear-gradient(transparent 20%,#000d 62%);animation:none}
+.full h1{font-size:44px;line-height:1.05;font-weight:800;letter-spacing:-.02em}.full p{font-size:17px}.full .dim{color:#b9bcc4;font-size:14px}.ok{background:#fff;color:#111;border-radius:12px;font-weight:700;min-height:54px}.alt{border:1px solid #666;border-radius:12px;min-height:48px}
+@media (prefers-reduced-motion:reduce){.cam,.seat,.boo .face,.glitch .cam,#don{animation:none!important}}
+</style></head><body>
+<div id="g">
+<div class="st" id="st"></div><div id="shade"></div><div id="off">방송이 종료되었습니다</div>
+<div id="top"><span id="live">LIVE</span><span id="view">3명</span><button id="mute" data-a="mute">소리 끄기</button></div>
+<div id="hud"><b>20</b><span></span><i></i></div><div id="cap"></div>
+<div id="bot"><div id="me" role="status"></div><div id="don"></div><div id="chat" aria-hidden="true"></div><div id="pin" role="status"></div><div id="act"></div></div>
+<div id="cover"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s),KEY='live-20-v1',rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+let seen={},point='open',snd=true,run=0,views=3,cls=new Set(),playing=false;
+try{seen=JSON.parse(localStorage.getItem(KEY))?.seen||{};point=JSON.parse(localStorage.getItem(KEY))?.point||'open'}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({seen,point}))}catch{}};
+/* 화면 */
+const layers='<div class="cam"><div class="lit"><img src="img/room.jpg" alt=""><img class="leaf" src="img/leaf.jpg" alt=""><img class="fig" src="img/stand.webp" alt=""><img class="seat" src="img/sit.webp" alt=""></div></div><img class="face" src="img/face.jpg" alt=""><canvas width="180" height="320"></canvas>';
+$('#st').innerHTML=layers;$('#cap').innerHTML=`<div class="st" id="cs">${layers}</div>`;
+const show=(...c)=>{cls=new Set(c);$('#st').className='st '+c.join(' ')};
+const fit=()=>{const r=$('#g').getBoundingClientRect(),z=Math.max(r.width/720,r.height/1280);$('#st').style.transform=`translateX(${(r.width-720*z)*.5}px) scale(${z})`};new ResizeObserver(fit).observe($('#g'));
+const gc=[...document.querySelectorAll('.st canvas')].map(c=>c.getContext('2d'));
+const grain=()=>{const d=gc[0].createImageData(180,320),u=new Uint32Array(d.data.buffer);for(let i=0;i<u.length;i++){const v=Math.random()*255|0;u[i]=0xff000000|v<<16|v<<8|v}gc.forEach(c=>c.putImageData(d,0,0))};grain();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden)grain()},90);
+/* 소리 */
+let ac,mast,amb;
+function A0(){if(!snd)return null;try{if(!ac){ac=new AudioContext();mast=ac.createGain();mast.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}catch{return null}}
+function nz(len,f,q,v,t=0,ty='lowpass',atk=.02){const a=A0();if(!a)return;const b=a.createBuffer(1,a.sampleRate*len,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),l=a.createBiquadFilter(),g=a.createGain(),n=a.currentTime+t;s.buffer=b;l.type=ty;l.frequency.value=f;l.Q.value=q;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+atk);g.gain.linearRampToValueAtTime(0,n+len);s.connect(l).connect(g).connect(mast);s.start(n)}
+function tn(f,len,v,t=0,ty='sine',end=0){const a=A0();if(!a)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,n);if(end)o.frequency.exponentialRampToValueAtTime(end,n+len);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.006);g.gain.linearRampToValueAtTime(0,n+len);o.connect(g).connect(mast);o.start(n);o.stop(n+len+.02)}
+const X={tick(){tn(1500+rnd(300),.035,.018)},creak(){for(let i=0;i<26;i++){const t=i*.105+Math.random()*.05;tn(230+i*7+rnd(60),.07,.07,t,'sawtooth',190+i*6);nz(.06,1400+i*40,9,.16,t,'bandpass')}},cut(){nz(.05,2600,2,.45,0,'bandpass');tn(70,1.6,.5,.03,'sine',32)},step(n=4,v=.34){for(let i=0;i<n;i++){tn(86,.13,v,i*.78,'sine',42);nz(.09,420,1,v*.5,i*.78)}},breath(){[0,2.4].forEach(t=>{nz(1.1,900,.9,.15,t,'bandpass',.7);nz(1.3,480,.9,.2,t+1.1,'bandpass',.4)})},don(){[660,880,1320].forEach((f,i)=>tn(f,.2,.09,i*.09,'triangle'))},boo(){nz(1.1,1900,.7,.8,0,'bandpass',.01);tn(92,1.3,.6,0,'sawtooth',38);tn(987,.5,.16,0,'sawtooth',410)},knob(){nz(.05,2500,3,.4,0,'bandpass');nz(.06,1800,3,.4,.3,'bandpass');nz(.05,2700,3,.35,.75,'bandpass')},beat(){tn(56,.13,.45,0,'sine',40);tn(52,.12,.3,.22,'sine',38)},chair(){nz(.7,340,4,.5,0,'bandpass',.15);tn(110,.5,.13,.1,'sawtooth',88)}};
+function hum(on){const a=on?A0():ac;if(!a)return;if(on&&!amb){amb=[50,50.6,101].map((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime([.07,.07,.02][i],a.currentTime+8);o.connect(g).connect(mast);o.start();return o})}else if(!on&&amb){amb.forEach(o=>o.stop());amb=null}}
+function voice(t){if(!snd)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.86;u.pitch=.35;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+/* 진행 도구. run 이 바뀌면 이전 이야기는 멈춘다 */
+const wait=ms=>{const r=run;return new Promise((y,n)=>setTimeout(()=>r===run?y():n('stop'),ms))};
+const ID=['달밤','감자튀김','ㅇㅇ','고양이집사','무무','졸린사람','초코우유','별사탕','user8812','하루','망고','새우깡도둑','밤샘중','모카','도토리','ㅇㅅㅇ','구름빵','눈팅러','파인애플','심야식당','라떼','토끼굴','치즈볼','user0319'],CO=['#ff9b9b','#ffd479','#9be8a8','#8fd3ff','#c9a7ff','#ffb3e1','#a8f0e4'];
+function line(t,k,who){const p=document.createElement('p'),b=document.createElement('b'),i=rnd(ID.length);b.textContent=who||ID[i];b.style.color=who?'#fff':CO[i%7];p.append(b,t);if(k)p.className=k;const c=$('#chat');c.append(p);while(c.children.length>16)c.firstChild.remove();X.tick()}
+const crowd=n=>{views=n;$('#view').textContent=n.toLocaleString()+'명'};
+async function talk(a,gap=900){for(const t of a){line(t,'k');await wait(gap+t.length*22)}}
+async function flood(keys,n,gap=130,more=9){for(let i=0;i<n;i++){line(i%3?pick(keys):keys[(i/3|0)%keys.length],i%4===0?'k':'');crowd(views+rnd(more));await wait(gap*(.5+Math.random()))}}
+const pin=t=>{$('#pin').textContent='';if(t){const s=document.createElement('small');s.textContent='고정된 댓글';$('#pin').append(s,t)}};
+async function say(t,ms){$('#me').textContent=t;await wait(ms||900+t.length*75);$('#me').textContent=''}
+async function donate(t){X.don();$('#don').textContent='';const b=document.createElement('b'),s=document.createElement('span');b.textContent='새벽네시 님이 후원했어요';s.textContent=t;$('#don').append(b,s);try{navigator.vibrate?.(200)}catch{}setTimeout(voice,500,t);await wait(2400+t.length*85);$('#don').textContent=''}
+function ask(o,ms=11000,def=0){return new Promise((y,n)=>{const r=run,A=$('#act');A.className='';A.innerHTML='<div class="bar"><i></i></div>';const t0=performance.now(),fin=i=>{clearInterval(t);A.innerHTML='';r===run?y(i):n('stop')};o.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>fin(i);A.append(b)});const t=setInterval(()=>{if(r!==run)return clearInterval(t),n('stop');const p=1-(performance.now()-t0)/ms;if(p<=0)return fin(def);A.querySelector('i').style.transform=`scaleX(${p})`},60)})}
+/* 시청자가 본 장면이 내 화면에 도착할 때까지 */
+function count(sec,label,each){return new Promise((y,n)=>{const r=run,h=$('#hud'),t0=performance.now();let last=-1;h.className='on';h.querySelector('span').textContent=label;const t=setInterval(()=>{if(r!==run)return clearInterval(t),n('stop');const e=(performance.now()-t0)/1000,l=Math.max(0,sec-e);h.querySelector('b').textContent=Math.ceil(l);h.querySelector('i').style.transform=`scaleX(${l/sec})`;const k=Math.floor(e);if(k!==last){last=k;if(l<9)X.beat();each&&each(k)}if(l<=0){clearInterval(t);h.className='';y()}},70)})}
+const boo=async()=>{show(...cls,'boo');X.boo();try{navigator.vibrate?.([80,40,300])}catch{}await wait(1250);show('dark')};
+const END={under:['눈 마주쳤어요','댓글이 멈추지 않았다. ‘나와요’ ‘거기 봤어요’ ‘숙인다’. 전부 20초 전에 올라온 댓글이었다.'],still:['출연자','다음 날 방송 다시보기에 댓글이 하나 달렸다. ‘카메라 뒤에서 숨 쉬는 사람은 누구예요? 두 명이던데.’'],robe:['옷장이래요','아무도 나쁜 뜻은 없었다. 다들 걱정돼서 물어봤을 뿐이다. 옷장 괜찮냐고. 그것도 댓글을 읽고 있었는데.'],off:['종료된 방송','방송은 꺼졌는데 시청자 화면은 20초 더 나왔다. 그 20초를 본 사람이 이천 명이었다. 나는 댓글로 들었다.'],door:['문 뒤','‘나갔어요’라는 댓글은 이천 개, ‘문 뒤에 있어요’라는 댓글은 하나였다.'],vod:['다시보기','새벽 다섯 시, 경찰이 다녀간 뒤 다시보기를 틀었다. 마지막 20초는 아직 일어나지 않은 장면이었다. 의자에 앉아 다시보기를 보는 내가 나왔다. 내 뒤에 문이 열려 있었다.']};
+async function end(k){playing=false;seen[k]=1;save();pin();hum(false);$('#act').innerHTML='';$('#hud').className='';cover(k)}
+
+/* 이야기 */
+const S={
+async open(){show();crowd(3);
+ await say('이사 온 뒤로 아침마다 이 의자가 돌아가 있어요.',2600);
+ flood(['ㅎㅇ','오 켰다','의자 뭐임 ㅋㅋ','귀신 잡는 방송?','몇 시까지 해요','혼자 살아요?'],16,420,3).catch(()=>{});
+ await say('그래서 오늘 밤새 찍어 보려고요.',2600);await wait(1300);
+ crowd(41);pin('문 열렸는데요?');
+ const f=flood(['문','문 열렸는데','저기 문','문 열림','??','뒤에 문 뭐야','방금 문 열렸어요','혼자 산다며','누가 열었어요?','문문문'],58,105,14);f.catch(()=>{});
+ const a=await ask(['문 닫혀 있는데요?','장난치지 마세요 ㅋㅋ'],9000);line(['문 닫혀 있는데요?','장난치지 마세요 ㅋㅋ'][a],'y','나');
+ await f;await flood(['아니 열려 있잖아','지금도 열려 있는데','님 화면 안 보여요?','장난 아닌데','캡처함','소름'],20,150);
+ X.creak();show('open');$('#chat').textContent='';await wait(3600);await say('…방금 열렸다.',2000);
+ await flood(['방금요??','아까 열렸는데','한 20초 됐음','뭐지','우리가 먼저 본 거임?','ㄷㄷㄷㄷ','지연 아니고 반대인데'],24,150,30);
+ await donate('방송이 늦는 게 아니에요. 저희가 이십 초 먼저 보고 있어요.');
+ return S.lights()},
+async lights(){point='lights';save();show('open');crowd(Math.max(views,820));pin();
+ await flood(['엥','그게 돼?','그럼 지금 우리가 보는 게 미래임?','미쳤다','친구 불러옴'],14,190,40);
+ const i=await ask(['지금 뭐가 보이는데요?','그만해요. 무서워요'],9000);line(['지금 뭐가 보이는데요?','그만해요. 무서워요'][i],'y','나');await wait(700);
+ await talk(['아무 일도 없는데','의자만 있음','어','잠깐만'],420);
+ pin('불 꺼졌어요');flood(['불 꺼졌다','화면 까매짐','불','아 깜짝이야','안 보여','정전임?'],22,120,35).catch(()=>{});
+ let done=false;const c=count(20,'불이 꺼질 때까지');c.catch(()=>{});
+ const j=await ask(['얼른 문을 닫는다','현관문부터 확인한다'],10000);if(j===0){show();X.knob();await say('문 닫았어요.',1500);await talk(['닫았는데 다시 열려요','저절로 열림'],500);X.creak();show('open')}else{await say('현관문은 잠겨 있어요.',1900);await talk(['그럼 안에 있던 거네','집 안에 있었네'],600)}
+ await c;X.cut();show('open','dark');$('#chat').textContent='';pin();await wait(3800);
+ return S.hide()},
+async hide(){point='hide';save();show('open','dark');crowd(Math.max(views,1400));
+ await say('댓글이 멈췄다.',2300);await wait(900);await talk(['저기','놀라지 말고 들어요'],1200);
+ $('#cs').className='st open dark door';$('#cap').className='on';X.don();await talk(['이거 지금 우리 화면이에요'],2600);
+ pin('문에 사람 서 있어요. 숨어요');flood(['숨어','숨어요','사람이다','빨리','도망쳐','문에 누구야','숨어 제발'],30,100,40).catch(()=>{});
+ await wait(2600);$('#cap').className='';
+ const R=[['책상 밑으로 들어갔다','들어온다','카메라 쪽으로 오는데','숙인다','숙인다 숙인다','책상 밑 본다','눈 마주쳤어','거기 아니야 나와요'],['옷장으로 들어갔다','들어온다','책상 밑 본다','옷장 앞 지나갔다','옷장은 안 봤어','거기 있어요 거기','옷장 좋다'],['왜 안 움직여요','들어온다','카메라 뒤로 간다','바로 뒤에 섰다','어깨 봐요 어깨','왜 가만히 있어','움직여 제발']],B=['책상 밑','옷장 속','그대로'];
+ let cur=-1,k=0;const A=$('#act'),me=run;await say('내가 움직이면 댓글도 바뀐다.',1700);A.className='row';A.innerHTML='';
+ B.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.setAttribute('aria-pressed',false);b.onclick=()=>{if(me!==run)return;cur=i;k=0;[...A.children].forEach((e,j)=>e.setAttribute('aria-pressed',i===j));$('#chat').textContent='';pin(['책상 밑으로 갔어요…','옷장으로 갔어요…','왜 가만히 있어요?'][i]);X.step(2,.2)};A.append(b)});
+ const t=setInterval(()=>{if(me!==run)return clearInterval(t);if(cur<0)return line(pick(['어디 숨을 거예요?','골라요 빨리','숨어']),'k');if(k<R[cur].length)line(R[cur][k],'k');else if(k%2)line(pick([['나와요','거기 아니라니까','다른 데로'],['거기 그대로 있어요','움직이지 마요','옷장 맞아요'],['왜 안 움직여요','제발','숨으라고요']][cur]),'k');k++;if(k===6)pin(['책상 밑을 봐요. 거기 아니에요','옷장은 안 보고 지나갔어요','바로 뒤에 서 있어요'][cur])},620);
+ try{await count(20,'그 사람이 들어올 때까지')}finally{clearInterval(t)}A.innerHTML='';A.className='';pin();if(cur<0)cur=2;
+ $('#chat').textContent='';show('open','dark','door');X.breath();await wait(2300);line('쉿','k');X.step(4);show('open','dark','mid');await wait(3600);
+ if(cur!==1){X.step(3,.5);show('open','dark','near');await wait(3300);await boo();return end(cur?'still':'under')}
+ X.step(3,.45);show('open','dark','near');await wait(3500);await say('책상 밑을 들여다본다.',1700);show('open','dark','robe');X.step(4,.5);await wait(3500);X.breath();await say('(숨을 참는다)',2600);show('open','dark','mid');await wait(3000);
+ return S.swap()},
+async swap(){point='swap';save();crowd(Math.max(views,2100));show('open','dark','mid');X.chair();await wait(600);show('open','dark','sit');await wait(2200);
+ await say('옷장 안에서 휴대폰으로 내 방송을 본다.',2600);await say('그게 의자에 앉아 있다.',2000);
+ await flood(['어 앉았네','오 드디어 나왔다','깜짝 놀랐잖아요 ㅠㅠ','연기 잘한다','얼굴 공개임?','생각보다 말랐네','갔어요 그 사람?','불 좀 켜요','왜 말이 없어요'],26,210,25);
+ pin('이제 괜찮아요? 왜 말이 없어요');await say('다들 저게 나인 줄 안다.',1900);
+ const i=await ask(['댓글을 쓴다. 저 옷장에 있어요','방송을 끈다','가만히 있는다'],14000,2);pin();
+ if(i===0){line('저 옷장에 있어요. 저거 저 아니에요','y','나');await wait(1300);await flood(['엥','본인이 댓글 침 ㅋㅋ','옷장이래','옷장에 있대요','옷장?','그럼 저건 누구야','옷장 괜찮아요?','옷장 ㄷㄷㄷ'],34,130,40);$('#chat').textContent='';await wait(1500);await talk(['근데 저 사람','댓글 읽는 거 같은데','고개 돌렸어'],900);show('open','dark','robe');X.chair();X.step(3,.55);await wait(3300);X.knob();await wait(1500);await boo();return end('robe')}
+ if(i===1){X.cut();$('#g').classList.add('offair');show('dark');await wait(2600);await talk(['어','종료됐다는데','왜 아직 보여요','우리 아직 보임'],650);pin('일어났어요');const c=count(20,'내 귀에 들릴 때까지');c.catch(()=>{});await talk(['일어났어요','옷장 쪽 본다','그쪽으로 가요','나와요 빨리','옷장 앞에 섰어','손잡이 잡았다'],1700);pin('손잡이 잡았어요');await talk(['미안해요'],900);await c;X.step(4,.6);await wait(3300);X.knob();await wait(1600);$('#g').classList.remove('offair');show('dark');await boo();return end('off')}
+ await wait(1200);pin('일어났어요');await flood(['일어났다','어디 가','나간다','문으로 간다','나갔다','나갔어요!!','지금 나와요','지금이야','뛰어요'],40,135,30);pin('나갔어요!! 지금 뛰어요');
+ show('open','dark','mid');X.chair();await wait(1500);show('open','dark','door');X.step(4);await wait(3200);show('open','dark','behind');await wait(900);show('open','dark');
+ await donate('나간 거 아니에요. 문 뒤에 서 있어요.');flood(['아닌데 나갔는데','저 사람 뭐래','뛰어 지금','나갔다니까','지금 나와요 제발'],30,140,30).catch(()=>{});
+ const j=await ask(['지금 뛰어나간다','한 명 말을 믿고 기다린다'],12000,1);
+ if(j===0){X.step(4,.4);await wait(1700);$('#chat').textContent='';await talk(['아'],700);show('open','dark','door');X.breath();await wait(700);await boo();return end('door')}
+ pin('기다려요. 움직이지 마요');await say('숨을 참고 기다린다.',2200);X.breath();await wait(4200);show('open','dark','behind');await wait(500);show('open','dark','door');await wait(1500);
+ await flood(['헐','진짜 있었네','문 뒤에서 나왔어','와 미친','저분 누구야','이제 진짜 나갔다'],24,170,30);X.step(6,.25);show('open','dark');await wait(1500);await donate('이제 갔어요. 내일은 방송 켜지 마세요.');await wait(700);return end('vod')}};
+const cnt=()=>`여섯 결말 중 ${Object.keys(END).filter(k=>seen[k]).length}개를 봤어요.`;
+function cover(k){const C=$('#cover');if(playing){C.innerHTML='';return}
+ C.innerHTML=k?`<div class="full"><h1>${END[k][0]}</h1><p>${END[k][1]}</p><p class="dim">${cnt()} 지어낸 이야기입니다.</p><button class="ok" data-a="again">${point==='swap'?'옷장 안에서 다시':'숨는 곳부터 다시'}</button><button class="alt" data-a="new">처음부터</button></div>`
+ :`<div class="full first"><h1>20초 먼저</h1><p>시청자들은 내 방송을 20초 먼저 본다.<br>방금 문이 열렸다고 한다.</p><button class="ok" data-a="new">방송 켜기</button>${point!=='open'?'<button class="alt" data-a="again">이어서 하기</button>':''}<p class="dim">공포 게임이에요. 큰 소리와 갑자기 놀라는 장면이 있어요. ${Object.keys(seen).length?cnt():'5분쯤 걸려요.'}</p></div>`}
+function start(p){run++;playing=true;$('#g').classList.remove('offair');for(const k of['#chat','#pin','#me','#don','#act'])$(k).textContent='';$('#hud').className=$('#cap').className='';try{speechSynthesis.cancel()}catch{}cover();hum(true);S[p]().catch(e=>{if(e!=='stop')console.error(e)})}
+const F={new(){point='open';start('open')},again(){start(point)},mute(){snd=!snd;hum(snd&&playing);if(!snd)try{speechSynthesis.cancel()}catch{}$('#mute').textContent=snd?'소리 끄기':'소리 켜기'}};
+$('#g').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){A0();F[b.dataset.a]()}});
+new Image().src='img/face.jpg';fit();
+window.claude?.hot?.snapshot?.(()=>({point}));
+const boot=d=>{if(d?.point in S)point=d.point;cover()};window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script></body></html>
