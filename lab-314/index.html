@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>랩실에 누구 있나</title>
+<meta property="og:title" content="랩실에 누구 있나">
+<meta property="og:description" content="새벽 3시 14분, 교수님 메일이 왔다. “옆에 있는 학생은 누군가?”">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://posot-it.github.io/game-trial/lab-314/">
+<meta property="og:image" content="https://posot-it.github.io/game-trial/lab-314/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="새벽 랩실에 혼자 남은 학부연구생이 되는 공포 코미디 게임. 교수님 메일 읽씹, 센서등 켜기, CCTV에서 사람 찾기, 저절로 나오는 프린터 종이, 화상회의, 출입 기록까지 장면마다 하는 일이 다르다. 3D로 만든 랩실 사진과 하얀 PC 화면, 다섯 결말과 결과표. Lab horror comedy mini-games, graduate school.">
+<style>
+:root{color-scheme:light;--ink:#1b2126;--line:#d6dbdf;--blue:#1f5fbf;--red:#d2322d}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}:focus-visible{outline:3px solid #6aa5ff;outline-offset:2px}h1,h2,p{margin:0}img{display:block}
+#g{position:relative;height:100dvh;max-width:480px;margin:auto;overflow:hidden;background:#000}
+/* 방 */
+#room{position:absolute;inset:0;color:#fff;display:none}.r #room{display:block}
+#room>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:sw 11s ease-in-out infinite alternate}@keyframes sw{from{transform:scale(1.05) translate(-.6%,0)}to{transform:scale(1.07) translate(.6%,-.5%)}}
+#room.boo>img{animation:bo .8s ease-out both}@keyframes bo{from{transform:scale(1.25)}to{transform:scale(1.7) translateY(9%)}}
+#cap{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 22px;background:linear-gradient(transparent,#000d 46%);display:grid;gap:12px}#cap p{font-size:19px;min-height:56px;display:flex;align-items:flex-end}
+#wave{position:absolute;inset:0;touch-action:none;display:none}#wave.on{display:block}#meter{height:8px;background:#fff3;border-radius:4px;overflow:hidden}#meter i{display:block;height:100%;background:#fff;transform-origin:0 0;transform:scaleX(0)}
+#ring{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-size:92px;font-weight:200;text-shadow:0 0 24px #000;font-variant-numeric:tabular-nums}
+#paper{position:absolute;left:50%;top:47%;width:min(74%,300px);transform:translateX(-50%) perspective(700px) rotateX(16deg);transform-origin:50% 0;overflow:hidden;display:none}#paper.on{display:block}#paper div{background:#f4f4f0;color:#1a1a1a;padding:12px 16px 14px;font:15px/1.5 ui-monospace,Menlo,"Noto Sans KR",monospace;box-shadow:0 14px 30px #000a;animation:pr .55s steps(7)}@keyframes pr{from{transform:translateY(-46px)}}#paper p+p{margin-top:5px}
+/* PC */
+#pc{position:absolute;inset:0;display:none;flex-direction:column;background:#0b0d0f;padding:8px 8px 0}.p #pc{display:flex}
+#scr{flex:1;min-height:0;background:#2f6d78;border-radius:8px 8px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 60px #9fd6e055}
+#win{flex:1;min-height:0;margin:10px 10px 0;background:#fff;border-radius:8px 8px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px #0007}
+#win h2{font-size:15px;font-weight:600;background:#eef1f3;padding:9px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}#win h2 span{font-weight:400;color:#5f6a72}
+#con{flex:1;min-height:0;overflow-y:auto;padding:12px 14px;position:relative}
+#task{background:#17323a;color:#fff;display:flex;gap:6px;align-items:center;padding:5px 10px;font-size:14px}#task b{margin-left:auto;font-variant-numeric:tabular-nums}#task span{padding:3px 9px;border-radius:5px}#task .on{background:#fff2}
+#ask{background:#fff;padding:11px 14px 16px;display:grid;gap:8px;border-top:1px solid var(--line)}#ask:empty{display:none}#ask>p{font-size:17px;font-weight:600}
+.b{background:#17323a;color:#fff;border-radius:10px;min-height:50px;padding:8px 14px;font-weight:600;width:100%}.b.w{background:#fff;color:var(--ink);border:1.5px solid #9aa5ac}#cap .b{background:#fff;color:#111}#cap .b.w{background:#0009;color:#fff;border-color:#fff8}
+.mail{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:6px;padding:10px 13px;margin-bottom:9px;animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(-14px)}}.mail b{display:flex;justify-content:space-between;font-size:14px}.mail i{font-style:normal;font-weight:400;color:#5f6a72}.mail p{font-size:20px;margin-top:2px}.mail.old{border-left-color:#c5ccd1;color:#5a646b}.mail.old p{font-size:16px}
+.hd{width:100%;text-align:left;border-bottom:1px solid var(--line);padding:11px 6px;display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px}.hd span{color:#5f6a72;font-size:14px;line-height:24px}.hd.hit{background:#ffe3e1;color:var(--red);font-weight:700}
+.t{display:grid;justify-items:start;margin-bottom:9px;animation:in .2s}.t small{font-size:13px;color:#5f6a72;margin-bottom:2px}.t p{background:#eef1f3;border-radius:4px 14px 14px 14px;padding:8px 13px}.t.me{justify-items:end}.t.me p{background:#cfe2ff;border-radius:14px 4px 14px 14px}
+#cctv{position:relative;margin:-12px -14px 12px;background:#000;touch-action:manipulation;cursor:crosshair}#cctv img{width:100%}#cctv em{position:absolute;left:10px;top:6px;font:14px ui-monospace,monospace;color:#fff;text-shadow:0 0 4px #000}#cctv i{position:absolute;width:19%;aspect-ratio:1;border:4px solid #ff453a;border-radius:50%;transform:translate(-50%,-50%);animation:in .2s}
+.vc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:-4px -6px 8px}.vc>div{position:relative;aspect-ratio:4/3;background:#23292e;color:#fff;border-radius:7px;overflow:hidden;display:grid;place-items:center;font-size:26px;font-weight:600}.vc .big{grid-column:1/-1}.vc img{position:absolute;width:100%;height:100%;object-fit:cover}.vc span{position:absolute;left:7px;bottom:6px;background:#000a;border-radius:4px;padding:1px 7px;font-size:13px;font-weight:400}.vc .talk{box-shadow:0 0 0 3px #38d06b}
+.log{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.log th,.log td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);font-weight:400}.log th{color:#5f6a72}.log .x{color:var(--red);font-weight:700}
+#toast{position:absolute;z-index:9;left:50%;top:60%;transform:translateX(-50%);background:#111e;color:#fff;border-radius:20px;padding:7px 17px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}#toast.on{opacity:1}
+#mute{position:absolute;z-index:7;right:10px;top:8px;color:#fff;font-size:14px;text-shadow:0 1px 4px #000;padding:0 8px;display:none}.r #mute{display:block}
+#cover{position:absolute;inset:0;z-index:10;display:none;color:#fff;overflow-y:auto;background:#000}#cover.on{display:flex;flex-direction:column;justify-content:flex-end}#cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cover .c{position:relative;padding:90px 20px 22px;background:linear-gradient(transparent,#000c 90px,#000e);display:grid;gap:12px}#cover .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cover .two .b{font-size:15px}#cover.e>img{height:52%;object-position:50% 24%}#cover.e h1{font-size:36px}#cover.e .c{gap:10px}#cover.e .c>p{font-size:16px}
+#cover h1{font-size:43px;line-height:1.08;font-weight:800;letter-spacing:-.02em}#cover .c p{font-size:17px}#cover .dim{color:#c1c7cb;font-size:14px!important}#cover .b{background:#fff;color:#111;min-height:54px}#cover .b.w{background:#0008;color:#fff;border-color:#fff7}
+.card{background:#fff;color:#111;border-radius:6px;padding:14px 16px;transform:rotate(-1deg)}.card h2{font-size:15px;margin-bottom:8px}.card div{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px;line-height:1.9}.card u{height:9px;background:#e3e6e8;border-radius:5px;overflow:hidden}.card u i{display:block;height:100%;background:var(--red)}.card div b{text-align:right}.card p{font-size:15px!important;margin-top:8px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="g"><div id="room"><img id="im" src="img/back_on.jpg" alt=""><div id="ring"></div><div id="paper"></div><div id="wave"></div><div id="cap"></div></div>
+<div id="pc"><div id="scr"><div id="win"><h2></h2><div id="con"></div><div id="ask"></div></div><div id="task"></div></div></div>
+<button id="mute" data-a="mute">소리 끄기</button><div id="toast" role="status"></div><div id="cover"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s),KEY='lab-314-v1',G=$('#g'),con=$('#con');
+let seen={},point='mail',snd=true,run=0,M=70,T=50,found=true,saved=null,tm='03:14';
+try{const o=JSON.parse(localStorage.getItem(KEY))||{};seen=o.seen||{};point=o.point||'mail';saved=o.st||null}catch{}
+const save=p=>{if(p){point=p;saved={M,T,found}}try{localStorage.setItem(KEY,JSON.stringify({seen,point,st:saved}))}catch{}};
+/* 소리 */
+let ac,mast,amb;
+function A0(){if(!snd)return null;try{if(!ac){ac=new AudioContext();mast=ac.createGain();mast.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}catch{return null}}
+function nz(len,f,q,v,t=0,ty='lowpass',atk=.02){const a=A0();if(!a)return;const b=a.createBuffer(1,a.sampleRate*len,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),l=a.createBiquadFilter(),g=a.createGain(),n=a.currentTime+t;s.buffer=b;l.type=ty;l.frequency.value=f;l.Q.value=q;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+atk);g.gain.linearRampToValueAtTime(0,n+len);s.connect(l).connect(g).connect(mast);s.start(n)}
+function tn(f,len,v,t=0,ty='sine',end=0){const a=A0();if(!a)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,n);if(end)o.frequency.exponentialRampToValueAtTime(end,n+len);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.006);g.gain.linearRampToValueAtTime(0,n+len);o.connect(g).connect(mast);o.start(n);o.stop(n+len+.02)}
+const X={mail(){tn(784,.16,.12,0,'triangle');tn(1175,.26,.1,.11,'triangle')},pop(){tn(900,.06,.06)},relay(){nz(.04,2600,2,.5,0,'bandpass');tn(74,.7,.35,.02,'sine',40)},on(){nz(.03,3200,2,.4,0,'bandpass');nz(.03,3200,2,.3,.12,'bandpass');nz(.03,3200,2,.4,.3,'bandpass')},print(){for(let i=0;i<7;i++){nz(.07,1700,5,.2,i*.085,'bandpass');tn(330+(i%2)*60,.06,.05,i*.085,'square')}},type(n=14){for(let i=0;i<n;i++)nz(.022,2100+Math.random()*1500,3,.22,i*.13+Math.random()*.06,'bandpass')},low(){tn(47,3,.36,0,'sine',32)},boo(){nz(1,1700,.7,.8,0,'bandpass',.01);tn(88,1.3,.6,0,'sawtooth',36);tn(932,.5,.17,0,'sawtooth',390)},join(){tn(523,.18,.1,0,'triangle');tn(698,.3,.1,.16,'triangle')},bad(){tn(196,.2,.12,0,'square',150)},step(n=5){for(let i=0;i<n;i++){tn(88,.12,.36,i*.3,'sine',44);nz(.07,500,1,.18,i*.3)}},tick(){tn(1000,.03,.05)},tada(){[523,659,784,1047].forEach((f,i)=>tn(f,.3,.09,i*.12,'triangle'))}};
+function hum(on){const a=on?A0():ac;if(!a)return;if(on&&!amb){amb=[60,120.4].map((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=[.045,.016][i];o.connect(g).connect(mast);o.start();return o})}else if(!on&&amb){amb.forEach(o=>o.stop());amb=null}}
+/* 도구 */
+const wait=ms=>{const r=run;return new Promise((y,n)=>setTimeout(()=>r===run?y():n('stop'),ms))};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let tt;function toast(t){$('#toast').textContent=t;$('#toast').className='on';clearTimeout(tt);tt=setTimeout(()=>$('#toast').className='',1700)}
+const stat=(m,t)=>{M=Math.max(1,Math.min(99,M+m));T=Math.max(1,Math.min(99,T+t));toast([m&&`멘탈 ${m>0?'+':''}${m}`,t&&`교수님 신뢰도 ${t>0?'+':''}${t}`].filter(Boolean).join('  '))};
+const APP={mail:'메일',chat:'단톡',cctv:'CCTV',meet:'회의',log:'출입 기록'};
+function pc(app,title,sub=''){G.className='p';$('#win h2').textContent=title;$('#win h2').append(el('span','',sub));con.textContent='';$('#ask').textContent='';const k=$('#task');k.textContent='';for(const a of['mail','chat','cctv'])k.append(el('span',a===app?'on':'',APP[a]));if(!['mail','chat','cctv'].includes(app))k.append(el('span','on',APP[app]));k.append(el('b','',tm))}
+const time=t=>{tm=t;const b=$('#task b');if(b)b.textContent=t};
+function room(i,alt=''){G.className='r';const e=$('#im');e.src=`img/${i}.jpg`;e.alt=alt;$('#room').className='';$('#ring').textContent='';$('#paper').className='';$('#cap').textContent=''}
+async function line(t,ms){let p=$('#cap p');if(!p){p=el('p');$('#cap').prepend(p)}p.textContent=t;await wait(ms||1100+t.length*62)}
+function ask(o,q){return new Promise((y,n)=>{const r=run,A=G.className==='r'?$('#cap'):$('#ask');A.querySelectorAll('button').forEach(b=>b.remove());if(A.id==='ask'){A.textContent='';if(q)A.append(el('p','',q))}o.forEach((t,i)=>{const b=el('button',i&&o.length<3?'b w':'b',t);b.onclick=()=>{X.pop();if(A.id==='ask')A.textContent='';else A.querySelectorAll('button').forEach(b=>b.remove());r===run?y(i):n('stop')};A.append(b)});con.scrollTop=1e6})}
+async function mail(who,t,at,ms){con.querySelectorAll('.mail').forEach(m=>m.className='mail old');const d=el('div','mail'),b=el('b','',who);b.append(el('i','',at||tm));d.append(b,el('p','',t));con.prepend(d);con.scrollTop=0;X.mail();try{navigator.vibrate?.(120)}catch{}await wait(ms||1000+t.length*60)}
+async function chat(who,t,me){const d=el('div',me?'t me':'t');if(!me)d.append(el('small','',who));d.append(el('p','',t));con.append(d);con.scrollTop=1e6;X.pop();await wait(700+t.length*62)}
+/* 손 흔들기: 문지르거나 버튼을 여러 번 */
+function wave(q){return new Promise((y,n)=>{const r=run,w=$('#wave'),c=$('#cap');c.textContent='';c.append(el('p','',q));const m=el('div');m.id='meter';m.append(el('i'));const b=el('button','b','손 흔들기');c.append(m,b);w.className='on';let v=0,lx=null,dir=0,done=false;const addv=k=>{if(done)return;if(r!==run){done=true;return n('stop')}v+=k;m.firstChild.style.transform=`scaleX(${Math.min(1,v)})`;if(v>=1){done=true;w.className='';w.onpointermove=null;c.textContent='';y()}};b.onclick=()=>addv(.17);w.onpointermove=e=>{if(lx!==null){const d=e.clientX-lx;if(Math.abs(d)>5){if(Math.sign(d)!==dir){dir=Math.sign(d);X.tick();addv(.07)}addv(Math.abs(d)/2600);lx=e.clientX}}else lx=e.clientX}})}
+function still(sec){return new Promise((y,n)=>{const r=run,R=$('#ring');let t0=performance.now(),last=-1;const mv=()=>{if(performance.now()-t0>250){t0=performance.now();toast('움직였다. 처음부터');X.bad()}};addEventListener('pointerdown',mv);const t=setInterval(()=>{const l=sec-(performance.now()-t0)/1000,k=Math.ceil(l);const fin=()=>{clearInterval(t);removeEventListener('pointerdown',mv)};if(r!==run){fin();return n('stop')}if(k!==last){last=k;R.textContent=Math.max(0,k);X.tick()}if(l<=0){fin();y()}},80)})}
+/* CCTV에서 사람 찾기 */
+function spot(src,stamp,pts,none){return new Promise((y,n)=>{const r=run;con.textContent='';const d=el('div');d.id='cctv';const i=el('img');i.src=`img/${src}.jpg`;i.alt='위에서 내려다본 랩실 CCTV 화면';d.append(i,el('em','',stamp));con.append(d);const p=el('p','','나 말고 다른 사람이 있으면 화면에서 눌러 보자.');con.append(p);const mark=(x,yy)=>{const c=el('i');c.style.left=x*100+'%';c.style.top=yy*100+'%';d.append(c);d.onclick=null;$('#ask').textContent=''};let miss=0;
+ d.onclick=e=>{const q=d.getBoundingClientRect(),x=(e.clientX-q.left)/q.width,yy=(e.clientY-q.top)/q.height;const h=pts.find(t=>Math.hypot(x-t[0],(yy-t[1])*.75)<t[2]);if(h){mark(h[0],h[1]);X.low();y([h[3]||'hit',p])}else{X.bad();p.textContent=['거긴 물건이다.','거기도 아니다. 앉아 있는 사람을 찾아보자.','의자가 있는 곳을 다시 보자.'][Math.min(2,miss++)]}};
+ const b=el('button','b w','아무도 없다');b.onclick=()=>{if(none){$('#ask').textContent='';d.onclick=null;y(['none',p])}else if(miss>2){mark(pts[0][0],pts[0][1]);X.low();y(['late',p])}else{X.bad();miss++;p.textContent='정말? 사람 수를 한 번 더 세어 보자.'}};$('#ask').append(b);if(r!==run)n('stop')})}
+
+const END={grad:['졸업','‘퇴실 03:31, 한도윤, 사유 졸업.’ PC 3이 꺼졌다. 프린터에서 마지막 종이가 나왔다. ‘고맙습니다. 후배님도 늦기 전에 도망치세요.’','back_on',40,10,'선배 하나 졸업시키고 본인은 못 함'],co:['공동저자','다음 주에 논문이 붙었다. 1저자 한도윤, 2저자 나. 교수님이 물으셨다. “한도윤이 누군가?” 랩실 단체 사진 맨 뒷줄에 처음부터 있던 사람이었다.','web_b',-10,45,'무서운 와중에 실적은 챙김'],run:['재실 1명','복도까지 뛰어나와 출입 기록을 봤다. ‘퇴실 03:31, 한도윤.’ ‘재실 1명.’ 내 이름이었다. 돌아보니 나는 아직 PC 앞에 앉아 있었다.','cam_a',-45,-20,'몸은 퇴근했으나 이름은 퇴근 못 함'],exp:['제적','사유를 잘못 골랐다. 그날부터 매일 새벽 3시 14분에 내 이름으로 메일이 나간다. ‘자네 지금 랩실인가?’','back_near',-50,-30,'한 번의 클릭으로 원한을 삼'],prof:['진짜 교수님','담요 밑에서 교수님이 일어났다. 비행기는 내일이었다. “내가 보낸 메일은 한 통인데?” 그 말을 끝으로 새벽 랩미팅이 시작됐다. 이게 제일 무서웠다.','prof',-60,30,'귀신보다 교수님이 무서움']};
+async function end(k){hum(false);seen[k]=1;save();const e=END[k];M=Math.max(1,Math.min(99,M+e[3]));T=Math.max(1,Math.min(99,T+e[4]));k==='grad'?X.tada():X.low();cover(k)}
+
+const S={
+async mail(){M=70;T=50;found=true;tm='03:14';pc('mail','받은 메일함','학부연구생 3주차');await wait(900);
+ await mail('교수님','자네 지금 랩실인가?',0,900);
+ if(await ask(['읽는다','읽씹한다'])===0){stat(0,5);await wait(700);await mail('교수님','읽었군. 그럼 깨어 있는 거고.')}else{stat(5,-10);await wait(700);await mail('교수님','안 읽은 척하지 말게. 마우스 움직이는 거 보이네.')}
+ await mail('교수님','불이 켜져 있길래.');await mail('교수님','옆에 있는 학생은 누군가?',0,1500);
+ if(await ask(['저 혼자 있는데요','뒤를 돌아본다'])===0){await wait(500);await mail('교수님','둘로 보이는데.',0,2200)}else{room('back_on','형광등이 켜진 랩실. 맞은편에 PC와 빈 의자, 왼쪽 소파에 담요 뭉치가 있다');await wait(900);await line('아무도 없다. 빈 의자랑, 소파 위에 담요 뭉치뿐이다.',3200)}
+ return S.chat()},
+async chat(){save('chat');time('03:16');pc('chat','단톡방','랩실 식구들 5');await wait(500);await chat('','선배님들 교수님이 이 시간에 메일을','me');await chat('지은 선배','ㅋㅋㅋㅋ 환영한다 신입');await chat('현우 선배','읽지 마 읽으면 지는 거야');await chat('지은 선배','근데 교수님 오늘 학회 가셨는데');await chat('지은 선배','지금 비행기 안이실걸?');
+ await chat('현우 선배','메일 정보 눌러 봐. 어디서 보냈는지 나와');await wait(700);
+ pc('mail','메일 정보','이상한 줄을 눌러 보자');const r=run;await new Promise((y,n)=>{let ms=0;[['보낸 사람','교수님',0],['받는 사람','나',0],['보낸 시각','오전 3:14',0],['보낸 기기','연구실 PC 3',1],['보안','정상',0]].forEach(([a,b,h])=>{const e=el('button','hd');e.append(el('span','',a),el('b','',b));e.onclick=()=>{if(r!==run)return n('stop');if(h){e.classList.add('hit');X.low();con.querySelectorAll('button').forEach(z=>z.onclick=null);y()}else{X.bad();toast(++ms>1?'어디서 보냈는지를 보자':'이건 멀쩡하다')}};con.append(e)})});
+ stat(-10,0);await wait(1400);con.append(el('p','','연구실 PC 3. 내 뒤에 있는 그 컴퓨터다.'));con.lastChild.style.marginTop='16px';await wait(2600);return S.light()},
+async light(){save('light');time('03:18');X.relay();hum(false);room('back_off','불 꺼진 랩실. 맞은편 PC 화면만 켜져 있다');await wait(1500);await line('불이 꺼졌다. 랩실 센서등은 아무도 안 움직이면 꺼진다.',3000);
+ await wave('화면을 좌우로 문질러서 손을 흔들자.');X.on();hum(true);room('back_on','다시 켜진 랩실');await line('켜졌다. 그냥 센서등이었다.',2300);await line('…그럼 가만히 있으면 다시 꺼지겠지?',2300);
+ $('#cap').textContent='';$('#cap').append(el('p','','화면에서 손을 떼고 가만히 있어 보자.'));await still(8);$('#ring').textContent='';await wait(900);await line('안 꺼진다.',2000);X.low();await line('움직이는 사람이 있다.',2600);stat(-10,0);await wait(700);return S.cctv()},
+async cctv(){save('cctv');time('03:21');pc('cctv','CCTV','랩실 천장');let [a,p]=await spot('cam_a','03:02',[[.47,.44,.09,'sofa']],true);if(a==='sofa'){p.textContent='소파에 담요 뭉치다. 사람은 아니겠지. 아마도.';found=true}else p.textContent='03:02에는 나 혼자 자고 있었다.';await wait(2700);
+ [a,p]=await spot('cam_b','03:13',PT.b,false);found=a!=='late';p.textContent='03:13. 내가 깨기 1분 전. PC 3에 누가 앉아 있다.';stat(-10,0);await wait(3300);
+ [a,p]=await spot('cam_c','실시간',PT.c,false);p.textContent='이건 실시간 화면이다.';X.boo();await wait(2600);return S.print()},
+async print(){save('print');time('03:24');X.print();room('print','벽 앞에 놓인 프린터');await line('프린터가 혼자 돌아간다.',2100);const P=$('#paper');P.textContent='';const D=el('div');P.append(D);P.className='on';
+ const L=['야간 관찰 일지','대상: 3주차 학부연구생','03:14 눈을 떴다.','03:18 손을 흔들었다. 아주 열심히.','03:19 가만히 있었다. 나도 가만히 있었다.',found?'03:22 CCTV에서 나를 찾았다.':'03:22 CCTV에서 나를 못 찾았다. 서운하다.','03:24 지금 이 줄을 읽고 있다.'];
+ let i=0;const add=t=>{X.print();D.append(el('p','',t));while(D.children.length>5)D.firstChild.remove();D.style.animation='none';void D.offsetWidth;D.style.animation=''};add(L[i++]);add(L[i++]);$('#cap').textContent='';while(i<L.length){await ask(['종이를 당긴다']);add(L[i++]);await wait(420)}
+ await wait(1500);add('03:25 뒤를 돌아본다.');await wait(900);
+ if(await ask(['돌아본다','절대 안 돌아본다'])===0){X.relay();hum(false);room('back_sit','불 꺼진 랩실. 맞은편 PC 앞에 누가 등을 보이고 앉아 있다');X.type(20);await wait(1300);await line('누가 PC 3에서 타자를 치고 있다.',2700);await line('타자 소리가 멈췄다.',2300);stat(-15,0)}else{await wait(700);add('03:25 안 돌아본다. 현명하다.');await wait(2400);stat(5,0)}
+ await wait(500);return S.meet()},
+async meet(){save('meet');time('03:27');hum(true);X.join();pc('meet','화상회의','PC 3 님이 초대함');const V=el('div','vc'),tile=(n,x,c)=>{const d=el('div',c);d.append(x,el('span','',n));V.append(d);return d};const me=tile('나 (음소거)','나'),ji=tile('지은 선배','지은'),bg=el('img');bg.src='img/web_a.jpg';bg.alt='누가 내 뒷모습을 찍고 있는 화면';const p3=tile('PC 3',bg,'big');con.append(V);await wait(1200);
+ const say=async(t,ms)=>{let s=$('#sub');if(!s){s=el('p');s.id='sub';s.style.cssText='font-size:18px;min-height:54px';con.append(s)}ji.classList.add('talk');X.pop();s.textContent='지은 선배: '+t;await wait(ms||1100+t.length*62);ji.classList.remove('talk')};
+ await say('뭐야 나까지 왜 초대했어. 나 자다 깼잖아');await say('근데 PC 3 화면에 왜 네 뒤통수가 나와?',2900);
+ await ask(['“그거 제가 켠 거 아니에요!”']);await say('뭐라고? 너 음소거야',1900);await ask(['음소거를 푼다']);me.lastChild.textContent='나';X.join();bg.src='img/web_b.jpg';X.low();await say('어',900);await say('야 방금 화면에 누가 들어왔어',2400);
+ if(await ask(['PC 3 님, 누구세요?','회의를 나간다'])===1){X.bad();toast('PC 3 님이 나가기를 막았습니다');await wait(1900)}
+ const w=async t=>{X.type(6);let s=$('#sub');s.textContent='PC 3: '+t;await wait(1500+t.length*70)};await w('한도윤입니다. 박사과정입니다.');await say('…그 선배 6년 전에 말도 없이 사라졌는데',2700);await w('안 나갔습니다. 퇴실 처리가 안 됐습니다.');bg.src='img/web_c.jpg';X.boo();$('#sub').textContent='지은 선배: 야 뒤에';await wait(1500);
+ X.relay();hum(false);room('back_off','불 꺼진 랩실');await wait(1400);await line('또 꺼졌다. 손을 흔들면 켜진다.',1900);await wave('손을 흔들어 불을 켜자.');room('back_near','바로 앞에 고개를 기울인 사람이 서 있다');$('#room').className='boo';X.boo();try{navigator.vibrate?.([80,40,350])}catch{}await wait(950);X.on();hum(true);room('back_on','불 켜진 랩실. 아무도 없다');await line('…아무도 없다.',2300);stat(-20,0);await wait(800);return S.last()},
+async last(){save('last');time('03:30');pc('log','출입 기록','현재 재실 3명');const t=el('table','log');t.innerHTML='<thead><tr><th>이름</th><th>입실</th><th>퇴실</th></tr></thead>';const b=el('tbody');for(const r of[['한도윤','6년 전 03:14','없음'],['현우','어제 13:20','19:30'],['지은','어제 10:05','22:10'],['나','어제 14:00','없음'],['교수님','어제 23:41','없음']]){const e=el('tr');r.forEach((x,i)=>e.append(el('td',i===2&&x==='없음'?'x':'',x)));b.append(e)}t.append(b);con.append(t);await wait(2600);
+ const d=el('div','mail');d.style.marginTop='14px';const h=el('b','','한도윤');h.append(el('i','',tm));d.append(h,el('p','','이제 집에 가고 싶습니다.'),el('i','','첨부: 학위논문_최종_진짜최종_v47.zip'));con.append(d);X.mail();con.scrollTop=1e6;await wait(1800);
+ const i=await ask(['선배를 퇴실 처리해 준다','논문을 교수님께 전송한다','일단 문으로 뛴다','소파 담요를 들춰 본다'],'어떻게 할까?');
+ if(i===0){const j=await ask(['졸업','제적','자퇴'],'한도윤 님 퇴실 사유를 고르세요');if(j===0){X.mail();await wait(900);return end('grad')}X.relay();hum(false);room('back_near','바로 앞에 고개를 기울인 사람이 서 있다');$('#room').className='boo';X.boo();await wait(1300);return end('exp')}
+ if(i===1){pc('mail','보내는 중','v47.zip');const p=el('p');p.style.fontSize='22px';con.append(p);for(const x of['12%','46%','47%','47%','47%… 47에서 안 올라간다','PC 3이 대신 눌러 줬다','전송 완료']){p.textContent=x;x[0]==='P'?X.low():X.tick();await wait(x.length>5?1700:650)}return end('co')}
+ if(i===2){X.step(8);room('back_on','문이 보이는 랩실');await line('문까지 여섯 걸음이다.',1700);X.relay();return end('run')}
+ room('back_on','소파에 담요 뭉치가 있다');await line('담요 뭉치가 숨을 쉬고 있다.',2500);X.low();room('prof','소파에 사람이 앉아 있다');await line('“…자네 지금 랩실인가?”',2800);return end('prof')}};
+const PT={b:[[.615,.45,.085]],c:[[.31,.5,.085]]};
+const cnt=()=>`다섯 결말 중 ${Object.keys(END).filter(k=>seen[k]).length}개를 봤어요.`,grade=()=>Math.max(0,Math.round((T-40)/7));
+function cover(k){const C=$('#cover');if(k===0){C.className='';return}C.className='on';C.textContent='';const i=el('img');i.src=`img/${k?END[k][2]:'cam_b'}.jpg`;i.alt='';const c=el('div','c');C.append(i,c);const bt=(t,a,w,to=c)=>{const b=el('button',w?'b w':'b',t);b.dataset.a=a;to.append(b)};C.classList.toggle('e',!!k);
+ c.append(el('h1','',k?END[k][0]:'랩실에 누구 있나'),el('p','',k?END[k][1]:'새벽 3시 14분. 랩실에서 자다 깬 학부연구생에게 교수님 메일이 왔다.'));
+ if(k){const r=el('div','card');r.append(el('h2','','학부연구생 야간 평가서'));for(const [n,v] of[['멘탈',M],['교수님 신뢰도',T],['졸업 가능성',grade()]]){const d=el('div'),u=el('u'),q=el('i');q.style.width=v+'%';u.append(q);d.append(el('span','',n),u,el('b','',v+'%'));r.append(d)}r.append(el('p','','총평: '+END[k][5]));c.append(r);bt('결과 복사하기','copy');const w2=el('div','two');bt('마지막 선택으로','again',1,w2);bt('처음부터','new',1,w2);c.append(w2);C.dataset.k=k}
+ else{bt('눈 뜨기','new');if(point!=='mail')bt('이어서 하기','again',1)}
+ c.append(el('p','dim',k?cnt()+' 지어낸 이야기입니다.':'무섭고 조금 웃긴 이야기예요. 큰 소리와 갑자기 놀라는 장면이 있어요. '+(Object.keys(seen).length?cnt():'5분쯤 걸려요.')))}
+function start(p){run++;if(p!=='mail'&&saved){M=saved.M;T=saved.T;found=saved.found}$('#wave').className='';cover(0);hum(true);S[p]().catch(e=>{if(e!=='stop')console.error(e)})}
+const F={new(){start('mail')},again(){start(point)},mute(){snd=!snd;hum(snd);$('#mute').textContent=snd?'소리 끄기':'소리 켜기'},async copy(){const k=$('#cover').dataset.k,t=`[학부연구생 야간 평가서]\n결말: ${END[k][0]}\n멘탈 ${M}% / 교수님 신뢰도 ${T}% / 졸업 가능성 ${grade()}%\n총평: ${END[k][5]}\n\n랩실에 누구 있나\nhttps://posot-it.github.io/game-trial/lab-314/`;try{await navigator.clipboard.writeText(t);toast('복사했어요')}catch{toast('복사가 안 돼요. 화면을 캡처해 주세요')}}};
+G.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){A0();F[b.dataset.a]()}});
+for(const i of['back_off','back_sit','back_near','print','web_a','web_b','web_c','cam_a','cam_c'])new Image().src=`img/${i}.jpg`;
+window.claude?.hot?.snapshot?.(()=>({point,saved}));const boot=d=>{if(d?.point in S){point=d.point;saved=d.saved}cover()};window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script></body></html>
