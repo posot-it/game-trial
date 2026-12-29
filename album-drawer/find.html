@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>find</title><pre id="o">wait</pre><script>
+let n=0;const jp=u=>new Promise(r=>{const k='cb'+(n++),s=document.createElement('script');let d=0;const f=v=>{if(d)return;d=1;s.remove();r(v)};window[k]=f;s.onerror=()=>f(null);setTimeout(()=>f(null),9000);s.src=u+'&callback='+k;document.head.append(s)});
+const z=ms=>new Promise(r=>setTimeout(r,ms)),nm=s=>String(s||'').toLowerCase().replace(/[\s"“”'’.\[\]!]/g,'').replace(/\((feat|ep|single).*$/,'');
+(async()=>{const o=document.getElementById('o'),q=JSON.parse(decodeURIComponent(location.hash.slice(1))),out=[];
+ const A={};for(const[i,t,al,ty]of q){const u=`https://itunes.apple.com/search?term=${encodeURIComponent(t)}&country=KR&media=music&limit=${ty==='s'?8:25}&entity=${ty==='s'?'song':'album'}`;let r=await jp(u);if(!r){await z(3000);r=await jp(u)}
+  const R=r?.results||[],m=R.filter(x=>nm(x.collectionName||'').includes(nm(al))||nm(x.trackName||'').includes(nm(al)));const p=(m.length?m:R).slice(0,ty==='s'?1:3).map(x=>ty==='s'?[x.trackId,x.trackName,x.artistName,x.collectionId,x.artworkUrl100]:[x.collectionId,x.collectionName,x.artistName,x.trackCount,(x.releaseDate||'').slice(0,10),x.artworkUrl100]);
+  out.push([i,m.length,r?R.length:-1,...p]);o.textContent=out.map(x=>JSON.stringify(x).replaceAll('https://is1-ssl.mzstatic.com/image/thumb/','~')).join('\n')+'\n...';await z(700)}
+ o.textContent=o.textContent.replace(/\.\.\.$/,'DONE')})()</script></html>
