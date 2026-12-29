@@ -4,66 +4,80 @@
 <meta name="description" content="좋아하는 앨범을 LP 서랍처럼 넘겨 보고, 턴테이블에 올려 들어 보는 곳">
 <meta property="og:title" content="앨범 서랍"><meta property="og:description" content="좋아하는 앨범을 LP 서랍처럼 넘겨 보고, 턴테이블에 올려 들어 보는 곳"><meta property="og:type" content="website">
 <meta name="claude:search" content="좋아하는 앨범을 LP 서랍처럼 넘겨 보는 음악 기록. 재킷을 밀어 넘기고 누르면 판이 턴테이블에 올라가고 톤암이 내려와 돌아간다. 아티스트 칸막이, 별표, 검색, 아무거나 꺼내기가 있고 노션 음악 목록과 연결된다. 배포한 주소에서는 실제 표지와 미리듣기, 유튜브 재생이 된다. Vinyl record crate, turntable, album shelf, playlist.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeon+Sung&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--wall:#a92c1a;--ink:#fff3dc;--card:#f5e6c6;--dark:#2a1410;--gold:#ffd76a}
+:root{color-scheme:dark;--room:#101a17;--ink:#f6ead4;--dim:#bdb39d;--lamp:#ffc977;--paper:#f4ead3;--pen:#2a1c14;--red:#c4412b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.55 'IBM Plex Sans KR',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.55 'IBM Plex Sans KR',sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:'Do Hyeon',sans-serif;font-weight:400;line-height:1.1}
-.w{max-width:1040px;margin:auto;padding-inline:18px}
-header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-block:20px 10px}h1{font-size:clamp(34px,7vw,48px);flex:1 1 170px}
-input{height:46px;border:1.5px solid var(--ink);border-radius:4px;background:#0000;padding:0 12px;font-size:16px}input::placeholder{color:#ffe2bd}header input{flex:1 1 150px;max-width:260px}
-.b{min-height:46px;border:0;border-radius:4px;background:var(--card);color:var(--dark);padding:0 16px;font-weight:600}.o{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:4px;border:1.5px solid var(--ink);background:none;color:inherit;text-decoration:none}
-.box{position:relative;height:clamp(300px,52vw,400px);overflow:hidden}
-.bin{--s:clamp(196px,54vw,304px);position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;display:flex;padding:34px calc(50% - var(--s)*.23) 0;scrollbar-width:none;perspective:1100px}.bin::-webkit-scrollbar{display:none}
-.s{flex:0 0 calc(var(--s)*.46);scroll-snap-align:center;position:relative;height:var(--s);border:0;padding:0;background:none}
-.j{position:absolute;left:50%;top:0;width:var(--s);height:var(--s);margin-left:calc(var(--s)/-2);transform:translateX(var(--x,0)) translateY(var(--y,0)) rotateY(var(--r,0deg)) scale(var(--k,1));box-shadow:0 10px 24px #0007;border-radius:2px;background:#222;transition:translate .35s}
-.cv{position:relative;display:block;overflow:hidden;border-radius:2px;aspect-ratio:1;width:100%}.cv svg{display:block;width:100%;height:100%}.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cv .g4{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}.cv .g4 img{position:static;height:100%;width:100%}
-.cv b{position:absolute;left:0;right:0;bottom:0;background:#1a0b07d9;color:#fff;font:400 18px/1.3 'Do Hyeon',sans-serif;padding:6px 10px;text-align:left}
-.cv .star{position:absolute;right:7px;top:7px;width:26px;height:26px;fill:var(--gold);stroke:#171310;stroke-width:1.5}
-.j::after{content:"";position:absolute;inset:0;border-radius:2px;background:linear-gradient(90deg,#0005,#0000 3%,#ffffff1c 5%,#0000 12%),rgba(20,6,2,var(--d,0));pointer-events:none}
-.s.out .j{translate:0 -8px}
-.fr{position:absolute;inset:auto 0 0;height:74px;background:linear-gradient(#dca064,#b87a3e 12%,#a96c33 88%,#6f4119);box-shadow:0 -7px 16px #0006;pointer-events:none}
-.fr::before,.tt::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(1deg,#0000 0 9px,#6f411926 9px 10px,#0000 10px 21px,#6f41191c 21px 22px);border-radius:inherit}
-.fr p{position:absolute;left:50%;top:15px;transform:translateX(-50%);background:var(--card);color:var(--dark);border:4px solid #7c6a4c;border-radius:3px;padding:4px 18px;font:400 19px/1.3 'Do Hyeon',sans-serif;white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis}
-.ar{position:absolute;top:calc(50% - 50px);z-index:3;width:46px;height:64px;border:0;background:#2a1410cc;font-size:26px;border-radius:4px}.ar.l{left:8px}.ar.r{right:8px}@media(max-width:560px){.ar{display:none}}
-nav{display:flex;gap:6px;overflow-x:auto;padding:14px max(18px,calc(50vw - 502px)) 0;background:#7c1d10;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
-nav button{flex:none;min-height:46px;border:0;border-radius:10px 10px 0 0;background:#00000038;padding:0 15px;white-space:nowrap}nav button[aria-pressed=true]{background:var(--card);color:var(--dark);font-weight:600}
-.deck{background:#4a1108;padding-block:clamp(20px,4vw,44px)}.g{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
-.tt{position:relative;aspect-ratio:100/78;border-radius:10px;background:linear-gradient(160deg,#d99a5c,#a5682f 60%,#8a5324);box-shadow:0 8px 16px #0006,inset 0 2px 0 #ffffff50,inset 0 -8px 14px #0004;overflow:hidden}
-.pl{position:absolute;left:6%;top:6.4%;width:68%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#3b3532 0 60%,#191513 61% 93%,#8d8680 94% 97%,#4b4541 98%);box-shadow:0 5px 14px #0009}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}h1,h2,h3,p{margin:0}h1,h2,h3,.f{font-family:'Yeon Sung',serif;font-weight:400;line-height:1.12}
+.w{max-width:1180px;margin:auto;padding-inline:clamp(16px,3vw,32px)}
+/* 벽: 짙은 초록 세로 패널, 위에서 떨어지는 전구색 조명 */
+.room{position:relative;background:repeating-linear-gradient(90deg,#0b1311 0 2px,#16241f 2px 5px,#14211d 5px 32px,#0f1a17 32px 34px)}
+.room::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 34%,#ffb85a2e,#0000 72%),linear-gradient(#0a110ff0,#0a110f00 90px);pointer-events:none}
+header{position:relative;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-block:18px 16px}
+h1{font-size:clamp(34px,5vw,50px);flex:1 1 200px;color:#ffe3b0;text-shadow:0 0 18px #ff9d3c99,0 0 2px #ffcf8a}
+input{height:46px;border:1px solid #ffffff4d;border-radius:3px;background:#0a110f99;padding:0 13px;font-size:16px}input::placeholder{color:var(--dim)}header input{flex:0 1 230px}
+.b{min-height:46px;border:0;border-radius:3px;background:var(--lamp);color:#2a1708;padding:0 16px;font-weight:600}
+/* 진열장: 앞을 보고 선 재킷 두 줄 */
+.cab{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(10px,2vw,26px);align-items:end}
+.sp{width:clamp(84px,9.5vw,124px);align-self:stretch;margin-bottom:16px;border-radius:4px;background:linear-gradient(100deg,#6d4024,#4a2915 40%,#38200f);box-shadow:inset 0 0 0 5px #2a1709,0 12px 22px #0009;display:grid;align-content:space-evenly;justify-items:center;padding:12px 0}
+.sp i{width:68%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#6b625a 0 13%,#1b1715 14% 30%,#2b2522 31% 62%,#0e0b0a 63% 74%,#8d7a5c 75% 79%,#17110e 80%)}.sp i:first-child{width:38%}.play .sp i:last-child{animation:th .46s ease-in-out infinite alternate}@keyframes th{to{transform:scale(1.022)}}
+.shelf{position:relative;background:linear-gradient(#24160c,#170d07);border:solid #4c2c17;border-width:9px 9px 0;box-shadow:0 16px 34px #000a,inset 0 0 40px #000c}
+.bin{--s:clamp(104px,14.6vw,166px);display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:var(--s);gap:0 12px;overflow-x:auto;overflow-y:hidden;padding:0 14px;scrollbar-width:none;overscroll-behavior-x:contain}.bin::-webkit-scrollbar{display:none}
+.s{position:relative;border:0;padding:20px 0 13px;background:none;text-align:left}
+.s::before{content:"";position:absolute;z-index:0;left:-7px;right:-7px;top:0;height:100%;background:linear-gradient(#ffcf8a 0 2px,#ffb04f5c 3px,#ff9d3c1c 42%,#0000 78%)}
+.s::after{content:"";position:absolute;left:-7px;right:-7px;bottom:0;height:13px;background:linear-gradient(#8a5630,#5f3719 55%,#3a200d)}
+.j{position:relative;z-index:1;display:block;box-shadow:0 5px 9px #000a,0 0 0 1px #0005;transition:transform .3s,filter .3s;filter:brightness(.84)}
+.s:hover .j,.s:focus-visible .j{filter:none;transform:translateY(-4px)}.s[aria-current=true] .j{filter:none;transform:translateY(-7px);box-shadow:0 0 0 3px var(--lamp),0 12px 18px #000c}
+.cv{position:relative;display:block;overflow:hidden;aspect-ratio:1;width:100%}.cv svg{display:block;width:100%;height:100%}.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cv .g4{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}.cv .g4 img{position:static}
+.cv b{position:absolute;left:0;right:0;bottom:0;background:#120c08e0;color:#fff;font:400 17px/1.25 'Yeon Sung',serif;padding:5px 8px;text-align:left}
+.cv .star{position:absolute;right:5px;top:5px;width:22px;height:22px;fill:#ffd36b;stroke:#171310;stroke-width:1.5}
+.ar{position:absolute;top:calc(50% - 34px);z-index:3;width:46px;height:68px;border:0;background:#0b0705d9;font-size:26px;border-radius:3px}.ar.l{left:-9px}.ar.r{right:-9px}
+nav{position:relative;display:flex;gap:2px 18px;overflow-x:auto;padding:8px max(16px,calc(50vw - 558px)) 10px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{flex:none;min-height:46px;border:0;background:none;padding:0 2px;white-space:nowrap;color:var(--dim);border-bottom:3px solid #0000}nav button[aria-pressed=true]{color:#ffe3b0;border-color:var(--lamp);font-weight:600}
+/* 바 테이블 */
+.deck{position:relative;background:radial-gradient(70% 90% at 34% 0,#ffb65a4d,#0000 70%),repeating-linear-gradient(.6deg,#0000 0 11px,#1d0d0533 11px 12px,#0000 12px 27px,#1d0d0526 27px 29px),linear-gradient(#6a3d20,#4a2813 45%,#2f180a);border-top:7px solid #8d5830;padding-block:clamp(22px,3.4vw,44px) clamp(28px,4vw,54px);box-shadow:inset 0 14px 26px #0005}
+.g{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(22px,4vw,56px);align-items:start}
+.tt{position:relative;aspect-ratio:100/78;border-radius:8px;background:linear-gradient(155deg,#3a3f3d,#232726 55%,#171a19);box-shadow:0 22px 34px #0009,inset 0 1.5px 0 #ffffff40,inset 0 -7px 0 #0c0e0d;overflow:hidden}
+.pl{position:absolute;left:6%;top:6.4%;width:68%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2f2a27 0 60%,#191513 61% 91%,#0000 92%),repeating-conic-gradient(#d9cdb8 0 1.4deg,#6f675b 1.4deg 3deg);box-shadow:0 5px 14px #000b}
 .rec{position:absolute;left:9%;top:10.3%;width:62%;aspect-ratio:1;border-radius:50%;transition:opacity .2s}.rec.none{opacity:0}
-.spin{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#0f0b0a 0 1.5px,#241d1b 1.5px 2.5px);animation:sp 1.8s linear infinite;animation-play-state:paused}.on .spin{animation-play-state:running}@keyframes sp{to{transform:rotate(1turn)}}
-.spin::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#0000 0 44%,#0f0b0a 44% 45%,#0000 45% 71%,#0f0b0a 71% 72%,#0000 72%)}
-.shine{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 8%,#ffffff2b 13%,#fff0 18% 58%,#ffffff2b 63%,#fff0 68%);pointer-events:none}
+.spin{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#0c0a09 0 1.5px,#221c1a 1.5px 2.5px);animation:sp 1.8s linear infinite;animation-play-state:paused}.on .spin{animation-play-state:running}@keyframes sp{to{transform:rotate(1turn)}}
+.spin::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#0000 0 44%,#0b0908 44% 45%,#0000 45% 71%,#0b0908 71% 72%,#0000 72%)}
+.shine{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 8%,#ffd9a045 13%,#fff0 18% 58%,#ffd9a045 63%,#fff0 68%);pointer-events:none}
 .lb{position:absolute;inset:33%;border-radius:50%;overflow:hidden;background:var(--l,#d1495b)}.lb .cv{border-radius:50%}.lb .cv b,.lb .star{display:none}
 .hole{position:absolute;inset:48.4%;border-radius:50%;background:#d9d2c8;z-index:2}
-.drop{animation:dr .95s cubic-bezier(.3,.7,.3,1)}@keyframes dr{0%{transform:translate(72%,-105%) rotate(28deg) scale(1.12);filter:drop-shadow(0 26px 18px #000a)}60%{transform:translate(0,-9%) scale(1.07);filter:drop-shadow(0 22px 14px #0009)}100%{transform:none;filter:none}}
-.arm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.arm .a{transform-origin:88px 14px;transform:rotate(var(--a,9deg));transition:transform .95s cubic-bezier(.4,0,.3,1)}.arm.track .a{transition:transform .6s linear}.arm .sh{opacity:.35;transform-origin:88px 14px;transform:translate(1.2px,1.8px) rotate(var(--a,9deg));transition:inherit}
-.pw{position:absolute;right:4.5%;bottom:6%;width:17%;aspect-ratio:1;border-radius:50%;border:0;padding:0;min-width:52px;background:radial-gradient(circle at 35% 30%,#fff8ea,#cfc3ab);color:var(--dark);box-shadow:0 4px 8px #0007;display:grid;place-items:center}.pw svg{width:42%;fill:currentColor}
-.led{position:absolute;right:25%;bottom:7%;width:9px;height:9px;border-radius:50%;background:#5e2415}.on .led{background:#ff5a36;box-shadow:0 0 9px #ff5a36}
-.bar{display:grid;gap:4px;margin-top:14px}.bar strong{font:400 21px/1.25 'Do Hyeon',sans-serif}.bar progress{width:100%;height:4px;appearance:none;border:0;background:#ffffff30;margin-top:6px}.bar progress::-webkit-progress-bar{background:#ffffff30}.bar progress::-webkit-progress-value{background:var(--gold)}.bar progress::-moz-progress-bar{background:var(--gold)}
-.src{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.src button{min-height:46px;border-radius:4px;border:1.5px solid var(--ink);background:none;padding:0 14px}.src [aria-pressed=true]{background:var(--card);color:var(--dark);font-weight:600}
+.drop{animation:dr .95s cubic-bezier(.3,.7,.3,1)}@keyframes dr{0%{transform:translate(20%,-115%) rotate(28deg) scale(1.12);filter:drop-shadow(0 26px 18px #000a)}60%{transform:translate(0,-9%) scale(1.07);filter:drop-shadow(0 22px 14px #0009)}100%{transform:none;filter:none}}
+.arm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.arm .a{transform-origin:88px 14px;transform:rotate(var(--a,9deg));transition:transform .95s cubic-bezier(.4,0,.3,1)}.arm.track .a{transition:transform .6s linear}.arm .sh{opacity:.45;transform-origin:88px 14px;transform:translate(1.2px,1.8px) rotate(var(--a,9deg));transition:inherit}
+.pw{position:absolute;right:4.5%;bottom:6%;width:16%;aspect-ratio:1;border-radius:50%;border:0;padding:0;min-width:52px;background:radial-gradient(circle at 35% 28%,#fff3da,#d2b98c);color:var(--pen);box-shadow:0 4px 8px #0009;display:grid;place-items:center}.pw svg{width:42%;fill:currentColor}
+.led{position:absolute;right:25%;bottom:7%;width:9px;height:9px;border-radius:50%;background:#4b1a10}.on .led{background:#ff5a36;box-shadow:0 0 10px #ff5a36}
+.bar{display:grid;gap:2px;margin-top:18px}.bar strong{font:400 25px/1.2 'Yeon Sung',serif;color:#ffe3b0}.bar progress{width:100%;height:4px;appearance:none;border:0;background:#ffffff30;margin-top:9px}.bar progress::-webkit-progress-bar{background:#ffffff30}.bar progress::-webkit-progress-value{background:var(--lamp)}.bar progress::-moz-progress-bar{background:var(--lamp)}
+.src{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.src button{min-height:46px;border-radius:3px;border:1px solid #ffffff73;background:#0003;padding:0 14px}.src [aria-pressed=true]{background:var(--lamp);border-color:var(--lamp);color:#2a1708;font-weight:600}
 #yt{margin-top:14px;aspect-ratio:16/9;background:#000}#yt[hidden]{display:none}#yt>*{width:100%;height:100%;border:0;display:block}
-.in h2{font-size:clamp(29px,5vw,42px)}.in .m{margin-top:6px}.in .t{color:var(--gold);font-weight:600}.in h3{font-size:21px;margin-top:24px}
-.so{list-style:none;margin:8px 0 0;padding:0}.so li{border-bottom:1px solid #ffffff2e;display:flex;align-items:center;min-height:46px}.so li>span{flex:1;padding:8px 0}.so button{width:100%;min-height:46px;border:0;background:none;text-align:left;padding:8px 0;display:flex;gap:12px;align-items:center}.so button span{flex:1}.so svg{width:15px;height:15px;fill:var(--gold);flex:none}.so [aria-current=true]{color:var(--gold);font-weight:600}
-.lk{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-details{margin-top:18px}summary{min-height:46px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}.add{display:flex;gap:8px}.add input{flex:1}
-@media(max-width:560px){h1{flex-basis:100%}header input{max-width:none}}
-@media(max-width:820px){.g{grid-template-columns:1fr}.tt{max-width:560px}}
-footer{padding-block:18px 34px;font-size:14px}footer p{margin-top:6px}footer button{min-height:46px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;padding:0 14px 0 0}footer a{color:inherit}
-.none{margin:auto;padding:30px 10px 90px;text-align:center;flex:0 0 260px}
+/* 신청곡 종이 */
+.in{position:relative;background:var(--paper);color:var(--pen);padding:26px 24px 20px;box-shadow:0 18px 30px #0008;transform:rotate(.5deg);min-height:300px;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),97.5% 100%,95% calc(100% - 7px),92.5% 100%,90% calc(100% - 7px),87.5% 100%,85% calc(100% - 7px),82.5% 100%,80% calc(100% - 7px),77.5% 100%,75% calc(100% - 7px),72.5% 100%,70% calc(100% - 7px),67.5% 100%,65% calc(100% - 7px),62.5% 100%,60% calc(100% - 7px),57.5% 100%,55% calc(100% - 7px),52.5% 100%,50% calc(100% - 7px),47.5% 100%,45% calc(100% - 7px),42.5% 100%,40% calc(100% - 7px),37.5% 100%,35% calc(100% - 7px),32.5% 100%,30% calc(100% - 7px),27.5% 100%,25% calc(100% - 7px),22.5% 100%,20% calc(100% - 7px),17.5% 100%,15% calc(100% - 7px),12.5% 100%,10% calc(100% - 7px),7.5% 100%,5% calc(100% - 7px),2.5% 100%,0 calc(100% - 7px))}
+.in :focus-visible{outline-color:var(--red)}.in h2{font-size:clamp(28px,3.4vw,38px)}.in .m{margin-top:5px}.in .t{color:var(--red);font-weight:600}.in h3{font-size:21px;margin-top:20px;color:var(--red)}
+.so{list-style:none;margin:4px 0 0;padding:0;max-height:330px;overflow-y:auto;overscroll-behavior:auto}.so li{border-bottom:1px solid #2a1c1438;display:flex;align-items:center;min-height:45px}.so li>span{flex:1;padding:7px 0}.so button{width:100%;min-height:45px;border:0;background:none;text-align:left;padding:7px 2px;display:flex;gap:12px;align-items:center}.so button span{flex:1}.so svg{width:14px;height:14px;fill:var(--red);flex:none}.so [aria-current=true]{color:var(--red);font-weight:600}
+.lk{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;align-items:center}.lk .b{background:var(--red);color:#fff}.o{display:inline-flex;align-items:center;min-height:45px;color:inherit;text-underline-offset:4px}
+details{margin-top:6px}summary{min-height:45px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}.add{display:flex;gap:8px}.add input{flex:1;background:#fff;border-color:#2a1c1480}.add input::placeholder{color:#6d5c4d}
+footer{padding-block:18px 34px;font-size:14px;color:var(--dim)}footer p{margin-top:6px}footer button{min-height:46px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;padding:0 14px 0 0}footer a{color:inherit}
+.none{padding:60px 20px;width:min(80vw,420px);grid-row:1/3}
+@media(max-width:820px){.g{grid-template-columns:1fr}.sp{display:none}.cab{grid-template-columns:1fr}.ar{display:none}}
+@media(max-width:560px){h1{flex-basis:100%}header input{flex:1 1 150px}.bin{--s:33vw;gap:0 10px}.shelf{margin-inline:-6px}}
+/* 노션 임베드: 제목과 안내를 빼고 진열장과 턴테이블만 */
+.mini header h1,.mini footer{display:none}.mini header{padding-block:10px}.mini header input{flex:1}.mini .w{padding-inline:14px}.mini .deck{padding-block:18px 26px}
+.mini .bin{--s:clamp(92px,15vw,128px);grid-template-rows:auto}.mini .sp{display:none}.mini .cab{grid-template-columns:1fr}.mini nav{padding-inline:14px}.mini .in{min-height:0;padding:18px 18px 20px}.mini .so{max-height:200px}
+@media(min-width:620px){.mini .g{grid-template-columns:1fr 1fr;gap:22px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition:none!important}.spin{animation:none!important}}
 </style></head><body>
-<div class="w"><header><h1>앨범 서랍</h1><input id="q" type="search" placeholder="앨범, 가수, 곡" aria-label="앨범, 가수, 곡 찾기"><button class="b" id="rnd">아무거나 틀기</button></header></div>
-<div class="box"><div class="bin" id="bin" tabindex="0" aria-label="앨범 넘기기"></div><button class="ar l" id="pv" aria-label="이전 앨범">‹</button><button class="ar r" id="nx" aria-label="다음 앨범">›</button><div class="fr"><p id="lab"></p></div></div>
-<nav id="tabs" aria-label="칸막이"></nav>
+<div class="room" id="room"><div class="w"><header><h1>앨범 서랍</h1><input id="q" type="search" placeholder="앨범, 가수, 곡" aria-label="앨범, 가수, 곡 찾기"><button class="b" id="rnd">아무거나 틀기</button></header>
+<div class="cab"><div class="sp" aria-hidden="true"><i></i><i></i></div><div class="shelf"><div class="bin" id="bin" aria-label="앨범 진열장"></div><button class="ar l" id="pv" aria-label="왼쪽으로">‹</button><button class="ar r" id="nx" aria-label="오른쪽으로">›</button></div><div class="sp" aria-hidden="true"><i></i><i></i></div></div></div>
+<nav id="tabs" aria-label="칸막이"></nav></div>
 <section class="deck"><div class="w g"><div>
 <div class="tt" id="tt"><div class="pl"></div><div class="rec none" id="rec"><div class="spin"><div class="lb" id="lb"></div></div><div class="shine"></div><i class="hole"></i></div>
-<svg class="arm" id="arm" viewBox="0 0 100 78" aria-hidden="true"><circle cx="88" cy="14" r="8" fill="#2a211d"/><circle cx="88" cy="14" r="6" fill="#8f8881"/><g class="sh"><path d="M88 14V58l-2.500 5" stroke="#000" stroke-width="2" fill="none"/></g><g class="a"><path d="M88 3v8" stroke="#2a211d" stroke-width="5"/><path d="M88 11V56.500l-2.600 4.500" stroke="#ece6dc" stroke-width="1.700" fill="none" stroke-linejoin="round"/><path d="M83.300 59.800l3.400 1.800-2.300 4.600-3.400-1.800z" fill="#2a211d"/><circle cx="88" cy="14" r="3.200" fill="#ece6dc"/></g></svg>
+<svg class="arm" id="arm" viewBox="0 0 100 78" aria-hidden="true"><circle cx="88" cy="14" r="8" fill="#101211"/><circle cx="88" cy="14" r="6" fill="#7d7a74"/><g class="sh"><path d="M88 14V58l-2.500 5" stroke="#000" stroke-width="2" fill="none"/></g><g class="a"><path d="M88 3v8" stroke="#0e0f0f" stroke-width="5"/><path d="M88 11V56.500l-2.600 4.500" stroke="#f1e6d0" stroke-width="1.500" fill="none" stroke-linejoin="round"/><path d="M83.300 59.800l3.400 1.800-2.300 4.600-3.400-1.800z" fill="#c4412b"/><circle cx="88" cy="14" r="3.200" fill="#f1e6d0"/></g></svg>
 <i class="led"></i><button class="pw" id="pw" aria-label="재생"></button></div>
-<div class="bar"><strong id="nw">판을 골라 올려 보세요</strong><span id="ns" role="status">서랍 맨 앞 재킷을 누르면 판이 올라가요.</span><progress id="pg" max="1" value="0" aria-label="재생 위치"></progress></div>
+<div class="bar"><strong id="nw">무슨 판을 틀까요?</strong><span id="ns" role="status">진열장에서 재킷을 누르면 판이 올라가요.</span><progress id="pg" max="1" value="0" aria-label="재생 위치"></progress></div>
 <div class="src" id="src"></div><div id="yt" hidden></div></div>
 <div class="in" id="out" aria-live="polite"></div></div></section>
 <div class="w"><footer><p id="st" role="status"></p><p><button id="re" hidden>노션 다시 불러오기</button><button id="cp" hidden>배포용 목록 복사</button></p><p id="cr"></p></footer></div>
@@ -118,19 +132,15 @@ let tab=load('album-tab','전체'),q='',L=[],cur=-1;
 function tabs(){const c={};all.forEach(a=>{if(!a.mix)c[a.ar]=(c[a.ar]||0)+1});const T=['전체','별표',...Object.keys(c).sort((a,b)=>c[b]-c[a]),'곡 모음'];if(!T.includes(tab))tab='전체';$('tabs').innerHTML=T.map(t=>`<button data-t="${esc(t)}" aria-pressed="${t===tab}">${esc(t)}</button>`).join('')}
 function list(){return all.filter(a=>tab==='전체'||(tab==='별표'?a.fav:tab==='곡 모음'?a.mix:!a.mix&&a.ar===tab)).filter(a=>!q||norm([a.al,a.ar,...a.so].join(' ')).includes(norm(q))).sort((a,b)=>(a.mix-b.mix)||(tab==='전체'?a.ar.localeCompare(b.ar,'ko'):0)||b.y.localeCompare(a.y))}
 const bin=$('bin');
-function build(keep){const k=keep&&L[cur]&&key(L[cur]);L=list();bin.innerHTML=L.map((a,i)=>`<button class="s" data-i="${i}" aria-label="${esc(a.ar)}, ${esc(a.al)} 틀기"><span class="j">${sleeve(a,500)}</span></button>`).join('')||'<p class="none">이 칸에는 맞는 앨범이 없어요. 다른 칸이나 검색어로 찾아보세요.</p>';let i=k?L.findIndex(a=>key(a)===k):-1;if(i<0&&L.length>4)i=L.findIndex((a,k)=>k>1&&a.fav);if(i<0)i=Math.min(L.length-1,L.length>4?3:Math.floor(L.length/2));cur=-1;to(Math.max(0,i),1);layout()}
-function paint(){[...bin.children].forEach((e,i)=>{const j=e.firstElementChild;if(L[i]&&j)j.innerHTML=sleeve(L[i],500)});if(P.a)$('lb').innerHTML=sleeve(P.a,300);if(L[cur])show()}
-const step=()=>bin.firstElementChild?.offsetWidth||1;
-function to(i,now){bin.scrollTo({left:i*step(),behavior:now||calm?'instant':'smooth'})}
-function layout(){if(!L.length){cur=-1;$('lab').textContent='빈 칸';$('out').innerHTML='';return}const w=step(),c=bin.scrollLeft/w,S=w/.46;[...bin.children].forEach((e,i)=>{const d=i-c,b=Math.max(-1,Math.min(1,d)),far=Math.abs(d);if(far>9){e.style.visibility='hidden';return}e.style.visibility='';e.style.zIndex=100-Math.round(far*4);const j=e.firstElementChild.style;j.setProperty('--x',`${b*S*.2}px`);j.setProperty('--r',`${-b*48}deg`);j.setProperty('--k',1-Math.min(1,far)*.16);j.setProperty('--y',`${Math.min(1,far)*S*.07}px`);j.setProperty('--d',Math.min(.45,far*.13))});
- const n=Math.max(0,Math.min(L.length-1,Math.round(c)));if(n!==cur){cur=n;show()}}
-let rf=0;bin.addEventListener('scroll',()=>{cancelAnimationFrame(rf);rf=requestAnimationFrame(layout)},{passive:true});
+function build(keep){const k=keep&&L[cur]&&key(L[cur]);L=list();bin.innerHTML=L.map((a,i)=>`<button class="s" data-i="${i}" aria-label="${esc(a.ar)}, ${esc(a.al)} 틀기"><span class="j">${sleeve(a,300)}</span></button>`).join('')||'<p class="none">이 칸에는 맞는 앨범이 없어요. 다른 칸이나 검색어로 찾아보세요.</p>';let i=k?L.findIndex(a=>key(a)===k):P.a?L.findIndex(a=>key(a)===key(P.a)):-1;if(i<0)i=L.findIndex(a=>a.fav);cur=-1;if(!L.length){$('out').innerHTML='<p>고른 앨범이 없어요.</p>';return}sel(Math.max(0,i),1);if(!keep&&!P.a)bin.scrollLeft=0}
+function sel(i,now){cur=i;[...bin.children].forEach((e,k)=>e.setAttribute('aria-current',k===i));const e=bin.children[i];if(e)bin.scrollTo({left:e.offsetLeft-bin.clientWidth/2+e.offsetWidth/2,behavior:now||calm?'instant':'smooth'});show()}
+function paint(){[...bin.children].forEach((e,i)=>{const j=e.firstElementChild;if(L[i]&&j)j.innerHTML=sleeve(L[i],300)});if(P.a)$('lb').innerHTML=sleeve(P.a,300);if(L[cur])show()}
 /* ---------- 앨범 정보 ---------- */
 const mine=load('album-yt',{}),ytOf=a=>mine[key(a)]||a.yt||'',same=(a,b)=>a&&b&&key(a)===key(b);
 const PLAY='<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>',STOP='<svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>';
 const TR={};/* 앨범별 곡 목록 */
 async function tracks(a){const k=key(a);if(TR[k])return TR[k];let r=[];if(a.t){r=a.t.map((t,i)=>({...(X.t[t]||{}),n:a.mix?a.so[i]:a.al})).filter(x=>x.p)}else if(cid(a)&&!IN){const d=await jp(`${IT}lookup?id=${cid(a)}&entity=song&country=US&limit=60`);if(!d)return[];r=(d.results||[]).filter(x=>x.wrapperType==='track'&&ok(x.previewUrl)).map(x=>({n:x.trackName,p:ok(x.previewUrl),u:ok(x.trackViewUrl)}))}if(r.length)TR[k]=r;return r}
-function show(){const a=L[cur];$('lab').textContent=a.ar;const f=encodeURIComponent(`${a.ar} ${a.mix?a.so[0]||'':a.al}`.trim()),tr=TR[key(a)],ap=info(a)?.u||(a.t||[]).map(t=>X.t[t]?.u).find(Boolean),now=same(P.a,a);
+function show(){const a=L[cur];const f=encodeURIComponent(`${a.ar} ${a.mix?a.so[0]||'':a.al}`.trim()),tr=TR[key(a)],ap=info(a)?.u||(a.t||[]).map(t=>X.t[t]?.u).find(Boolean),now=same(P.a,a);
  const fv=n=>a.so.some(s=>norm(s).replace(/\(.*/,'')===norm(n).replace(/\(.*/,'')),rest=!a.mix&&tr?.length?a.so.filter(s=>!tr.some(x=>norm(x.n).replace(/\(.*/,'')===norm(s).replace(/\(.*/,''))):a.so;
  const pi=n=>tr?.findIndex(x=>x.n===n)??-1,li=(n,i)=>`<li><button data-k="${i}" aria-current="${now&&P.src==='it'&&P.i===i}"><span>${esc(n)}</span>${now&&P.on&&P.src==='it'&&P.i===i?STOP:PLAY}</button></li>`;
  $('out').innerHTML=`<h2>${esc(a.mix?a.ar:a.al)}</h2><p class="m">${esc(a.mix?'좋아하는 곡 모음':a.ar)}${a.single?', 싱글':''}${a.y?`, ${+a.y.slice(0,4)}년 ${+a.y.slice(5,7)}월`:''}${a.fav?' <span class="t">별표</span>':''}</p>
@@ -145,12 +155,12 @@ const P={a:null,src:'it',i:0,on:false,pos:0,job:0},au=$('au'),wait=ms=>new Promi
 const ang=(d,t)=>{$('arm').classList.toggle('track',!!t);$('arm').style.setProperty('--a',d+'deg')};
 let ac=null;function crack(){try{ac??=new AudioContext();ac.resume();const n=ac.sampleRate*.7,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*.012+(Math.random()>.9994?(Math.random()-.5)*.9:0);x[40]=.8;x[41]=-.6;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=.22;s.connect(g).connect(ac.destination);s.start()}catch{}}
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-function face(){$('tt').classList.toggle('on',P.on);$('pw').innerHTML=P.on?STOP:PLAY;$('pw').setAttribute('aria-label',P.on?'멈춤':'재생');const a=P.a;if(a){const n=TR[key(a)]?.[P.i]?.n;$('nw').textContent=P.src==='it'&&n?n:a.mix?a.ar:a.al}
+function face(){$('tt').classList.toggle('on',P.on);$('room').classList.toggle('play',P.on);$('pw').innerHTML=P.on?STOP:PLAY;$('pw').setAttribute('aria-label',P.on?'멈춤':'재생');const a=P.a;if(a){const n=TR[key(a)]?.[P.i]?.n;$('nw').textContent=P.src==='it'&&n?n:a.mix?a.ar:a.al}
  $('src').innerHTML=a&&!IN?`${TR[key(a)]?.length?`<button data-s="it" aria-pressed="${P.src==='it'}">미리듣기 30초</button>`:''}${ytOf(a)?`<button data-s="yt" aria-pressed="${P.src==='yt'}">${/^[\w-]{11}$/.test(ytOf(a))?'유튜브로 듣기':'유튜브로 앨범 전체'}</button>`:''}${P.src==='it'&&TR[key(a)]?.length>1?'<button data-s="nx">다음 곡</button>':''}`:'';if(L[cur])show()}
 const sayN=t=>$('ns').textContent=t;
 async function put(a,src,i=0){const job=++P.job,neu=!same(P.a,a);try{if(!IN&&!au.dataset.un){au.src=SIL;au.play().then(()=>au.dataset.un=1).catch(()=>{})}else au.pause()}catch{}if(src!=='yt')ytStop();
  P.on=false;P.a=a;P.i=i;P.src=src||'it';$('pg').value=0;const y=$('tt').getBoundingClientRect();if(y.top<0||y.bottom>innerHeight)$('tt').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
- const got=tracks(a);if(neu){ang(9);$('tt').classList.remove('on');$('rec').classList.add('none');$('rec').classList.remove('drop');sayN('판을 꺼내는 중이에요.');[...bin.children].forEach((e,k)=>e.classList.toggle('out',same(L[k],a)));await wait(350);if(job!==P.job)return;$('lb').style.setProperty('--l',lab(a));$('lb').innerHTML=sleeve(a,300);$('rec').classList.remove('none');void $('rec').offsetWidth;$('rec').classList.add('drop');await wait(900);if(job!==P.job)return}
+ const got=tracks(a);if(neu){ang(9);$('tt').classList.remove('on');$('rec').classList.add('none');$('rec').classList.remove('drop');sayN('판을 꺼내는 중이에요.');await wait(350);if(job!==P.job)return;$('lb').style.setProperty('--l',lab(a));$('lb').innerHTML=sleeve(a,300);$('rec').classList.remove('none');void $('rec').offsetWidth;$('rec').classList.add('drop');await wait(900);if(job!==P.job)return}
  const tr=await got;if(job!==P.job)return;if(!src)P.src=tr.length?'it':ytOf(a)?'yt':'it';P.i=Math.min(i,Math.max(0,tr.length-1));$('tt').classList.add('on');ang(26);await wait(neu||i===0?900:500);if(job!==P.job)return;crack();
  if(P.src==='yt'&&!IN){P.on=false;face();sayN(a.ar+' · 유튜브');return ytPlay(ytOf(a))}
  if(!tr.length){P.on=true;P.quiet=Date.now();face();sayN(IN?'여기서는 판만 돌아요. 노래는 배포한 주소에서 나와요.':'미리듣기를 찾지 못했어요. 아래에 유튜브 링크를 붙이면 틀 수 있어요.');return}
@@ -167,10 +177,10 @@ function ytStop(){try{yp?.destroy?.()}catch{}yp=null;$('yt').hidden=true;$('yt')
 async function ytPlay(id){ytStop();$('yt').hidden=false;$('yt').innerHTML='<div id="yf"></div>';const job=P.job;try{await ytApi()}catch{ytStop();ang(9);$('tt').classList.remove('on');return sayN('유튜브를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.')}if(job!==P.job)return;const lst=!/^[\w-]{11}$/.test(id);
  yp=new YT.Player('yf',{...(lst?{}:{videoId:id}),playerVars:{autoplay:1,playsinline:1,rel:0,origin:location.origin,...(lst?{listType:'playlist',list:id}:{})},events:{onReady:e=>{try{e.target.playVideo()}catch{}},onStateChange:e=>{if(P.src!=='yt')return;if(e.data===1){P.on=true;$('tt').classList.add('on');face();const t=yp.getVideoData?.().title;if(t)$('nw').textContent=t}else if(e.data===2||e.data===0){P.on=false;ang(9);face()}},onError:()=>{P.err=job;P.on=false;ang(9);face();$('ns').innerHTML=`이 창에서는 막힌 영상이에요. <a href="https://www.youtube.com/${lst?'playlist?list=':'watch?v='}${id}" target="_blank" rel="noopener" style="color:inherit">유튜브에서 열기</a>`}}});setTimeout(()=>{if(job===P.job&&!P.on&&P.err!==job)sayN('영상의 재생 버튼을 누르면 판이 돌아요.')},3500)}
 /* ---------- 조작 ---------- */
-bin.addEventListener('click',e=>{const b=e.target.closest('.s');if(!b)return;const i=+b.dataset.i;if(i===cur)put(L[i]);else to(i)});
-$('pv').addEventListener('click',()=>to(Math.max(0,cur-1)));$('nx').addEventListener('click',()=>to(Math.min(L.length-1,cur+1)));
-bin.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();to(Math.max(0,Math.min(L.length-1,cur+d)))}});
-$('rnd').addEventListener('click',()=>{if(q||L.length<2){q=$('q').value='';tab='전체';tabs();build()}let i;do i=Math.floor(Math.random()*L.length);while(i===cur&&L.length>1);to(i,1);layout();put(L[i])});
+bin.addEventListener('click',e=>{const b=e.target.closest('.s');if(!b)return;sel(+b.dataset.i);put(L[cur])});
+const slide=d=>bin.scrollBy({left:d*bin.clientWidth*.8,behavior:calm?'instant':'smooth'});$('pv').addEventListener('click',()=>slide(-1));$('nx').addEventListener('click',()=>slide(1));
+bin.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&e.shiftKey){e.preventDefault();bin.scrollLeft+=e.deltaY}},{passive:false});
+$('rnd').addEventListener('click',()=>{if(q||L.length<2){q=$('q').value='';tab='전체';tabs();build()}let i;do i=Math.floor(Math.random()*L.length);while(i===cur&&L.length>1);sel(i);put(L[i])});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;save('album-tab',tab);tabs();build()});
 $('q').addEventListener('input',()=>{q=$('q').value.trim();if(q&&tab!=='전체'){tab='전체';tabs()}build(1)});
 /* ---------- 노션 (Claude 안에서만) ---------- */
@@ -183,7 +193,7 @@ async function pull(){if(!nt||busy)return;busy=true;$('re').hidden=true;say('노
 $('re').addEventListener('click',pull);
 $('cp').addEventListener('click',async()=>{const t='window.ALBUMS=[\n'+all.map(a=>JSON.stringify(Object.fromEntries(Object.entries(a).filter(([k,v])=>k!=='url'&&v&&!(k!=='so'&&k!=='y'&&v.length===0))))).join(',\n')+'\n];\n';try{await navigator.clipboard.writeText(t);say('복사했어요. 깃허브 game-trial 저장소의 album-drawer/albums.js 내용을 이걸로 바꾸면 배포한 서랍도 새로워져요.')}catch{say('복사가 막혔어요. 이 창을 한 번 누른 뒤 다시 해 보세요.')}});
 $('cr').innerHTML=IN?`여기서는 그림 재킷으로 보여요. 실제 표지와 노래는 <a href="${SITE}" target="_blank" rel="noopener">배포한 앨범 서랍</a>에서 나와요.`:'표지와 30초 미리듣기는 Apple Music, 전체 곡은 유튜브에서 불러와요. 표지를 찾지 못한 앨범은 새로 그린 그림이에요.';
-const start=d=>{if(d?.q)$('q').value=q=d.q;tabs();build();face();say(`앨범 ${all.filter(a=>!a.mix).length}장, 곡 모음 ${all.filter(a=>a.mix).length}장`);let bw=0;new ResizeObserver(()=>{const w=bin.clientWidth;if(w!==bw){bw=w;to(cur,1);layout()}}).observe(bin);covers();window.claude?.use?.('mcp').then(m=>{nt=m;if(m)pull()}).catch(()=>{})};
+const start=d=>{if(d?.q)$('q').value=q=d.q;if(!IN&&(self!==top||/[?&]notion/.test(location.search)))document.documentElement.classList.add('mini');tabs();build();face();say(`앨범 ${all.filter(a=>!a.mix).length}장, 곡 모음 ${all.filter(a=>a.mix).length}장`);covers();window.claude?.use?.('mcp').then(m=>{nt=m;if(m)pull()}).catch(()=>{})};
 window.claude?.hot?.snapshot?.(()=>({q}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script></body></html>
