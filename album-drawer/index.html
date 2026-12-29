@@ -21,7 +21,7 @@ input{height:46px;border:1.5px solid var(--ink);border-radius:4px;background:#00
 .j{position:absolute;left:50%;top:0;width:var(--s);height:var(--s);margin-left:calc(var(--s)/-2);transform:translateX(var(--x,0)) translateY(var(--y,0)) rotateY(var(--r,0deg)) scale(var(--k,1));box-shadow:0 10px 24px #0007;border-radius:2px;background:#222;transition:translate .35s}
 .cv{position:relative;display:block;overflow:hidden;border-radius:2px;aspect-ratio:1;width:100%}.cv svg{display:block;width:100%;height:100%}.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cv .g4{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}.cv .g4 img{position:static;height:100%;width:100%}
 .cv b{position:absolute;left:0;right:0;bottom:0;background:#1a0b07d9;color:#fff;font:400 18px/1.3 'Do Hyeon',sans-serif;padding:6px 10px;text-align:left}
-.star{position:absolute;right:7px;top:7px;width:26px;height:26px;fill:var(--gold);stroke:#171310;stroke-width:1.5}
+.cv .star{position:absolute;right:7px;top:7px;width:26px;height:26px;fill:var(--gold);stroke:#171310;stroke-width:1.5}
 .j::after{content:"";position:absolute;inset:0;border-radius:2px;background:linear-gradient(90deg,#0005,#0000 3%,#ffffff1c 5%,#0000 12%),rgba(20,6,2,var(--d,0));pointer-events:none}
 .s.out .j{translate:0 -8px}
 .fr{position:absolute;inset:auto 0 0;height:74px;background:linear-gradient(#dca064,#b87a3e 12%,#a96c33 88%,#6f4119);box-shadow:0 -7px 16px #0006;pointer-events:none}
@@ -118,7 +118,7 @@ let tab=load('album-tab','전체'),q='',L=[],cur=-1;
 function tabs(){const c={};all.forEach(a=>{if(!a.mix)c[a.ar]=(c[a.ar]||0)+1});const T=['전체','별표',...Object.keys(c).sort((a,b)=>c[b]-c[a]),'곡 모음'];if(!T.includes(tab))tab='전체';$('tabs').innerHTML=T.map(t=>`<button data-t="${esc(t)}" aria-pressed="${t===tab}">${esc(t)}</button>`).join('')}
 function list(){return all.filter(a=>tab==='전체'||(tab==='별표'?a.fav:tab==='곡 모음'?a.mix:!a.mix&&a.ar===tab)).filter(a=>!q||norm([a.al,a.ar,...a.so].join(' ')).includes(norm(q))).sort((a,b)=>(a.mix-b.mix)||(tab==='전체'?a.ar.localeCompare(b.ar,'ko'):0)||b.y.localeCompare(a.y))}
 const bin=$('bin');
-function build(keep){const k=keep&&L[cur]&&key(L[cur]);L=list();bin.innerHTML=L.map((a,i)=>`<button class="s" data-i="${i}" aria-label="${esc(a.ar)}, ${esc(a.al)} 틀기"><span class="j">${sleeve(a,500)}</span></button>`).join('')||'<p class="none">이 칸에는 맞는 앨범이 없어요. 다른 칸이나 검색어로 찾아보세요.</p>';let i=k?L.findIndex(a=>key(a)===k):-1;if(i<0)i=Math.min(L.length-1,L.length>4?3:Math.floor(L.length/2));cur=-1;to(Math.max(0,i),1);layout()}
+function build(keep){const k=keep&&L[cur]&&key(L[cur]);L=list();bin.innerHTML=L.map((a,i)=>`<button class="s" data-i="${i}" aria-label="${esc(a.ar)}, ${esc(a.al)} 틀기"><span class="j">${sleeve(a,500)}</span></button>`).join('')||'<p class="none">이 칸에는 맞는 앨범이 없어요. 다른 칸이나 검색어로 찾아보세요.</p>';let i=k?L.findIndex(a=>key(a)===k):-1;if(i<0&&L.length>4)i=L.findIndex((a,k)=>k>1&&a.fav);if(i<0)i=Math.min(L.length-1,L.length>4?3:Math.floor(L.length/2));cur=-1;to(Math.max(0,i),1);layout()}
 function paint(){[...bin.children].forEach((e,i)=>{const j=e.firstElementChild;if(L[i]&&j)j.innerHTML=sleeve(L[i],500)});if(P.a)$('lb').innerHTML=sleeve(P.a,300);if(L[cur])show()}
 const step=()=>bin.firstElementChild?.offsetWidth||1;
 function to(i,now){bin.scrollTo({left:i*step(),behavior:now||calm?'instant':'smooth'})}
