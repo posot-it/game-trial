@@ -1,6 +1,6 @@
 // 랩실에 누구 있나: 규칙, 이야기, 소리
 import { makeWorld, ROOMS } from './world.js';
-import { makeEscape } from './escape.js';
+import { makeEscape, HISTORY, TODAY } from './escape.js';
 
 const SPEED = 1; // 시험할 때만 올려요
 const $ = (s) => document.querySelector(s), G = $('#g'), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -15,7 +15,7 @@ const esc = () => World.read().esc || {}, has = (k) => (esc().inv || []).include
 
 /* ---------- 난이도 ---------- */
 const ACTS = [
-  { from: 0, to: 34, h: [3, 14], end: [4, 0], ha: [8, 11], dy: 0, name: '1막', tip: [['원본 보내기', 'PC의 ‘원본 전송’ 화면을 보고 있어야 숫자가 올라가요. 100%가 목표.'], ['하선배 막기', '발소리가 점점 커지면 가까이 오는 거예요. 열쇠 소리가 나면 문을 잠그고, 발소리가 멀어지면 푸세요.']] },
+  { from: 0, to: 34, h: [3, 0], end: [4, 0], ha: [8, 11], dy: 0, name: '1막', tip: [['원본 보내기', 'PC의 ‘원본 전송’ 화면을 보고 있어야 숫자가 올라가요. 100%가 목표.'], ['하선배 막기', '발소리가 점점 커지면 가까이 오는 거예요. 열쇠 소리가 나면 문을 잠그고, 발소리가 멀어지면 푸세요.']] },
   { from: 34, to: 67, h: [4, 0], end: [5, 0], ha: [9, 13], dy: [8, 11], name: '2막', tip: [['뒤의 PC 3', '6년째 빈 자리에 누가 앉아 있어요. 문으로는 못 막아요.'], ['숨 참기', '바로 뒤에서 숨소리가 들리면 ‘숨 참기’를 꾹 누르세요. 소리로 나를 찾는 존재예요.']] },
   { from: 67, to: 100, h: [5, 0], end: [6, 0], ha: [6.5, 9.5], dy: [6.5, 9], name: '3막', tip: [['둘 다 빨라졌어요', '소리에 더 귀 기울이세요.'], ['가짜 노크', '문을 두드려도 아무도 없을 때가 있어요. ‘복도등’을 눌러 확인하세요.']] },
 ];
@@ -45,7 +45,7 @@ const fresh = (n) => ({ act: n, up: ACTS[n].from, pw: 100, lung: 100, pc: false,
 let mode = 'title', view = -1;
 
 /* ---------- 화면 ---------- */
-const files = ['원본_CNT_1차.csv', '원본_CNT_2차.csv', 'P값_0.68_기각.xlsx', '항체구매_세금계산서.pdf', 'TEM_원본_30장.zip', '서버_접속기록.txt', '그림3_수정전.tif', '학위논문_v41.zip', '학위논문_v44.zip', '학위논문_최종_v47.zip'];
+const files = ['원본_실험결과_1차.csv', '원본_실험결과_2차.csv', '효과없음_통계.xlsx', '가짜구매_영수증.pdf', '현미경사진_원본.zip', '서버_접속기록.txt', '그림3_수정전.tif', '학위논문_v41.zip', '학위논문_v44.zip', '학위논문_최종_v47.zip'];
 function talk(t, who) { const p = el('p', who ? '' : 's'); if (who) { p.append(el('b', '', who)); X.msg(); } p.append(t); const T = $('#talk'); T.append(p); while (T.children.length > 2) T.firstChild.remove(); setTimeout(() => p.remove(), 2600 + t.length * 75); }
 function once(k, f) { if (!S.note[k]) { S.note[k] = 1; f(); } }
 function setPc(on, quiet) { if (S.pc === on) return; S.pc = on; if (!quiet) X.click(); ui(); }
@@ -92,7 +92,7 @@ function tick(dt) {
   // 가짜 노크
   S.fake -= dt; if (S.fake <= 0 && H.at !== 3) { S.fake = 1e9; S.fakeOn = 1; X.knock(3); talk('문 좀 열어 봐. 나 카드 두고 왔어.', '하선배'); }
   // 한도윤
-  if (D.st < 3) { const w = view === 3; if (!w) D.t -= dt * (S.pc && S.tab === 'send' ? 1.45 : 1); if (D.t <= 0) { D.st++; D.t = rnd(...A.dy) * .8; W.setDo(D.st); X.cloth(); if (D.st === 1) once('up', () => { X.type(5); }); if (D.st === 3) { D.g = 6.8 - S.act * .4; D.h = 0; X.him(); once('him', () => talk('바로 뒤에서 숨소리가 난다.')); } } }
+  if (D.st < 3) { const w = view === 3; if (!w) D.t -= dt * (S.pc && S.tab === 'send' ? 1.45 : 1); if (D.t <= 0) { D.st++; D.t = rnd(...A.dy) * .8; W.setDo(D.st); X.cloth(); if (D.st === 1) once('up', () => { X.type(5); }); if (D.st === 3) { D.g = 6.8 - S.act * .4; D.h = 0; X.him(); once('him', () => {}); } } }
   else { if (S.hold && !S.pc) { D.h += dt; if (D.h > 3) { D.st = 0; D.t = rnd(...A.dy) * 1.3; W.setDo(0); X.cloth(); once('back', () => talk('숨소리가 사라졌다. PC 3 의자가 삐걱거린다.')); } } else { D.g -= dt; if (D.g <= 0) return dead('do'); } W.dim = Math.random() < .2 ? .35 : 1; }
   if (D.st !== 3) W.dim = 1;
   if (S.up >= A.to) { S.up = A.to; return next(); }
@@ -111,6 +111,10 @@ function frame(now) {
   }
   noise(); W.draw(view, dt, view >= 0 ? hole() : null);
 }
+
+/* 화면 가운데 잠깐 뜨는 알림 */
+let midT;
+function mid(title, text, ms = 4500) { const m = $('#mid'); clearTimeout(midT); m.hidden = false; m.textContent = ''; m.append(el('b', '', title), el('span', '', text)); X.msg(); midT = setTimeout(() => (m.hidden = true), ms); }
 
 /* ---------- 조작 ---------- */
 function muffle(on) { if (ac && muf) muf.frequency.setTargetAtTime(on ? 1300 : 18000, ac.currentTime, .08); }
@@ -153,30 +157,29 @@ function card(kicker, title, items, go, sound) {
   return new Promise((y, n) => { b.onclick = () => { A0(); c.hidden = true; r === run ? y() : n('stop'); }; });
 }
 const shut = () => { const s = $('#say'); s.textContent = ''; s.onclick = null; s.hidden = true; };
-function scene() { mode = 'scene'; G.classList.remove('hide'); $('#ctl').style.display = ''; $('#crawl').hidden = true; $('#card').hidden = true; G.classList.remove('play', 'pc', 'hold', 'esc'); muffle(false); $('#hud').hidden = true; $('#talk').textContent = ''; view = -1; $('#cv').classList.remove('cam'); $('#noise').hidden = true; if (S) { S.hold = S.lamp = false; } $('#lamp').classList.remove('on'); W.me.visible = false; }
+function scene() { mode = 'scene'; G.classList.remove('hide'); $('#ctl').style.display = ''; $('#crawl').hidden = true; $('#card').hidden = true; G.classList.remove('play', 'pc', 'hold', 'esc'); $('#mid').hidden = $('#phone').hidden = true; muffle(false); $('#hud').hidden = true; $('#talk').textContent = ''; view = -1; $('#cv').classList.remove('cam'); $('#noise').hidden = true; if (S) { S.hold = S.lamp = false; } $('#lamp').classList.remove('on'); W.me.visible = false; }
 
 async function begin(n, skip) {
   run++; S = fresh(n); $('#cover').hidden = true; hum(true); scene(); reset();
   try {
-    if (!skip) {
-      await fade(false);
-      if (n === 0) { await say('새벽 3시 14분. 정전된 랩실, 책상 밑에서 눈을 떴다.'); await say('원본 USB는 내 손에 있다. 비상 전력이 들어오는 건 이 PC 하나뿐.'); await say('이걸 연구윤리위원회에 보내면 하선배의 조작이 드러난다. 그래서 하선배가 돌아올 거다.'); }
-      if (n === 1) { W.setDo(0); W.look.yaw = 0; W.look.p.set(0, 1.4, .62); W.look.t.set(.9, 1, 3); X.type(16); await say('등 뒤에서 타자 소리가 난다.'); await say('PC 3. 6년 전에 사라진 한도윤 선배의 자리다.'); W.look.t.set(0, 1.26, -3); }
-      if (n === 2) { X.relay(); await say(has('thesis') ? 'v47 파일이 저절로 전송 목록 맨 위로 올라갔다.' : '전송 목록에, 넣은 적 없는 파일이 하나 있다.'); await say('‘학위논문_최종_v47’. 작성자는 한도윤. 빨리 보내 달라는 것 같다.'); }
+    if (n === 0) {
+      if (!skip) {
+        await say('문을 책상으로 막고 버텼다. 휴대폰은 꺼졌고, 하선배는 몇 번이나 문 앞을 왔다 갔다.');
+        await say('새벽 3시. 비상 전원이 들어오면서 PC 한 대가 겨우 켜졌다.');
+        await say('원본을 연구윤리위원회(연구 부정을 조사하는 곳)에 보내면 끝이다. 다 보내기 전에 하선배가 들어오면 안 된다.');
+      }
+      shut(); await card('2부 · 새벽 3시', '원본을 끝까지 보내요', [...ACTS[0].tip, ['복도등', '문 두드리는 소리가 수상하면 눌러서 복도를 비춰 보세요.']], '시작', 1);
     }
-    shut(); await card(`2부 ${ACTS[n].name} · 새벽 ${ACTS[n].h[0]}시부터`, n ? '새로 조심할 것' : '전송을 끝까지 지켜요', ACTS[n].tip, '시작', 1);
     shut(); mode = 'play'; G.classList.add('play'); $('#hud').hidden = false; $('#time').textContent = '';
-    if (n === 0 && has('receipt')) talk('영수증 이야기를 꺼내자 하선배가 문 앞에서 더 망설인다.');
-    if (n === 0) setTimeout(() => mode === 'play' && S.act === 0 && talk('너 아직 랩실이지? 문 연 기록 다 떠.', '하선배'), 6000);
-    if (n === 1) setTimeout(() => mode === 'play' && S.act === 1 && talk('거기 너 말고 누구 또 있어? CCTV에 둘로 보여.', '하선배'), 7000);
+    if (n === 1) { mid('뒤의 PC 3에 누가 앉았어요', '바로 뒤에서 숨소리가 들리면 ‘숨 참기’를 꾹!', 5500); W.setDo(0); X.type(12); }
+    if (n === 2) { mid('둘 다 더 자주 나타나요', '마지막 구간이에요. 소리에 귀 기울이세요.'); X.relay(); }
     setPc(true, 1); ui(); hud();
   } catch (e) { if (e !== 'stop') throw e; }
 }
 function reset() { W.free = null; W.room = W.alarm = 0; W.monOn = true; W.lampFix = 0; W.setHa(0); W.setDo(ACTS[S.act].dy || S.act ? 0 : -1); W.lock(false); W.knob(0); W.top = 0; W.dim = 1; W.door.rotation.y = 0; W.look.yaw = 0; W.look.p.set(0, 1.36, .62); W.look.t.set(0, 1.26, -3); W.L.em.intensity = 1.1; W.L.pc3.color.set(0x6fa0e0); }
 async function next() {
   if (S.act === 2) return startFinale();
-  const n = S.act + 1; World.write({ sur: { ...sur(), act: Math.max(sur().act, n) } }); X.ok(); scene();
-  try { await fade(true); await wait(500); begin(n); } catch {}
+  const n = S.act + 1; World.write({ sur: { ...sur(), act: Math.max(sur().act, n) } }); X.ok(); begin(n, 1);
 }
 const DEAD = {
   ha: ['공동저자', '하선배가 USB를 뽑아 갔다. 다음 달 논문에 내 이름이 두 번째로 올라갔다. 축하 인사를 많이 받았다.', '열쇠 소리가 난 뒤 6초쯤 여유가 있어요. 책상 밑에서는 발소리가 멈추자마자 숨을 참으세요.'],
@@ -232,13 +235,13 @@ async function fork() {
   try {
     X.msg(); await say('하선배 전화가 울린다. 책상에 등을 기대고 받는다.'); X.mutter(); await say('“…네, 교수님. 원본이요? 그런 거 없어요. 오늘 밤에 서버째 지웁니다.”', '하선배');
     const i = await ask('지금이 기회다. 어떻게 할까?', [['휴대폰으로 녹음한다', '더 가까이에서 숨을 참아야 해요'], ['통화하는 사이에 문으로 기어간다', '말이 끊기면 멈춰야 해요'], ['PC 3 쪽으로 기어간다', '한도윤 선배의 자리로']]);
-    if (i === 0) { shut(); await card('갈림길 · 녹음', '녹음이 끝날 때까지 버텨요', [['더 가까이 와요', '규칙은 같아요. 발이 멈추면 숨을 참으세요.']], '녹음 시작', 1); S.tape = 1; finPlay(true); }
-    else if (i === 1) { shut(); await card('갈림길 · 탈출', '목소리에 묻어 기어가요', [['하선배가 말하는 동안', '‘기어가기’를 누르고 있어요.'], ['말이 끊기면', '바로 손을 떼세요. 조용할 때 움직이면 들켜요.']], '출발', 1); crawlPlay(); }
+    if (i === 0) { S.tape = 1; finPlay(true); mid('녹음 시작', '더 가까이 와요. 발이 멈추면 숨 참기!'); }
+    else if (i === 1) { crawlPlay(); mid('말할 때만 기어가요', '‘기어가기’를 누르고, 말이 끊기면 바로 손 떼기'); }
     else { W.look.t.set(.9, .7, 3); X.type(10); await say('기어가는 소리를 타자 소리가 덮어 줬다. PC 3이 대신 소리를 내 주고 있다.'); ending(); }
   } catch {}
 }
 function crawlPlay() {
-  shut(); mode = 'play'; G.classList.add('play'); S.up = 100; S.pc = false; underDesk(); G.classList.add('hide'); S.fin = { crawl: 1, p: 0, talk: true, t: 2.4, over: 0, say: 0, down: false }; ui(); $('#bp').disabled = $('#bl').disabled = true; $('#lamp').style.display = 'none'; $('#crawl').hidden = false; $('#ctl').style.display = 'none';
+  shut(); mode = 'play'; G.classList.add('play'); S.up = 100; S.pc = false; underDesk(); G.classList.add('hide'); S.fin = { crawl: 1, p: 0, talk: true, t: 4, over: 0, say: 0, down: false }; ui(); $('#bp').disabled = $('#bl').disabled = true; $('#lamp').style.display = 'none'; $('#crawl').hidden = false; $('#ctl').style.display = 'none';
 }
 function crawlTick(dt) {
   const F = S.fin; F.t -= dt;
@@ -273,8 +276,11 @@ async function ending() {
     await say('문 앞에 누가 서 있다. 하선배의 휴대폰 불빛이 떨린다.'); await say('“…도윤이 형?”', '하선배');
     X.step(.5, 0, 8); X.keys(); W.setHa(-1); await say('하선배는 비명을 지르며 계단으로 뛰어 내려갔다.');
     await say('혼자 남았다. PC 3 화면에 출입 기록이 떠 있다.');
+    await say('한도윤. 6년 전 새벽 3시 14분에 들어온 뒤로, 나간 기록이 없다.');
+    await say('선배는 이 자리에서 논문을 쓰던 박사과정생이었다. 후배였던 하선배가 그 논문을 빼돌렸고, 이제 자기 이름으로 내려던 참이었다.');
+    await say('선배는 아직도 퇴근을 못 하고, 자기 논문 곁에 남아 있는 것 같다.');
     const t = el('table', 'log'); t.innerHTML = '<thead><tr><th>이름</th><th>입실</th><th>퇴실</th></tr></thead><tbody><tr><td>한도윤</td><td>6년 전 03:14</td><td class="x">없음</td></tr><tr><td>나</td><td>오늘 02:50</td><td class="x">없음</td></tr></tbody>';
-    const pick = ask('도윤 선배는 6년째 퇴근을 못 했다. 어떻게 할까?', [['도윤 선배도 같이 퇴실 처리한다'], ['나만 퇴실한다'], ...(has('thesis') ? [['선배 논문을 선배 이름으로 보낸다']] : [])]); $('#say').prepend(t);
+    const pick = ask('어떻게 할까?', [['도윤 선배도 같이 퇴실 처리한다', '선배를 이제 보내 준다'], ['나만 퇴실한다', '일단 나부터 나간다'], ...(has('thesis') ? [['선배 논문을 선배 이름으로 보낸다', '논문의 주인을 되찾아 준다']] : [])]); $('#say').prepend(t);
     const i = await pick;
     if (i === 0) { const j = await ask('퇴실 사유는?', [['졸업'], ['제적'], ['자퇴']]); return fin(j ? 'out' : 'grad'); }
     fin(i === 1 ? 'one' : 'author');
@@ -282,11 +288,11 @@ async function ending() {
 }
 /* 결말: 제목, [장면 글, 말하는 사람, 화면] 여러 장 */
 const END = {
-  grad: ['퇴실 2명', [['‘06:00 한도윤, 사유 졸업.’ 엔터를 누르자 PC 3 의자가 천천히 뒤로 밀렸다.', '', 'pc3'], ['“6년 걸렸네. 고마워. 후배님은 제때 퇴근해.”', '한도윤', 'pc3'], ['해가 뜨고 첫 버스를 탔다. 주머니에는 프린터에서 나온 종이 한 장. 도윤 선배의 감사의 글이었다.', '그날 아침', 'dawn'], ['하선배 논문은 투고 전에 멈췄다. 조사 위원회가 열렸고, 랩미팅은 두 달 동안 없었다.', '한 달 뒤', 'day'], ['2월, 학교는 한도윤에게 명예 학위를 줬다. PC 3 자리에는 이제 아무도, 아무것도 없다.', '졸업식 날', 'day']]],
-  author: ['원저자 한도윤', [['원본 데이터 옆에 v47을 붙였다. 1저자 칸에 ‘한도윤’을 적고 보내기를 눌렀다.', '', 'pc3'], ['“내 이름, 맞게 썼네.”', '한도윤', 'pc3'], ['경비 아저씨가 문을 열었을 때 나는 PC 3 앞에서 자고 있었다. 담요가 덮여 있었다.', '그날 아침', 'dawn'], ['하선배의 투고는 철회됐다. 6년 전 논문에는 정정 공지가 붙었다.', '석 달 뒤', 'day'], ['정정 논문 감사의 글 마지막 줄에 내 이름이 있었다. 내가 쓴 적 없는 문장이었다.', '그리고', 'pc3']]],
-  one: ['재실 1명', [['‘나, 06:00 퇴실.’ 내 이름 옆에만 시간이 찍혔다.', '', 'pc3'], ['첫차 안에서 메일이 왔다. 제보가 접수됐다는 답장이었다.', '그날 아침', 'dawn'], ['하선배는 랩을 떠났다. 사람들은 이제 다 끝났다고 했다.', '한 달 뒤', 'day'], ['출입 기록에는 아직 ‘재실 1명’이 남아 있다. 새벽 3시 14분, 메일. ‘자네 지금 랩실인가? 나는 아직인데.’', '월요일', 'pc3']]],
-  out: ['반려', [['화면에 빨간 글씨가 떴다. ‘본인 확인이 필요합니다.’', '', 'pc3'], ['“내가 왜 제적이야.”', '한도윤', 'back'], ['뒤에서 의자가 끌렸다. 어깨에 차가운 손이 올라왔다.', '', 'back'], ['경비 아저씨는 랩실에 아무도 없었다고 했다. 출입 기록에는 ‘재실 2명’.', '그날 아침', 'dawn']]],
-  first: ['첫차', [['경비실 문을 두드렸다. 아저씨가 라면을 먹다 말고 나를 봤다. “학생, 4층에 또 누가 있어?”', '', 'hall'], ['해 뜰 때까지 경비실에 있었다. 원본은 이미 위원회에 도착했다.', '그날 아침', 'dawn'], ['하선배는 징계를 받았고 나는 다른 랩으로 옮겼다. 새 랩은 여섯 시면 불이 꺼진다.', '석 달 뒤', 'day'], ['옛 랩실 앞을 지날 때면 안에서 타자 소리가 난다. 아직 퇴근 못 한 사람이 있다.', '그리고', 'pc3']]],
+  grad: ['퇴실 2명', [['‘06:00 한도윤, 사유 졸업.’ 엔터를 누르자 PC 3 의자가 천천히 뒤로 밀렸다.', '', 'pc3'], ['‘졸업’. 선배가 6년 동안 하지 못한 것. 논문을 인정받고 이 방을 나가는 것.', '', 'pc3'], ['“6년 걸렸네. 고마워. 후배님은 제때 퇴근해.”', '한도윤', 'pc3'], ['해가 뜨고 첫 버스를 탔다. 주머니에는 프린터에서 나온 종이 한 장. 도윤 선배의 감사의 글이었다.', '그날 아침', 'dawn'], ['하선배 논문은 학술지에 보내기 전에 멈췄다. 원본에는 ‘효과 없음’, 논문에는 ‘효과 아주 큼’. 숫자를 바꾼 게 드러났다.', '한 달 뒤', 'day'], ['조사 위원회는 연구비 내역도 다시 들여다봤다. 하선배는 결국 학교를 떠났다.', '두 달 뒤', 'day'], ['2월, 학교는 한도윤에게 명예 학위를 줬다. PC 3 자리에는 이제 아무도, 아무것도 없다.', '졸업식 날', 'day']]],
+  author: ['원저자 한도윤', [['원본 데이터 옆에 v47을 붙였다. 1저자 칸에 ‘한도윤’을 적고 보내기를 눌렀다.', '', 'pc3'], ['‘원저자’는 그 글을 진짜로 쓴 사람이라는 뜻이다. 6년 만에 논문이 주인을 찾았다.', '', 'pc3'], ['“내 이름, 맞게 썼네.”', '한도윤', 'pc3'], ['경비 아저씨가 문을 열었을 때 나는 PC 3 앞에서 자고 있었다. 담요가 덮여 있었다.', '그날 아침', 'dawn'], ['하선배의 논문은 취소됐다. 실험 결과를 바꾼 것도, 선배의 글을 베낀 것도 함께 드러났다.', '석 달 뒤', 'day'], ['6년 전 논문에는 ‘저자: 한도윤’이라는 정정 공지가 붙었다.', '반년 뒤', 'day'], ['정정 논문 감사의 글 마지막 줄에 내 이름이 있었다. 내가 쓴 적 없는 문장이었다.', '그리고', 'pc3']]],
+  one: ['재실 1명', [['‘나, 06:00 퇴실.’ 내 이름 옆에만 시간이 찍혔다.', '', 'pc3'], ['첫차 안에서 메일이 왔다. 제보가 접수됐다는 답장이었다.', '그날 아침', 'dawn'], ['실험 결과를 바꾼 게 드러나 하선배는 랩을 떠났다. 사람들은 이제 다 끝났다고 했다.', '한 달 뒤', 'day'], ['하지만 도윤 선배의 논문과 이름은 아무도 찾아 주지 않았다. 그날 내가 두고 나왔으니까.', '', 'pc3'], ['출입 기록에는 아직 ‘재실 1명’이 남아 있다. 새벽 3시 14분, 메일. ‘자네 지금 랩실인가? 나는 아직인데.’', '월요일', 'pc3']]],
+  out: ['반려', [['화면에 빨간 글씨가 떴다. ‘본인 확인이 필요합니다.’', '', 'pc3'], ['‘제적’은 학교에서 쫓겨났다는 뜻이다. 억울하게 남은 사람에게 붙일 말이 아니었다.', '', 'back'], ['“내가 왜 제적이야.”', '한도윤', 'back'], ['뒤에서 의자가 끌렸다. 어깨에 차가운 손이 올라왔다.', '', 'back'], ['경비 아저씨는 랩실에 아무도 없었다고 했다. 출입 기록에는 ‘재실 2명’.', '그날 아침', 'dawn']]],
+  first: ['첫차', [['경비실 문을 두드렸다. 아저씨가 라면을 먹다 말고 나를 봤다. “학생, 4층에 또 누가 있어?”', '', 'hall'], ['해 뜰 때까지 경비실에 있었다. 원본은 이미 위원회에 도착했다.', '그날 아침', 'dawn'], ['하선배는 실험 결과를 바꾼 일로 징계를 받았고, 나는 다른 랩으로 옮겼다. 새 랩은 여섯 시면 불이 꺼진다.', '석 달 뒤', 'day'], ['PC 3에 누가 있었는지는 끝내 확인하지 않았다.', '', 'day'], ['옛 랩실 앞을 지날 때면 안에서 타자 소리가 난다. 아직 퇴근 못 한 사람이 있다.', '그리고', 'pc3']]],
 };
 const SHOT = { pc3: () => { W.look.p.set(0, 1.35, .7); W.look.t.set(.9, .95, 3); W.room = 0; W.lampFix = .35; }, back: () => { W.look.p.set(0, 1.4, .62); W.look.t.set(0, 1.35, -3); W.setDo(2); W.room = 0; }, dawn: () => { W.setDo(-1); W.look.p.set(0, 1.45, .7); W.look.t.set(0, .9, -3); W.room = .55; W.lampFix = .6; W.monOn = false; }, day: () => { W.setDo(-1); W.look.p.set(.8, 1.9, 1.9); W.look.t.set(-.5, .6, -1.6); W.room = 1; W.monOn = true; }, hall: () => { W.look.p.set(0, 1.4, -3.4); W.look.t.set(-6, 1.2, -4.35); W.lampFix = .9; } };
 const total = () => Object.keys(END).length + Object.keys(EARLY).length;
@@ -294,7 +300,8 @@ async function fin(k) {
   const s = sur(); World.write({ sur: { ...s, act: 2, ends: [...new Set([...s.ends, k])] } }); shut(); const good = k !== 'out' && k !== 'one'; good ? X.ok() : X.low(); W.setHa(-1); W.setDo(-1);
   try {
     const pages = [...END[k][1]]; if (S.tape) pages.splice(-1, 0, ['녹음 파일은 그대로 증거가 됐다. “6년 전에도”라는 말 때문에 도윤 선배의 논문까지 다시 조사됐다.', '녹음', 'day']);
-    for (const [t, who, shot] of pages) { await fade(true); SHOT[shot](); await wait(250); await fade(false); $('#fl').style.opacity = 0; await say(t, who); }
+    await fade(true); SHOT[pages[0][2]](); await wait(250); await fade(false);
+    for (const [t, who, shot] of pages) { SHOT[shot](); await say(t, who); }
     const tape = S.tape;
     cover(END[k][0], '결말을 봤어요.' + (tape ? ' (녹음 성공)' : ''), count() + (has('thesis') ? '' : ' 1부에서 PC 3을 열면 다른 결말이 하나 더 있어요.'), [['갈림길부터 다시', retryFork], ['마지막 선택부터', () => { run++; $('#cover').hidden = true; S = fresh(2); S.tape = tape; reset(); ending(); }], ['처음 화면', title]]);
   } catch (e) { if (e !== 'stop') throw e; }
@@ -309,28 +316,34 @@ const count = () => `결말 ${total()}개 중 ${sur().ends.length}개를 봤어�
 async function early(k) { const s = sur(); World.write({ sur: { ...s, ends: [...new Set([...s.ends, k])] } }); run++; scene(); X.low(); try { await fade(true); cover(EARLY[k][0], EARLY[k][1], count(), [['그 직전으로', () => part1(true)], ['처음 화면', title]]); $('#fl').style.opacity = 0; } catch {} }
 
 /* ---------- 1부와 2부를 잇는 곳 ---------- */
+/* 시작: 하선배와의 카톡. 지난 대화 뒤에 오늘 대화가 하나씩 */
+function chatScene() {
+  const r = run, ph = $('#phone'), k = el('div', 'kk'), b = el('button', 'b', '답장 보기'); let i = 0; ph.textContent = ''; ph.hidden = false; ph.append(el('header', '', '하선배 (랩 선배)'), k, b);
+  const add = ([m, t]) => { k.append(el('p', m === 2 ? 'day' : m ? 'me' : '', t)); k.scrollTop = 1e6; };
+  HISTORY.forEach(add); add(TODAY[i++]); add(TODAY[i++]);
+  return new Promise((y, n) => { b.onclick = () => { if (r !== run) return n('stop'); A0(); if (i < TODAY.length) { X.msg(); add(TODAY[i++]); b.textContent = i < TODAY.length ? '다음' : '휴대폰 내려놓기'; } else { ph.hidden = true; y(); } }; b.textContent = '다음'; });
+}
 async function part1(resume) {
   run++; if (!resume) World.write({ esc: {}, sur: { ...sur(), act: 0, fork: false } }); $('#cover').hidden = true; S = null; scene(); S = fresh(0); reset(); W.setHa(-1); W.setDo(-1); W.room = 1; hum(true); A0();
   try {
     if (!resume) {
       await fade(false); W.look.t.set(0, 1.3, -3);
-      await say('금요일 밤 11시. 퇴근하려는데 랩실 문이 밖에서 잠겼다.'); X.msg();
-      await say('“나 회식 중이야. 월요일까지 거기 있어. 아무것도 만지지 말고.”', '하선배 (랩 선배)');
-      await say('오늘 낮에 나는 봤다. 하선배 논문 숫자가 실제 결과와 다른 것을.');
-      await card('1부 · 밤 11시', '증거를 챙겨서 나가요', [['할 일', '랩실을 뒤져 퍼즐을 풀고 원본 USB를 찾은 뒤 문을 열어요.'], ['조작', '화면을 밀어 둘러보고, 동그라미를 눌러 살펴봐요.'], ['막히면', '‘하선배 카톡’에서 물어보면 힌트를 줘요.']], '둘러보기', 1);
+      await chatScene();
+      await say('하선배는 결과를 바꿔 논문을 쓰고 있다. 증거가 될 원본 데이터는 아직 이 랩실 어딘가에 있을 것이다.');
+      await card('1부 · 밤 11시', '증거를 챙겨서 나가요', [['할 일', '랩실을 뒤져 퍼즐을 풀고, 진짜 실험 결과가 담긴 USB를 찾아 문을 열어요.'], ['조작', '화면을 밀어 둘러보고, 동그라미를 눌러 살펴봐요.'], ['막히면', '‘하선배 카톡’에서 물어보면 힌트를 줘요.']], '둘러보기', 1);
     }
     shut(); $('#fl').style.opacity = 0; mode = 'esc'; E.start(resume);
   } catch {}
 }
 /* 문을 열었더니 하선배가 서 있다 → 정전 → 2부 */
 async function bridge() {
-  E.stop(); run++; scene(); World.write({ esc: { ...esc(), done: true } });
+  E.stop(); run++; scene(); World.write({ esc: { ...esc(), done: true }, sur: { ...sur(), cleared: true } });
   try {
     X.lock(); W.free = null; W.look.p.set(0, 1.4, .5); W.look.t.set(0, 1.3, -3); W.room = .5; await say('카드가 읽히고, 문이 열렸다.');
-    W.setHa(3); W.door.rotation.y = 1.5; W.alarm = 0; W.room = 0; W.lampFix = 1; X.boo(); W.look.shake = calm ? 0 : .05; await say('“회식? 아까 끝났지. 가방 좀 볼까?”', '하선배');
+    W.setHa(3); W.door.rotation.y = 1.5; W.alarm = 0; W.room = 0; W.lampFix = 1; X.boo(); W.look.shake = calm ? 0 : .05; await say('“CCTV 알림 보고 바로 택시 탔지. 가방 좀 볼까?”', '하선배');
     W.door.rotation.y = 0; X.lock(); W.look.shake = calm ? 0 : .03; await say('문을 쾅 닫고 온몸으로 막았다.');
     W.lampFix = 0; W.monOn = false; W.L.em.intensity = 0; X.die(); hum(false); await say('그 순간 건물 전체가 정전됐다. 전자 잠금장치도 꺼진다.');
-    X.away(); await say('발소리가 멀어진다. 전기를 만지러 간 것 같다. 곧 돌아올 거다.'); await fade(true); shut(); await wait(700); begin(0);
+    X.away(); await say('발소리가 멀어진다. 전기를 만지러 간 것 같다. 곧 돌아올 거다.'); shut(); begin(0);
   } catch {}
 }
 
@@ -342,13 +355,13 @@ function cover(h, t, sub, bs) {
 }
 function title() {
   run++; E?.stop(); hum(false); S = fresh(0); scene(); reset(); W.setHa(3); W.setDo(-1); W.lampFix = .8; W.look.t.set(0, .55, -3); $('#fl').style.opacity = 0; $('#bp').disabled = $('#bl').disabled = false; $('#lamp').style.display = '';
-  const e = esc(), s = sur(), mid = e.inv?.length && !e.done; cover('랩실에 누구 있나', '금요일 밤, 잠긴 랩실에서 증거를 찾고 새벽 6시까지 버티세요.', '', []);
+  const e = esc(), s = sur(), mid = e.inv?.length && !e.done, cleared = e.done || s.cleared; cover('랩실에 누구 있나', '금요일 밤, 잠긴 랩실에서 증거를 찾고 새벽 6시까지 버티세요.', '', []);
   const c = $('#cover .c'); c.lastChild.remove();
   const u = el('ul'); [['1부 밤 11시', '랩실을 뒤져 퍼즐을 풀고 증거를 모아요.'], ['2부 새벽 3시', 'CCTV, 비상 전력, 숨 참기로 두 사람을 피해요.']].forEach(([a, b]) => { const l = el('li'); l.append(el('b', '', a), el('span', '', b)); u.append(l); }); c.append(u);
   const add = (t, f, w, to = c) => { const b = el('button', w ? 'b w' : 'b', t); b.onclick = () => { A0(); f(); }; to.append(b); };
-  c.append(el('p', 'snd', '🔊 발소리와 숨소리로 알아채는 게임이에요. 소리를 꼭 켜 주세요.')); c.lastChild.style.cssText = 'color:var(--amber);font-weight:700';
-  if (s.fork) add('이어서 하기: 갈림길', retryFork, 1); if (e.done) add(`이어서 하기: 2부 ${ACTS[s.act].name}`, () => begin(s.act)); else if (mid) add('이어서 하기: 1부', () => part1(true)); else add('시작하기', () => part1(false));
-  const two = el('div', 'two'); if (e.done) add('2부 처음부터', () => begin(0), 1, two); if (e.done || mid) { add('1부부터 새로', () => part1(false), 1, two); if (!e.done) two.style.gridTemplateColumns = '1fr'; c.append(two); }
+  c.append(el('p', 'snd', '🔊 발소리와 숨소리를 듣고 피하는 게임이에요. 소리를 꼭 켜 주세요.')); c.lastChild.style.cssText = 'color:var(--amber);font-weight:700';
+  if (s.fork) add('이어서 하기: 갈림길', retryFork, 1); if (cleared) add(s.act ? `이어서 하기: 2부 ${ACTS[s.act].name}` : '2부 바로 하기', () => begin(s.act, s.act > 0)); if (mid) add('이어서 하기: 1부', () => part1(true), cleared); else if (!cleared) add('시작하기', () => part1(false));
+  const two = el('div', 'two'); if (cleared && s.act) add('2부 처음부터', () => begin(0), 1, two); if (cleared || mid) { add('1부부터 새로', () => part1(false), 1, two); if (two.childElementCount < 2) two.style.gridTemplateColumns = '1fr'; c.append(two); }
   c.append(el('p', 'dim', `20분쯤 걸리고 중간에 저장돼요. 큰 소리와 갑자기 놀라는 장면이 있어요. ${s.ends.length ? count() + ' ' : ''}지어낸 이야기입니다.`)); $('#cover').scrollTop = 1e6;
 }
 

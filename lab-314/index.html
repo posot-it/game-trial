@@ -92,13 +92,23 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:
 #cover{position:absolute;inset:0;z-index:10;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end}
 #cover .c{padding:120px 20px 24px;background:linear-gradient(transparent,#000b 110px,#000);display:grid;gap:12px}
 #cover h1{font-size:clamp(40px,12vw,56px);line-height:1.04;font-weight:800;letter-spacing:-.03em}#cover p{font-size:17px}#cover .dim{font-size:14px;color:var(--dim)}
-#cover ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:15px}#cover li{display:grid;grid-template-columns:86px 1fr;gap:10px}#cover li b{color:var(--amber)}
+#cover ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:15px}#cover li{display:grid;grid-template-columns:104px 1fr;gap:10px}#cover li b{color:var(--amber);white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}a.b{display:grid;place-items:center;text-decoration:none;text-align:center}
 .log{width:100%;border-collapse:collapse;background:#f2f4f2;color:#14191c;font-size:15px;font-variant-numeric:tabular-nums}.log td,.log th{padding:9px 10px;text-align:left;border-bottom:1px solid #ccd3d6;font-weight:400}.log th{color:#56626a;font-size:14px}.log .x{color:#c4231a;font-weight:700}
 #fl{position:absolute;inset:0;z-index:8;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
 @media (max-height:620px){#ctl button{height:58px}#pc{bottom:82px}#lamp{bottom:88px}#pct{font-size:56px}}
 @media (min-width:561px){#g{box-shadow:0 0 0 1px #222}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gauge{position:relative;height:38px;background:#10181b;border-radius:10px;overflow:hidden}.gauge u{position:absolute;top:0;bottom:0;background:#37b56f;opacity:.75}.gauge i{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--amber)}.gauge i:only-of-type{min-width:0}
+#pan .gauge.copy{height:16px}.gauge.copy i{left:0;margin:0;width:0;background:#1c62d1}
+.hold-b{touch-action:none;height:76px}
+.arena{position:relative;height:280px;background:#1d3b52;border-radius:12px;overflow:hidden;touch-action:none}.folder,.cur{position:absolute;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}.folder{background:#ffe08a;color:#222;font-weight:700;border-radius:8px;padding:4px 8px;font-size:14px}.cur{color:#ff4b3e;font-size:30px;text-shadow:0 0 6px #000;rotate:-135deg}
+.frost{position:relative;width:280px;max-width:100%;margin:auto}.frost>div{position:absolute;inset:0;display:grid;place-items:center;background:#c4231a;color:#fff;font-weight:800;font-size:22px;border-radius:12px}.frost canvas{position:relative;display:block;width:100%;border-radius:12px;touch-action:none;transition:opacity .4s}
+.item{background:#fff;border:1px solid #c6ced2;border-radius:10px;padding:10px 12px;display:grid}.item.ev{border-color:#c4231a}.item span{font-size:14px;color:#46525a}
+.kk p.day{justify-self:center;background:#0002;border-radius:20px;padding:2px 12px;font-size:13px!important}
+#phone{position:absolute;inset:0;z-index:9;background:#b9cbdc;color:#14191c;display:flex;flex-direction:column}#phone header{padding:16px;font-weight:800;border-bottom:1px solid #0002}#phone .kk{flex:1;max-height:none;border-radius:0;align-content:start;overflow-y:auto}#phone>button{margin:10px 12px 18px;width:auto;flex:none;background:#17323a;color:#fff}
+#bag button{color:#fff}#bag>button{width:100%;min-height:48px}
+#mid{position:absolute;z-index:8;left:20px;right:20px;top:42%;transform:translateY(-50%);background:#000e;border:1.5px solid var(--amber);border-radius:16px;padding:16px 18px;text-align:center;pointer-events:none;animation:dn .25s ease-out}#mid b{display:block;color:var(--amber);font-size:19px;margin-bottom:4px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head><body>
@@ -113,7 +123,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:
 <div id="ctl"><button id="bp">PC 보기</button><button id="bl">문 잠그기<small>전력 많이 씀</small></button><button id="bh"><i></i><span>숨 참기<small>꾹 누르기</small></span></button></div>
 <div id="e"><div id="hs"></div><button class="turn" id="tl" aria-label="왼쪽으로 돌기">‹</button><button class="turn" id="tr" aria-label="오른쪽으로 돌기">›</button><div id="et"><b>23:05</b><span></span><button id="kt">하선배 카톡</button></div><div id="bag"></div></div>
 <div id="pan" hidden></div><div id="brk" hidden></div>
-<div id="say" hidden></div><button id="crawl" hidden><i></i><span>기어가기 (누르는 동안)</span></button><div id="card" hidden></div><div id="fl"></div>
+<div id="say" hidden></div><button id="crawl" hidden><i></i><span>기어가기 (누르는 동안)</span></button><div id="card" hidden></div><div id="mid" role="status" hidden></div><div id="phone" hidden></div><div id="fl"></div>
 <div id="cover"><div class="c"><h1>랩실에 누구 있나</h1><p>불러오는 중이에요.</p></div></div>
 </div>
 <script type="module" src="game.js"></script>

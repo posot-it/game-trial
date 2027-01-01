@@ -1,18 +1,22 @@
 // 1부: 금요일 밤 11시, 잠긴 랩실을 뒤진다
+// 예전 대화. [0] 하선배, [1] 나, [2] 날짜
+export const HISTORY = [[2, '월요일'], [0, '금요일 랩미팅 장소 대여했어?'], [1, '네! 302호 세미나실 10시로 예약했어요'], [0, '다과도. 교수님 커피는 따로'], [1, '넵!'], [2, '수요일'], [0, '그림 3 다시 뽑아. 효과 있는 걸로 나오게'], [1, '선배, 원본으로 하면 효과가 없다고 나와요..'], [0, '원본은 내가 정리할게. 넌 그 파일 잊어']];
+export const TODAY = [[2, '오늘 (금요일)'], [0, '나 회식 간다. 뒷정리하고 가'], [1, '선배 근데 그림 3이 원본이랑 다른 거, 월요일에 교수님께 말씀드려야 할 것 같아요'], [0, '……'], [0, '원본은 벌써 치웠어. 너만 조용하면 돼'], [1, '?? 선배 랩실 문이 안 열려요'], [0, '내가 앱으로 잠갔어. 월요일에 얘기하자. 아무것도 만지지 말고']];
+
 export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early, bridge, strain, jolt }) {
   const G = $('#g'), pan = $('#pan'), brk = $('#brk');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   /* ---------- 물건 ---------- */
   const ITEM = {
-    note: ['실험노트', '하선배의 정기 샘플링 기록. 3주차 날짜만 잉크로 가려져 있다.'],
-    uv: ['UV 손전등', '형광 잉크를 비추는 손전등. 지워진 글씨가 보일지도 모른다.'],
-    tube: ['검은 튜브', '절연테이프로 감은 튜브. 흔들면 안에서 딱딱한 게 부딪힌다.'],
-    code: ['발색 코드 382', '시약을 맞게 섞자 떠오른 숫자.'],
-    usb: ['원본 USB', '증거. 조작하기 전 원본 데이터. ‘폐기용’이라고 적혀 있다. 이 랩 PC에서만 열린다.', 1],
-    receipt: ['항체 영수증', '증거. 3,200만 원어치 항체를 샀다는 세금계산서. 상자는 비어 있었다.', 1],
-    thesis: ['학위논문 v47', '증거. 6년 전 한도윤이 쓴 논문. 하선배가 투고할 논문과 그림 순서까지 같다.', 1],
-    card: ['비상 출입카드', '냉동고 시료함에 얼어붙어 있던 카드.'],
+    note: ['하선배의 실험노트', '잠긴 서랍 번호의 단서가 적혀 있다.'],
+    uv: ['UV 손전등', '칠판의 지워진 글씨를 비춰 볼 때 쓴다.'],
+    tube: ['검은 튜브', '안에 뭔가 숨겨져 있다. 원심분리기(빙빙 돌려서 가라앉히는 기계)에 돌리면 꺼낼 수 있다.'],
+    code: ['숫자 382', '냉동고 안 잠긴 상자의 번호.'],
+    usb: ['증거 ① 원본 USB', '진짜 실험 결과. 하선배 논문에는 효과가 있다고 적혔지만, 원본은 ‘효과 없음’이다.', 1],
+    receipt: ['증거 ② 구매 영수증', '실험 재료를 3,200만 원어치 샀다는 영수증. 그런데 상자는 비어 있다. 연구비를 가짜로 쓴 것.', 1],
+    thesis: ['증거 ③ 6년 전 논문', '한도윤 선배가 쓴 논문. 하선배가 새로 내려는 논문이 이걸 그대로 베꼈다.', 1],
+    card: ['비상 출입카드', '잠긴 문을 여는 카드. 네 자리 번호도 필요하다.'],
   };
   const EV = ['usb', 'receipt', 'thesis'];
 
@@ -22,14 +26,15 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
   let Q, on = false, yaw = 0, goal = 0, pitch = 0, chatLog = [];
   const fresh = () => ({ inv: [], sv: {}, hints: 0, sec: 0, cd: null, ask: {} });
   const has = (k) => Q.inv.includes(k), save = () => World.write({ esc: { ...esc(), ...Q } });
-  function give(k) { if (has(k)) return; Q.inv.push(k); save(); bag(); X.ok(); talk(`${ITEM[k][0]}${EV.includes(k) ? '을(를) 찾았다. 증거다.' : '을(를) 챙겼다.'}`.replace(/을\(를\)/, () => (batchim(ITEM[k][0].at(-1)) ? '을' : '를'))); if (EV.includes(k) && k !== 'thesis') once('turn', () => setTimeout(() => on && sun('야. 너 냉동고랑 원심분리기는 왜 건드려? CCTV 알림 떴어. 아무것도 못 본 걸로 하고 가만히 있어.'), 3500)); }
+  function give(k) { if (has(k)) return; Q.inv.push(k); save(); bag(); X.ok(); talk(`${ITEM[k][0]}${EV.includes(k) ? '을(를) 찾았다. 증거다.' : '을(를) 챙겼다.'}`.replace(/을\(를\)/, () => (batchim(ITEM[k][0].at(-1)) ? '을' : '를'))); if (EV.includes(k) && k !== 'thesis') once('turn', () => setTimeout(() => on && sun('야. CCTV 알림 떴어. 너 뭘 뒤지는 거야. 나 회식 나와서 택시 탄다.'), 3500)); }
   function solve(k) { Q.sv[k] = 1; save(); }
   function once(k, f) { if (!Q.sv['_' + k]) { Q.sv['_' + k] = 1; f(); } }
   function sun(t) { chatLog.push([0, t]); talk(t, '하선배'); $('#kt').classList.add('n'); }
 
   /* ---------- 창 ---------- */
-  function open(title, ...kids) { pan.textContent = ''; const h = el('header'); const c = el('button', '', '닫기'); c.onclick = close; h.append(el('h2', '', title), c); pan.append(h, ...kids.filter(Boolean)); pan.hidden = false; pan.scrollTop = 0; X.click(); }
-  function close() { pan.hidden = true; pan.textContent = ''; X.click(); }
+  function open(title, ...kids) { mg = null; pan.textContent = ''; const h = el('header'); const c = el('button', '', '닫기'); c.onclick = close; h.append(el('h2', '', title), c); pan.append(h, ...kids.filter(Boolean)); pan.hidden = false; pan.scrollTop = 0; X.click(); }
+  let mg = null; // 지금 하고 있는 액션 퍼즐 (dt마다 부름)
+  function close() { mg = null; pan.hidden = true; pan.textContent = ''; X.click(); }
   const p = (t, c) => el('p', c, t), btn = (t, f, c = 'b') => { const b = el('button', c, t); b.onclick = f; return b; };
   function keypad(n, right, ok, wrong) {
     const d = el('div'); d.style.cssText = 'display:grid;gap:10px'; const l = el('div', 'lcd', '·'.repeat(n)), k = el('div', 'keys'), m = p(wrong || '', 'hint'); let v = '';
@@ -55,8 +60,42 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
     { n: '주기율표', at: [2.57, 1.6, 1.1], f: tableF },
     { n: 'PC 3', at: [.9, 1.0, 2.94], f: pc3F, done: () => has('thesis') },
   ];
-  SPOTS.forEach((s) => { s.b = el('button', 'hs', s.n); s.b.onclick = () => { if (on && pan.hidden && brk.hidden) s.f(); }; $('#hs').append(s.b); });
+  SPOTS.forEach((s) => { s.b = el('button', 'hs', s.n); s.b.onclick = () => { if (on && pan.hidden) s.f(); }; $('#hs').append(s.b); });
 
+  /* 바늘이 초록 칸에 왔을 때 누르기, 세 번 */
+  function speed(ok) {
+    let n = 0, x = 0, d = 1; const msg = p('바늘이 초록 칸에 왔을 때 ‘지금!’을 눌러요. 세 번 성공하면 돼요.'), bar = el('div', 'gauge'), z = el('u'), m = el('i'), zone = () => { const w = [.26, .2, .15][n], a = .15 + Math.random() * (.7 - w); z.dataset.a = a; z.dataset.b = a + w; z.style.left = a * 100 + '%'; z.style.width = w * 100 + '%'; };
+    bar.append(z, m); zone();
+    const hit = btn('지금!', () => { if (x >= +z.dataset.a - .015 && x <= +z.dataset.b + .015) { n++; tn(500 + n * 180, .2, .15, 0, 'triangle'); if (n === 3) { mg = null; return ok(); } msg.className = ''; msg.textContent = `좋아요! ${n} / 3`; zone(); } else { nz(.25, 300, 1, .3, 0); msg.className = 'bad'; msg.textContent = `빗나갔어요. ${n} / 3`; } });
+    open('속도 맞추기', msg, bar, hit);
+    mg = (dt) => { x += d * dt * (.55 + n * .12); if (x > 1) { x = 1; d = -1; } if (x < 0) { x = 0; d = 1; } m.style.left = x * 100 + '%'; };
+  }
+  /* 원격 커서 피해서 폴더 지키기 */
+  function dodge(ok) {
+    const a = el('div', 'arena'), me = el('div', 'folder', '📁 원본'), bar = el('div', 'gauge copy'), fill = el('i'), msg = p('하선배가 원격으로 지우러 들어왔어요! 폴더를 손가락으로 끌고 빨간 커서를 피하세요. 다 복사될 때까지 버텨요.');
+    bar.append(fill); const C = [0, 1].map(() => el('div', 'cur', '➤')); a.append(me, ...C);
+    let st, fails = 0, start = false;
+    const reset = () => { st = { x: .5, y: .75, tx: .5, ty: .75, t: 0, c: [{ x: .05, y: .05 }, { x: .95, y: .05 }], grace: .8 }; };
+    const put = (e, o) => { e.style.left = o.x * 100 + '%'; e.style.top = o.y * 100 + '%'; };
+    const to = (e) => { e.preventDefault(); const r = a.getBoundingClientRect(); start = true; st.tx = clamp((e.clientX - r.left) / r.width, .08, .92); st.ty = clamp((e.clientY - r.top - 34) / r.height, .06, .94); };
+    a.addEventListener('pointerdown', (e) => { a.setPointerCapture?.(e.pointerId); to(e); }); a.addEventListener('pointermove', (e) => { if (e.buttons) to(e); });
+    reset(); put(me, st); C.forEach((c, i) => put(c, st.c[i])); open('원격 접속 감지', msg, a, bar);
+    mg = (dt) => {
+      if (!start) return; const W2 = a.clientWidth, H = a.clientHeight; const go = (o, tx, ty, v) => { const dx = (tx - o.x) * W2, dy = (ty - o.y) * H, L = Math.hypot(dx, dy) || 1, k = Math.min(1, v * dt / L); o.x += dx * k / W2; o.y += dy * k / H; };
+      go(st, st.tx, st.ty, 320); put(me, st); st.t += dt; st.grace -= dt; const ease = Math.max(.65, 1 - fails * .12);
+      C.forEach((c, i) => { const q = st.c[i]; c.style.opacity = i && st.t < 4 ? 0 : 1; if (st.grace > 0 || (i && st.t < 4)) return; go(q, st.x + (i ? (st.tx - st.x) * .8 : 0), st.y, (i ? 55 : 76) * ease + st.t * 2); put(c, q); if (Math.hypot((q.x - st.x) * W2, (q.y - st.y) * H) < 22) { fails++; nz(.3, 300, 1, .5, 0); msg.className = 'bad'; msg.textContent = '잡혔어요! 다시 복사합니다.'; start = false; reset(); put(me, st); C.forEach((d, j) => put(d, st.c[j])); } });
+      fill.style.width = Math.min(100, st.t * 12.5) + '%'; if (st.t >= 8) { mg = null; X.ok(); ok(); }
+    };
+  }
+  /* 성에 긁어내기 */
+  function scrape(ok) {
+    const wrap = el('div', 'frost'), under = el('div', '', '비상 출입카드'), cv = el('canvas'); cv.width = 280; cv.height = 180; wrap.append(under, cv);
+    const x = cv.getContext('2d'); x.fillStyle = '#d5e6ee'; x.fillRect(0, 0, 280, 180); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(255,255,255,${Math.random()})`; x.fillRect(Math.random() * 280, Math.random() * 180, 3, 3); }
+    const done = new Set(); let last = 0;
+    const rub = (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * 280 / r.width, py = (e.clientY - r.top) * 180 / r.height; x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(px, py, 22, 0, 7); x.fill(); for (let i = 0; i < 14; i++) for (let j = 0; j < 9; j++) if (Math.hypot(i * 20 + 10 - px, j * 20 + 10 - py) < 22) done.add(i * 9 + j); if (performance.now() - last > 90) { last = performance.now(); nz(.08, 3200, 1, .18, 0, 'bandpass', .01); } if (done.size > 80 && !wrap.dataset.ok) { wrap.dataset.ok = 1; cv.style.opacity = 0; setTimeout(() => on && ok(), 500); } };
+    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture?.(e.pointerId); rub(e); }); cv.addEventListener('pointermove', (e) => { if (e.buttons) rub(e); });
+    open('시료함이 열렸다', p('카드가 성에에 얼어붙어 있다. 손가락으로 문질러 긁어내세요.'), wrap);
+  }
   function noteF() { give('note'); open('하선배의 실험노트', p('매주 화요일 랩미팅이 끝나면 샘플링한다.'), paper([['1주차', '11/04'], ['2주차', '11/11'], ['3주차', '(잉크 자국)'], ['4주차', '11/25']]), p('구석에 작은 글씨: 서랍 번호 = 3주차 날짜 네 자리')); }
   function drawerF() {
     if (Q.sv.drawer) return open('서랍', p('비어 있다. UV 손전등과 검은 튜브가 여기 들어 있었다.'));
@@ -72,36 +111,41 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
       if (pick < 0) { msg.className = 'bad'; msg.textContent = '균형 튜브를 꽂을 자리를 먼저 누르자.'; return; }
       const r = s.querySelector('#rot');
       if (pick !== 3) { nz(.9, 180, 1, .6, 0, 'lowpass'); if (!calm) s.animate([{ transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }], { duration: 70, iterations: 9 }); msg.className = 'bad'; msg.textContent = '덜덜 떨다가 멈췄다. 무게가 정확히 마주 보아야 한다.'; return; }
-      go.disabled = true; for (let i = 0; i < 9; i++) tn(120 + i * 60, .3, .12, i * .2, 'triangle'); if (!calm) r.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(2160deg)' }], { duration: 2100, easing: 'cubic-bezier(.4,0,.3,1)' });
-      setTimeout(() => { if (!on) return; give('usb'); open('튜브 바닥', p('탁한 액체가 가라앉고 작은 USB가 드러났다. 라벨에 ‘원본, 폐기용’이라고 적혀 있다.')); }, 2200);
+      speed(() => { open('원심분리기', msg, s); msg.className = ''; msg.textContent = '돌아간다!'; for (let i = 0; i < 9; i++) tn(120 + i * 60, .3, .12, i * .2, 'triangle'); if (!calm) r.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(2160deg)' }], { duration: 2100, easing: 'cubic-bezier(.4,0,.3,1)' });
+      setTimeout(() => { if (!on) return; give('usb'); open('튜브 바닥', p('탁한 액체가 가라앉고 작은 USB가 드러났다. 라벨에 ‘원본, 폐기용’이라고 적혀 있다.')); }, 2200); });
     });
     s.addEventListener('click', (e) => { const g = e.target.closest('[data-i]'); if (!g || g.dataset.i === '0') return; pick = +g.dataset.i; X.click(); s.querySelectorAll('[data-i]').forEach((q) => { if (q.dataset.i !== '0') q.querySelector('circle').setAttribute('fill', +q.dataset.i === pick ? '#ffc23d' : '#e9edef'); }); });
     open('원심분리기', msg, s, go);
   }
   function wallF() {
-    const uv = el('div', 'uv', '완충액 A 500 / 효소 B 200 / 기질 C 50 (µL)'); uv.hidden = true;
+    const uv = el('div', 'uv', '시약 A 500 / 시약 B 200 / 시약 C 50 (µL)'); uv.hidden = true;
     const wb = el('div', 'wb'); wb.append(p('냉동고 번호: 위에 올려 둔 병 순서대로 원자번호'), p('PC 폴더와 출입문은 같은 번호. 그래프 봉우리 높이, 왼쪽부터'));
     const b = has('uv') ? btn('UV 손전등 비추기', () => { X.click(); uv.hidden = !uv.hidden; b.textContent = uv.hidden ? 'UV 손전등 비추기' : 'UV 끄기'; if (!Q.sv.uv) solve('uv'); }) : p('가운데 한 줄은 급하게 지운 자국이다. 형광 잉크 냄새가 난다.');
     open('칠판', wb, uv, b);
   }
   function mixF() {
     if (has('code')) return open('피펫과 시약', p('섞은 용액에 숫자가 떠 있다. 3 8 2'));
-    const V = { a: 100, b: 100, c: 100 }, msg = p(Q.sv.uv ? '칠판에 적힌 비율로 섞자.' : '세 가지 시약이 있다. 비율을 알아야 한다.');
-    const row = (k, n, max, st) => { const d = el('div', 'vol'), l = el('label'), o = el('span', '', '100 µL'), i = el('input'); i.type = 'range'; i.min = 0; i.max = max; i.step = st; i.value = 100; i.id = 'vol-' + k; l.htmlFor = i.id; l.append(el('span', '', n), o); i.oninput = () => { V[k] = +i.value; o.textContent = i.value + ' µL'; }; d.append(l, i); return d; };
-    open('피펫과 시약', msg, row('a', '완충액 A', 1000, 50), row('b', '효소 B', 500, 50), row('c', '기질 C', 300, 25), btn('섞기', () => { tn(700, .1, .1, 0, 'sine', 1500); tn(800, .1, .1, .15, 'sine', 1700); if (V.a === 500 && V.b === 200 && V.c === 50) { give('code'); open('색이 변했다', p('형광빛 숫자가 떠올랐다.'), el('div', 'lcd', '382')); } else { msg.className = 'bad'; msg.textContent = '아무 변화가 없다. 비율이 다르다.'; } }));
+    if (!Q.sv.uv) return open('피펫과 시약', p('시약이 세 병 있다. 얼마씩 넣어야 하는지 알아야 한다. 어딘가에 비율이 적혀 있을 것이다.'));
+    const R = [['시약 A', 500, 260], ['시약 B', 200, 110], ['시약 C', 50, 32]]; let i = 0, v = 0, down = false;
+    const msg = p(''), num = el('div', 'lcd', '0'), bar = el('div', 'gauge'), fill = el('i'), z = el('u'); bar.append(fill, z); fill.style.cssText = 'left:0;margin:0;width:0';
+    const say = (bad) => { msg.className = bad ? 'bad' : ''; msg.textContent = bad || `${R[i][0]}를 ${R[i][1]} µL 넣어요. 누르는 동안 들어가고, 초록 칸에서 손을 떼요.`; };
+    const draw = () => { num.textContent = Math.round(v) + ' µL'; fill.style.width = Math.min(100, v / R[i][1] * 62.5) + '%'; z.style.left = '55%'; z.style.width = '15%'; };
+    const up = () => { if (!down) return; down = false; const [, goal] = R[i]; if (v >= goal * .88 && v <= goal * 1.12) { tn(700, .1, .12, 0, 'sine', 1500); i++; v = 0; if (i === 3) { mg = null; give('code'); return open('색이 변했다', p('형광빛 숫자가 떠올랐다.'), el('div', 'lcd', '382')); } say(); } else { say(v < goal ? '모자라요. 처음부터 다시 넣어요.' : '넘쳤어요. 처음부터 다시 넣어요.'); v = 0; } draw(); };
+    const b = btn('누르는 동안 넣기', () => {}); b.classList.add('hold-b'); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); down = true; }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', (e) => e.preventDefault());
+    say(); draw(); open('피펫과 시약', msg, num, bar, b); mg = (dt) => { if (down) { v += R[i][2] * dt; draw(); if (v > R[i][1] * 1.4) up(); } };
   }
   function tableF() { const t = el('div', 'pt'); [['He', 2], ['O', 8], ['Na', 11], ['Cl', 17], ['K', 19], ['Ca', 20], ['Fe', 26], ['Cu', 29]].forEach(([s, n]) => { const d = el('div', '', s); d.prepend(el('small', '', n)); t.append(d); }); open('원소 주기율표', t); }
   function freezerF() {
     if (!Q.sv.frz) return open('초저온 냉동고', p('위에 병이 세 개 놓여 있다. Na, Cl, Fe'), keypad(6, '111726', () => { solve('frz'); freezerF(); }, '열리지 않는다. 원자번호를 두 자리씩 이어 붙이면 여섯 자리다.'));
-    const a = has('receipt') ? p('항체 상자: 비어 있다. 바닥에 있던 영수증은 챙겼다.') : btn('이상하게 가벼운 항체 상자 열기', () => { give('receipt'); freezerF(); }, 'b w');
-    const b = has('card') ? p('시료함: 열려 있다.') : btn('잠긴 시료함 보기', () => open('시료함', p('세 자리 다이얼이다.'), keypad(3, '382', () => { give('card'); open('시료함이 열렸다', p('출입카드가 성에에 얼어붙어 있다. 긁어내니 읽을 수 있다.')); }, '다르다. 실험대에서 숫자를 만들 수 있을 것 같다.')), 'b w');
+    const a = has('receipt') ? p('재료 상자: 비어 있다. 바닥에 있던 영수증은 챙겼다.') : btn('이상하게 가벼운 실험 재료 상자 열기', () => { give('receipt'); freezerF(); }, 'b w');
+    const b = has('card') ? p('시료함: 열려 있다.') : btn('잠긴 시료함 보기', () => open('시료함', p('세 자리 다이얼이다.'), keypad(3, '382', () => scrape(() => { give('card'); freezerF(); }), '다르다. 실험대에서 숫자를 만들 수 있을 것 같다.')), 'b w');
     open('냉동고 안', a, b);
   }
   function pcF() {
-    if (Q.sv.pc) return open('숨긴 폴더', paper([['실제 결과', 'P = 0.68, 차이 없음'], ['투고할 논문', 'P < 0.001'], ['마지막 수정', '하선배']]), p('서버 초기화가 진행 중이다. 문 번호도 이 그래프와 같다.'), btn('하선배 말대로 초기화를 승인한다', () => early('deal'), 'b r'));
+    if (Q.sv.pc) return open('숨긴 폴더', paper([['실제 결과', '효과 없음'], ['투고할 논문', '효과 아주 큼'], ['마지막 수정', '하선배']]), p('결과를 바꿔치기한 증거다. 서버 삭제가 진행 중이다. 문 번호도 이 그래프와 같다.'), btn('하선배 말대로 초기화를 승인한다', () => early('deal'), 'b r'));
     const pk = [7, 4, 2, 9], x = (i) => 62 + i * 66, y = (v) => 190 - v * 17; let d = `M30 190`; pk.forEach((v, i) => { d += ` L${x(i) - 24} 190 C${x(i) - 9} 190 ${x(i) - 9} ${y(v)} ${x(i)} ${y(v)} C${x(i) + 9} ${y(v)} ${x(i) + 9} 190 ${x(i) + 24} 190`; }); d += ' L300 190';
     const s = svg('0 0 310 215', `<rect width="310" height="215" fill="#fff"/>${[...Array(11)].map((_, v) => `<line x1="30" x2="302" y1="${y(v)}" y2="${y(v)}" stroke="${v % 5 ? '#dbe1e4' : '#9aa5ac'}"/><text x="24" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#46525a">${v}</text>`).join('')}<path d="${d}" fill="#1c62d122" stroke="#1c62d1" stroke-width="2.5"/><text x="166" y="209" text-anchor="middle" font-size="12" fill="#46525a">파장</text>`);
-    open('분석 PC', p('흡광도 그래프 옆에 잠긴 폴더가 하나 있다.'), s, keypad(4, '7429', () => { solve('pc'); alarm(); pcF(); }, '폴더가 열리지 않는다. 봉우리마다 가장 높은 곳을 읽자.'));
+    open('분석 PC', p('실험 결과 그래프 옆에 잠긴 폴더가 하나 있다.'), s, keypad(4, '7429', () => dodge(() => { solve('pc'); alarm(); pcF(); }), '폴더가 열리지 않는다. 봉우리마다 가장 높은 곳을 읽자.'));
   }
   function boardF() { open('재실 명단', paper([['하선배, 오늘 22:10', '퇴근'], ['나, 오늘 14:00', '재실'], ['한도윤, 6년 전 03:14', '재실']]), p('한도윤은 6년 전에 말도 없이 사라졌다는 박사과정 선배다. 퇴실 칸이 아직 비어 있다. 뒤쪽 PC 3이 그 자리라고 들었다.')); Q.sv.board = 1; }
   function pc3F() {
@@ -128,32 +172,14 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
       [true, '이제 나가도 돼요?', '어. 문 열고 나와. 기다릴게.', '빨리 나와.'],
     ], i = H.findIndex((h) => h[0]), n = Q.ask[i] || 0; Q.ask[i] = Math.min(1, n + 1); Q.hints++; save(); chatLog.push([1, H[i][1]], [0, H[i][2 + n]]); X.msg(); chat();
   }
-  function chat() { $('#kt').classList.remove('n'); const k = el('div', 'kk'); if (!chatLog.length) chatLog.push([0, '나 지금 회식이라 전화 못 받아. 막히면 톡해.']); chatLog.forEach(([m, t]) => k.append(p(t, m ? 'me' : ''))); open('하선배', k, btn('막혔다고 물어보기', hint)); if (Q.sv.pc) pan.append(btn('초기화를 승인하고 2저자가 된다', () => early('deal'), 'b r')); k.scrollTop = 1e6; }
-  $('#kt').onclick = () => on && brk.hidden && chat();
+  function chat() { $('#kt').classList.remove('n'); const k = el('div', 'kk'); [...HISTORY, ...TODAY, [0, '(회식 중) 문 못 열 거야. 궁금한 거 있으면 톡하든가'], ...chatLog].forEach(([m, t]) => k.append(p(t, m === 2 ? 'day' : m ? 'me' : ''))); open('하선배', k, btn('막혔다고 물어보기', hint)); if (Q.sv.pc) pan.append(btn('초기화를 승인하고 2저자가 된다', () => early('deal'), 'b r')); k.scrollTop = 1e6; pan.scrollTop = 1e6; }
+  $('#kt').onclick = () => on && chat();
 
-  /* ---------- 경보와 숨 참기: 글로 알려 주지 않고, 문밖의 발소리와 모습으로 ---------- */
+  /* ---------- 경보 ---------- */
   function alarm() { Q.cd = 240; save(); W.alarm = 1; W.room = .35; for (let i = 0; i < 4; i++) tn(i % 2 ? 330 : 440, .3, .14, i * .32, 'sawtooth'); sun('폴더 열었네. 4분 뒤에 서버 다 지워져. 초기화 승인하면 논문 2저자에 네 이름 넣어 줄게.'); }
-  const B = { on: false, hold: false };
-  function breath() {
-    if (B.on) return; close(); Object.assign(B, { on: true, hold: false, held: 0, t: 0, miss: 0, step: -1, beat: 0 }); goal = yaw = Math.round(yaw / (Math.PI * 2)) * Math.PI * 2; pitch = 0; brk.textContent = ''; const b = el('button'); b.append(el('i'), el('span', '', '숨 참기 (꾹 누르기)')); brk.append(b); brk.hidden = false;
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (B.on && !B.hold) { B.hold = true; X.inh(); } }); b.addEventListener('contextmenu', (e) => e.preventDefault()); b.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); B.hold = true; } }); b.focus({ preventScroll: true });
-  }
-  function letGo() { if (B.on && B.hold) { B.hold = false; B.held > 2 ? X.gasp() : X.exh(); } }
-  function breathEnd(ok) { B.on = B.hold = false; brk.hidden = true; strain(0, false); W.setHa(-1); W.knob(0); if (!ok) { X.knock(3); Q.cd = Math.max(25, Q.cd - 60); sun('안에 있는 거 다 들려. 초기화 당긴다.'); } }
-  function breathTick(dt) {
-    B.t += dt; const t = B.t, IN = 2.8, STAY = 4, OUT = 2.4; const stay = t >= IN && t < IN + STAY;
-    const x = t < IN ? -3.4 + 3.4 * (t / IN) : stay ? 0 : 3.4 * ((t - IN - STAY) / OUT), st = Math.floor(t / .48);
-    if (!stay) { W.pose(x, -3.85, -Math.PI / 2, t / .48 * Math.PI, 0); if (st !== B.step) { B.step = st; X.step(.52 - Math.min(.34, Math.abs(x) * .1), clamp(x / 3, -1, 1), 1); jolt(); } }
-    else { W.pose(0, -3.8, Math.PI, 0, .3); W.ha.head.rotation.y = Math.sin(t * 1.8) * .5; W.knob(Math.sin(t * 13) * (t - IN > 1.6 && t - IN < 2.4 ? .35 : 0)); if (B.step !== 99) { B.step = 99; X.cloth(); } }
-    if (B.hold) { B.held += dt; if ((B.beat -= dt) <= 0) { B.beat = .8 - Math.min(.4, B.held * .06); X.beat(); navigator.vibrate?.(30); } }
-    strain(clamp(B.held / 8.5, 0, 1), B.hold); brk.querySelector('i').style.transform = `scaleX(${clamp(B.held / 8.5, 0, 1)})`;
-    if (B.held > 8.5) { X.cough(); return breathEnd(false); }
-    if (stay && !B.hold && (B.miss += dt) > 1.25) return breathEnd(false);
-    if (t >= IN + STAY + OUT) { B.hold && X.gasp(); breathEnd(true); }
-  }
 
   /* ---------- 가방, 둘러보기 ---------- */
-  function bag() { const b = $('#bag'); b.textContent = ''; if (!Q.inv.length) b.append(p('화면을 밀어서 둘러보고, 동그라미를 눌러 살펴보세요.')); Q.inv.forEach((k) => b.append(btn(ITEM[k][0], () => pan.hidden && open(ITEM[k][0], p(ITEM[k][1])), ITEM[k][2] ? 'ev' : ''))); b.scrollLeft = 1e4; $('#et span').textContent = `증거 ${EV.filter(has).length} / 3`; }
+  function bag() { const b = $('#bag'); b.textContent = ''; b.append(btn(`🎒 가방 ${Q.inv.length}`, () => pan.hidden && open('가방', ...(Q.inv.length ? Q.inv.map((k) => { const d = el('div', 'item' + (ITEM[k][2] ? ' ev' : '')); d.append(el('b', '', ITEM[k][0]), el('span', '', ITEM[k][1])); return d; }) : [p('아직 아무것도 없어요. 동그라미를 눌러 살펴보세요.')])))); $('#et span').textContent = `증거 ${EV.filter(has).length} / 3`; }
   const turn = (d) => { if (!pan.hidden) return; goal = Math.round(goal / (Math.PI / 6)) * (Math.PI / 6) + d * Math.PI / 6; X.click(); };
   $('#tl').onclick = () => turn(1); $('#tr').onclick = () => turn(-1);
   let drag = null; const area = $('#e');
@@ -163,19 +189,19 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
   addEventListener('keydown', (e) => { if (!on) return; if (e.key === 'Escape' && !pan.hidden) close(); if (e.key === 'ArrowLeft') turn(1); if (e.key === 'ArrowRight') turn(-1); });
 
   return {
-    letGo,
+    letGo() {},
     start(resume) {
       const s = esc(); Q = Object.assign(fresh(), resume && s.inv ? { inv: s.inv, sv: s.sv, hints: s.hints, sec: s.sec, cd: s.cd, ask: s.ask || {} } : {}); if (Q.cd != null) Q.cd = Math.max(Q.cd, 120);
       on = true; chatLog = []; yaw = goal = 0; pitch = -.12; W.free = { yaw, pitch }; W.look.p.set(0, 1.5, .5); W.room = Q.cd != null ? .35 : 1; W.alarm = Q.cd != null ? 1 : 0; G.classList.add('esc'); $('#talk').textContent = ''; bag(); save();
     },
-    stop() { on = false; B.on = false; strain(0, false); pan.hidden = brk.hidden = true; G.classList.remove('esc'); W.free = null; if (Q) save(); },
+    stop() { on = false; mg = null; pan.hidden = brk.hidden = true; G.classList.remove('esc'); W.free = null; if (Q) save(); },
     tick(dt) {
       if (!on) return; Q.sec += dt; yaw += (goal - yaw) * .16; W.free.yaw = yaw; W.free.pitch = pitch;
       for (const s of SPOTS) { const q = W.spot(s.at); s.b.style.display = q.on ? '' : 'none'; if (q.on) { s.b.style.left = q.x + 'px'; s.b.style.top = q.y + 'px'; const dn = s.done?.(), nw = !dn && s.new?.(); s.b.className = 'hs' + (dn ? ' done' : nw ? ' new' : ''); } }
       const t = $('#et b');
-      if (Q.cd != null) { if (!B.on) { const c0 = Q.cd; Q.cd -= dt; for (const m of [212, 110]) if (c0 > m && Q.cd <= m) once('b' + m, breath); } t.className = 'red'; t.textContent = `${Math.floor(Q.cd / 60)}:${String(Math.max(0, Math.floor(Q.cd % 60))).padStart(2, '0')}`; if (Q.cd <= 0) { Q.cd = 150; return early('wipe'); } }
+      mg?.(dt);
+      if (Q.cd != null) { if (!mg) Q.cd -= dt; t.className = 'red'; t.textContent = `삭제까지 ${Math.floor(Q.cd / 60)}:${String(Math.max(0, Math.floor(Q.cd % 60))).padStart(2, '0')}`; if (Q.cd <= 0) { Q.cd = 150; return early('wipe'); } }
       else { t.className = ''; const m = Math.min(59, 5 + Math.floor(Q.sec / 20)); t.textContent = `23:${String(m).padStart(2, '0')}`; }
-      if (B.on) breathTick(dt);
     },
     get Q() { return Q; }, face(a, b) { yaw = goal = a; pitch = b; },
   };

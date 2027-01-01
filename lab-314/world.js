@@ -69,7 +69,6 @@ export function makeWorld(canvas) {
   add(new THREE.PlaneGeometry(.8, .46), screenM, [0, .97, -.598], scene, false);
   add(box(.46, .02, .15), M.dark, [0, .775, -.06]); add(new THREE.CylinderGeometry(.04, .035, .1, 20), M.white, [.55, .815, -.12]);
   add(box(.21, .015, .3), std({ color: 0xd9d2b8 }), [-.55, .775, -.1]).rotation.y = .25;
-  const usb = add(box(.02, .012, .06), new THREE.MeshBasicMaterial({ color: 0xff5a4a }), [.36, .78, -.3], scene, false);
 
   // ---- 실험대, 후드, 냉동고, 칠판 ----
   add(box(.7, .9, 3), M.white, [-2.25, .45, -.9]); add(box(.76, .05, 3.05), M.black, [-2.25, .92, -.9]);
@@ -180,7 +179,7 @@ export function makeWorld(canvas) {
       L.hall.intensity = 3.2 * f; L.door.intensity += (api.lamp * 14 - L.door.intensity) * .35; top.intensity += (api.top * 26 - top.intensity) * .3;
       hemi.intensity = .55 + api.room * .9; full.intensity += (api.room * 11 - full.intensity) * .2; red.intensity = api.alarm ? 7 + Math.sin(t * 5) * 6 : 0; seat.visible = !api.free;
       L.mon.intensity = api.monOn ? (api.near ? 1.6 : .55) * api.dim : 0; screenM.color.setHex(!api.monOn ? 0x050607 : api.near ? 0x9fc4d8 : 0x1c3440); if (api.monOn) screenM.color.multiplyScalar(api.dim);
-      L.pc3.intensity = 1.4 + Math.sin(t * 5) * .12; usb.visible = api.monOn && t % 1 < .6; led.visible = t % 3 < 2.8;
+      L.pc3.intensity = 1.4 + Math.sin(t * 5) * .12; led.visible = t % 3 < 2.8;
       const el = R.domElement, W = el.clientWidth, Hh = el.clientHeight;
       R.setScissorTest(false);
       if (view >= 0 && rect) {
