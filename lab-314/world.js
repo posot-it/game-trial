@@ -109,6 +109,10 @@ export function makeWorld(canvas) {
   add(box(.28, .5, .2), std({ color: 0xa8241b, roughness: .4 }), [-2.6, .95, -5.38]);
   for (let s = 0; s < 2; s++) { const x = s ? 5.75 : 3.0; for (let y = 0; y < 4; y++) { add(box(.4, .03, 2.4), M.steel, [x, .4 + y * .5, -.75]); for (let i = 0; i < 9; i++) bottle(x + (i % 2 ? .08 : -.08), .415 + y * .5, -1.8 + i * .26, .8 + (i * 5 + y) % 3 * .25, i + y); } }
 
+  add(new THREE.CylinderGeometry(.17, .13, .36, 20, 1, true), std({ color: 0x3f4a52, side: THREE.DoubleSide }), [-1.25, .18, -1.9]);
+  add(new THREE.IcosahedronGeometry(.07, 0), std({ color: 0xe8e2c8 }), [-1.23, .34, -1.9]);
+  add(box(1.0, .34, .35), std({ color: 0x8a6f4d, roughness: .9 }), [3.6, .17, -.35]);
+
   // ---- 사람 ----
   const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14);
   function person({ coat, skin, hair, ghost, sit, hood }) {

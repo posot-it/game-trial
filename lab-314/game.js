@@ -15,9 +15,9 @@ const esc = () => World.read().esc || {}, has = (k) => (esc().inv || []).include
 
 /* ---------- 난이도 ---------- */
 const ACTS = [
-  { from: 0, to: 34, h: [3, 0], end: [4, 0], ha: [8, 11], dy: 0, name: '1막', tip: [['원본 보내기', 'PC의 ‘원본 전송’ 화면을 보고 있어야 숫자가 올라가요. 100%가 목표.'], ['하선배 막기', '발소리가 점점 커지면 가까이 오는 거예요. 열쇠 소리가 나면 문을 잠그고, 발소리가 멀어지면 푸세요.']] },
-  { from: 34, to: 67, h: [4, 0], end: [5, 0], ha: [9, 13], dy: [8, 11], name: '2막', tip: [['뒤의 PC 3', '6년째 빈 자리에 누가 앉아 있어요. 문으로는 못 막아요.'], ['숨 참기', '바로 뒤에서 숨소리가 들리면 ‘숨 참기’를 꾹 누르세요. 소리로 나를 찾는 존재예요.']] },
-  { from: 67, to: 100, h: [5, 0], end: [6, 0], ha: [6.5, 9.5], dy: [6.5, 9], name: '3막', tip: [['둘 다 빨라졌어요', '소리에 더 귀 기울이세요.'], ['가짜 노크', '문을 두드려도 아무도 없을 때가 있어요. ‘복도등’을 눌러 확인하세요.']] },
+  { from: 0, to: 34, h: [3, 0], end: [4, 0], ha: [8, 11], dy: 0, name: '1막', tip: [['원본 100% 보내기', '화면을 켜 두면 올라가요', '📤'], ['👣가 늘면 가까이', 'CCTV에서 소리를 내 돌려보내요', '📹'], ['열쇠 소리 = 문 앞', '문 잠그기 → 발소리가 멀어지면 풀기', '🚪']] },
+  { from: 34, to: 67, h: [4, 0], end: [5, 0], ha: [9, 13], dy: [8, 11], name: '2막', tip: [] },
+  { from: 67, to: 100, h: [5, 0], end: [6, 0], ha: [6.5, 9.5], dy: [6.5, 9], name: '3막', tip: [] },
 ];
 const COST = { base: .48, pc: .28, lock: 1.45, lamp: 1.3 };
 const RATE = 34 / 44;
@@ -41,7 +41,7 @@ function hum(on) { const a = on ? A0() : ac; if (!a) return; if (on && !amb) { a
 
 /* ---------- 상태 ---------- */
 let W, S, E, run = 0, last = 0, spd = SPEED;
-const fresh = (n) => ({ act: n, up: ACTS[n].from, pw: 100, lung: 100, pc: false, was: false, tab: 'send', cam: 1, lock: false, hold: false, lamp: false, el: 0, ha: { at: 0, t: rnd(...ACTS[n].ha) * (n ? 1 : .8), g: 0, l: 0, seen: 0 }, dy: { st: 0, t: ACTS[n].dy ? rnd(...ACTS[n].dy) : 1e9, g: 0, h: 0 }, fake: n === 2 ? rnd(24, 34) : 1e9, fakeOn: 0, bt: 0, note: {}, fin: null });
+const fresh = (n) => ({ act: n, up: ACTS[n].from, pw: 100, lung: 100, pc: false, was: false, tab: 'send', cam: 1, lock: false, hold: false, lamp: false, el: 0, ha: { at: 0, t: rnd(...ACTS[n].ha) * (n ? 1 : .8), g: 0, l: 0, seen: 0 }, dy: { st: 0, t: ACTS[n].dy ? rnd(...ACTS[n].dy) : 1e9, g: 0, h: 0 }, fake: 1e9, lure: 0, amb: 3, fakeOn: 0, bt: 0, note: {}, fin: null });
 let mode = 'title', view = -1;
 
 /* ---------- 화면 ---------- */
@@ -51,8 +51,8 @@ function once(k, f) { if (!S.note[k]) { S.note[k] = 1; f(); } }
 function setPc(on, quiet) { if (S.pc === on) return; S.pc = on; if (!quiet) X.click(); ui(); }
 function setLock(on) { if (S.lock === on) return; S.lock = on; W.lock(on); X.lock(); ui(); }
 function ui() {
-  G.classList.toggle('pc', S.pc && !S.fin); $('#bp').textContent = S.pc ? 'PC 내리기' : 'PC 보기'; $('#bp').classList.toggle('on', S.pc);
-  $('#bl').firstChild.textContent = S.lock ? '문 풀기' : '문 잠그기'; $('#bl').classList.toggle('on', S.lock); $('#bl small').textContent = S.lock ? '전력이 빨리 닳는 중' : '전력 많이 씀';
+  G.classList.toggle('pc', S.pc && !S.fin); $('#bp').textContent = S.tab === 'cctv' ? '📤 전송 화면' : '📹 CCTV'; $('#bp').classList.toggle('on', S.tab === 'cctv');
+  $('#bl').firstChild.textContent = S.lock ? '🔓 문 풀기' : '🚪 문 잠그기'; $('#bl').classList.toggle('on', S.lock); $('#bl small').textContent = S.lock ? '전력이 빨리 닳는 중' : '전력 많이 씀';
   const cc = S.tab === 'cctv'; $('#send').hidden = cc; $('#cctv').hidden = !cc; document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === S.tab)); document.querySelectorAll('#cams button').forEach((b, i) => b.classList.toggle('on', i === S.cam));
   view = S.pc && cc ? S.cam : -1; $('#cv').classList.toggle('cam', view >= 0); $('#noise').hidden = view < 0;
   if (view >= 0) $('#hole b').textContent = ROOMS[S.cam];
@@ -81,10 +81,12 @@ function tick(dt) {
   if (S.pw < 25) once('low', () => { X.relay(); talk('비상 전력이 얼마 안 남았다.'); });
   if (S.pw <= 0) return dead('pw');
   // 전송
-  if (S.pc && S.tab === 'send') S.up += RATE * dt;
+  if (S.pc) S.up += RATE * dt * (S.tab === 'send' ? 1 : .5);
+  if (S.lure > 0) S.lure = Math.max(0, S.lure - dt); $('#lure').disabled = S.lure > 0; $('#lure').textContent = S.lure > 0 ? `📢 다시 쓰기까지 ${Math.ceil(S.lure)}초` : '📢 계단에서 소리 내기';
+  if (H.at < 3 && (S.amb -= dt) <= 0) { S.amb = 5; X.step([.07, .18, .42][H.at], [-.8, -.6, .6][H.at], 2); steps(H.at); }
   // 하선배
   const watched = view === H.at && H.at < 3;
-  if (H.at < 3) { H.seen = watched ? H.seen + dt : 0; if (!watched || H.seen > 5) H.t -= dt; if (H.t <= 0) { H.at++; H.seen = 0; H.t = rnd(...A.ha) * (H.at === 3 ? 1 : .72); W.setHa(H.at); X.step([.1, .16, .26, .42][H.at], [-.8, -.6, .6, 0][H.at], H.at === 3 ? 5 : 4); if (H.at === 3) { H.g = 6.2 + (has('receipt') ? 1.5 : 0) - S.act * .5; H.l = 0; setTimeout(() => X.keys(), 1500); } if (H.at) jolt(); } }
+  if (H.at < 3) { H.seen = watched ? H.seen + dt : 0; if (!watched || H.seen > 5) H.t -= dt; if (H.t <= 0) { H.at++; H.seen = 0; H.t = rnd(...A.ha) * (H.at === 3 ? 1 : .72); W.setHa(H.at); X.step([.07, .18, .42, .75][H.at], [-.8, -.6, .6, 0][H.at], H.at === 3 ? 5 : 3); steps(H.at); S.amb = 5; if (H.at === 3) { H.g = 6.2 + (has('receipt') ? 1.5 : 0) - S.act * .5; H.l = 0; setTimeout(() => X.keys(), 1500); } if (H.at) jolt(); } }
   else {
     H.g -= dt; const p = Math.floor(H.g * 1.4); if (S.lock) { H.l += dt; H.g = Math.max(H.g, .8); W.knob(Math.sin(S.el * 34) * .4 * (Math.sin(S.el * 3) > 0 ? 1 : 0)); if (p !== H.p) { H.p = p; } if (Math.floor(H.l * 1.1) !== H.q) { H.q = Math.floor(H.l * 1.1); X.knob(); } if (H.l > 3.4) { H.at = 0; H.t = rnd(...A.ha) * 1.35; W.setHa(0); W.knob(0); X.away(); } }
     else { W.knob(0); if (H.g <= 0) return dead('ha'); }
@@ -124,7 +126,15 @@ function release() { if (!S || !S.hold) return; S.hold = false; S.lung < 50 ? X.
 function holdOn() { if (mode !== 'play' || S.hold || S.lung < 8) return; S.hold = true; S.was = S.pc; X.inh(); if (S.pc) setPc(false, 1); if (S.lamp) lampOn(false); }
 function lampOn(on) { if (!S || S.lamp === on) return; S.lamp = on; X.click(); $('#lamp').classList.toggle('on', on); if (on && S.fakeOn && S.ha.at !== 3) { S.fakeOn = 0; X.low(); talk('복도에는 아무도 없다.'); } }
 const play = () => mode === 'play' && !S.fin;
-$('#bp').onclick = () => play() && !S.hold && setPc(!S.pc);
+$('#bp').onclick = () => { if (!play() || S.hold) return; S.tab = S.tab === 'cctv' ? 'send' : 'cctv'; if (S.tab === 'cctv') S.cam = clamp(S.cam, 0, 2); X.click(); ui(); };
+$('#lure').onclick = () => {
+  if (!play() || S.lure > 0) return; const H = S.ha; S.lure = 18; S.pw = Math.max(1, S.pw - 3); X.knock(2);
+  if (H.at === 1 || H.at === 2) { H.at = 0; H.t = rnd(...ACTS[S.act].ha) * 1.2; W.setHa(0); X.away(); steps(0); mid('속았다!', '계단 쪽으로 돌아갔어요.', 2200); }
+  else mid(H.at === 3 ? '이미 문 앞이에요' : '원래 계단에 있었어요', H.at === 3 ? '문을 잠그세요.' : 'CCTV로 위치를 보고 눌러요.', 2200);
+};
+/* 발소리 크기: 가까울수록 👣가 많이 */
+let stT;
+function steps(at) { const d = $('#steps'); clearTimeout(stT); d.hidden = false; d.textContent = '👣'.repeat(at + 1) + ['  멀리', '  복도', '  가까이', '  문 앞'][at]; d.classList.toggle('close', at >= 2); stT = setTimeout(() => (d.hidden = true), 1600); }
 $('#bl').onclick = () => play() && setLock(!S.lock);
 $('#bh').addEventListener('pointerdown', (e) => { e.preventDefault(); A0(); holdOn(); }); $('#bh').addEventListener('contextmenu', (e) => e.preventDefault());
 $('#lamp').addEventListener('pointerdown', (e) => { e.preventDefault(); if (play() && !S.hold) lampOn(true); }); $('#lamp').addEventListener('contextmenu', (e) => e.preventDefault());
@@ -132,7 +142,7 @@ for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, () =
 $('#tabs').onclick = (e) => { const b = e.target.closest('button'); if (b && play()) { S.tab = b.dataset.t; X.click(); ui(); } };
 ROOMS.forEach((r, i) => { const b = el('button', '', r); b.onclick = () => { if (!play()) return; S.cam = i; X.click(); nz(.12, 3000, .6, .1, 0, 'highpass'); ui(); }; $('#cams').append(b); });
 $('#mute').onclick = () => { snd = !snd; if (!snd) { hum(false); ac?.suspend(); } else hum(mode === 'play'); $('#mute').textContent = snd ? '🔊 소리 끄기' : '🔇 소리 켜기'; if (!snd) talk('발소리와 숨소리를 들어야 해요. 소리를 켜 주세요.'); };
-addEventListener('keydown', (e) => { if (e.repeat || mode !== 'play') return; const k = e.key.toLowerCase(); if (k === ' ' || k === 'shift') { e.preventDefault(); holdOn(); } else if (play()) { if (k === 'e') setPc(!S.pc); if (k === 'q') setLock(!S.lock); if (k === 'f') lampOn(true); if (k === 'tab') { e.preventDefault(); S.tab = S.tab === 'send' ? 'cctv' : 'send'; ui(); } if ('1234'.includes(k)) { S.tab = 'cctv'; S.cam = k - 1; setPc(true); ui(); } } });
+addEventListener('keydown', (e) => { if (e.repeat || mode !== 'play') return; const k = e.key.toLowerCase(); if (k === ' ' || k === 'shift') { e.preventDefault(); holdOn(); } else if (play()) { if (k === 'e') $('#bp').click(); if (k === 'q') setLock(!S.lock); if (k === 'tab') { e.preventDefault(); S.tab = S.tab === 'send' ? 'cctv' : 'send'; ui(); } if ('1234'.includes(k)) { S.tab = 'cctv'; S.cam = k - 1; setPc(true); ui(); } } });
 addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); if (k === ' ' || k === 'shift') release(); if (k === 'f') lampOn(false); });
 
 /* ---------- 장면 ---------- */
@@ -151,13 +161,13 @@ function ask(q, o) {
 /* 장이 시작될 때: 지금 상황과 할 일을 한 장에 */
 function card(kicker, title, items, go, sound) {
   const r = run, c = $('#card'); c.hidden = false; c.textContent = ''; c.append(el('span', 'k', kicker), el('h2', '', title));
-  const u = el('ul'); items.forEach(([a, b]) => { const l = el('li'); l.append(el('b', '', a), el('span', '', b)); u.append(l); }); c.append(u);
-  if (sound) { c.append(el('p', 'snd', '🔊 소리를 꼭 켜 주세요. 무음 모드도 풀어 주세요. 이어폰이면 더 좋아요.')); const t = el('button', 'b w', '발소리 들어보기'); t.onclick = () => { A0(); X.step(.45, 0, 4); }; c.append(t); }
+  const u = el('ul'); items.forEach(([a, b, ic]) => { const l = el('li'); l.append(el('i', '', ic || '👉'), el('b', '', a), el('span', '', b)); u.append(l); }); c.append(u);
+  if (sound) { c.append(el('p', 'snd', '🔊 소리를 켜 주세요')); const t = el('button', 'test', '발소리 들어보기'); t.onclick = () => { A0(); X.step(.45, 0, 4); }; c.append(t); }
   const b = el('button', 'b', go); c.append(b); c.scrollTop = 0;
   return new Promise((y, n) => { b.onclick = () => { A0(); c.hidden = true; r === run ? y() : n('stop'); }; });
 }
 const shut = () => { const s = $('#say'); s.textContent = ''; s.onclick = null; s.hidden = true; };
-function scene() { mode = 'scene'; G.classList.remove('hide'); $('#ctl').style.display = ''; $('#crawl').hidden = true; $('#card').hidden = true; G.classList.remove('play', 'pc', 'hold', 'esc'); $('#mid').hidden = $('#phone').hidden = true; muffle(false); $('#hud').hidden = true; $('#talk').textContent = ''; view = -1; $('#cv').classList.remove('cam'); $('#noise').hidden = true; if (S) { S.hold = S.lamp = false; } $('#lamp').classList.remove('on'); W.me.visible = false; }
+function scene() { mode = 'scene'; G.classList.remove('hide'); $('#ctl').style.display = ''; $('#crawl').hidden = true; $('#card').hidden = true; G.classList.remove('play', 'pc', 'hold', 'esc'); $('#mid').hidden = $('#phone').hidden = $('#steps').hidden = true; muffle(false); $('#hud').hidden = true; $('#talk').textContent = ''; view = -1; $('#cv').classList.remove('cam'); $('#noise').hidden = true; if (S) { S.hold = S.lamp = false; } $('#lamp').classList.remove('on'); W.me.visible = false; }
 
 async function begin(n, skip) {
   run++; S = fresh(n); $('#cover').hidden = true; hum(true); scene(); reset();
@@ -168,7 +178,7 @@ async function begin(n, skip) {
         await say('새벽 3시. 비상 전원이 들어오면서 PC 한 대가 겨우 켜졌다.');
         await say('원본을 연구윤리위원회(연구 부정을 조사하는 곳)에 보내면 끝이다. 다 보내기 전에 하선배가 들어오면 안 된다.');
       }
-      shut(); await card('2부 · 새벽 3시', '원본을 끝까지 보내요', [...ACTS[0].tip, ['복도등', '문 두드리는 소리가 수상하면 눌러서 복도를 비춰 보세요.']], '시작', 1);
+      shut(); await card('2부 · 새벽 3시', '원본을 끝까지 보내요', ACTS[0].tip, '시작', 1);
     }
     shut(); mode = 'play'; G.classList.add('play'); $('#hud').hidden = false; $('#time').textContent = '';
     if (n === 1) { mid('뒤의 PC 3에 누가 앉았어요', '바로 뒤에서 숨소리가 들리면 ‘숨 참기’를 꾹!', 5500); W.setDo(0); X.type(12); }
@@ -182,10 +192,10 @@ async function next() {
   const n = S.act + 1; World.write({ sur: { ...sur(), act: Math.max(sur().act, n) } }); X.ok(); begin(n, 1);
 }
 const DEAD = {
-  ha: ['공동저자', '하선배가 USB를 뽑아 갔다. 다음 달 논문에 내 이름이 두 번째로 올라갔다. 축하 인사를 많이 받았다.', '열쇠 소리가 난 뒤 6초쯤 여유가 있어요. 책상 밑에서는 발소리가 멈추자마자 숨을 참으세요.'],
-  crawl: ['조용한 바닥', '말이 끊긴 순간 무릎이 바닥을 긁었다. 하선배가 천천히 책상 밑을 들여다봤다. “거기 있었네.”', '목소리가 끊기면 바로 손을 떼세요.'],
+  ha: ['공동저자', '하선배가 USB를 뽑아 갔다. 다음 달 논문에 내 이름이 두 번째로 올라갔다. 축하 인사를 많이 받았다.', '열쇠 소리가 난 뒤 6초쯤 여유가 있어요. 숨어 있을 때는 발소리가 멈추자마자 숨을 참으세요.'],
+  crawl: ['조용한 바닥', '말이 끊긴 순간 신발이 바닥을 긁었다. 연결 문이 천천히 열렸다. “거기 있었네.”', '목소리가 끊기면 바로 손을 떼세요.'],
   do: ['야간 관찰 일지', '프린터가 혼자 돌아간다. ‘대상: 학부연구생. 숨소리로 찾았다.’ 그날부터 PC 3 옆에 의자가 하나 더 있다.', '숨소리가 들리면 PC부터 내려가요. 3초쯤 참으면 돌아가요.'],
-  pw: ['정전', '모니터가 꺼졌다. 문이 저절로 풀렸다. 발소리 두 개가 동시에 들어왔다.', '문은 사람이 앞에 있을 때만 잠그고, 복도등은 짧게 비추세요.'],
+  pw: ['정전', '모니터가 꺼졌다. 문이 저절로 풀렸다. 발소리 두 개가 동시에 들어왔다.', '문은 👣가 문 앞일 때만 잠그고, 그 전에는 CCTV에서 소리를 내 돌려보내세요.'],
 };
 async function dead(k) {
   const act = S.act, fin = !!S.fin; scene(); run++; $('#fl').style.opacity = 0;
@@ -200,14 +210,14 @@ async function dead(k) {
 /* ---------- 마지막 고비: 책상 밑. 발이 움직이면 숨 쉬고, 멈추면 참는다 ---------- */
 async function startFinale() {
   scene(); World.write({ sur: { ...sur(), act: 2 } });
-  try { X.ok(); await say('100%. 원본이 위원회에 도착했다.'); X.die(); hum(false); W.monOn = false; W.L.em.intensity = .35; await say('비상 전력이 끊겼다. 문 잠금도 풀렸다.'); X.keys(); await say('열쇠 소리. 하선배가 들어온다. 책상 밑으로 숨었다.');
-    shut(); await card('마지막 고비', '들키지 않고 버텨요', [['발소리가 나는 동안', '숨을 쉬어 두세요.'], ['발소리가 멈추면', '바로 ‘숨 참기’를 꾹 누르세요. 글자로 알려 주지 않아요. 귀와 발을 보세요.']], '숨기', 1); finPlay(false); } catch {}
+  try { X.ok(); await say('100%. 원본이 위원회에 도착했다.'); X.die(); hum(false); W.monOn = false; W.L.em.intensity = .35; await say('비상 전력이 끊겼다. CCTV도 꺼졌다. 하선배는 이제 화면으로 나를 못 본다. 대신 문 잠금도 풀렸다.'); X.keys(); await say('열쇠 소리. 랩실 문이 열리기 직전, 연결된 옆 시약실로 넘어가 선반 뒤에 숨었다.'); underDesk(); W.setHa(-1); X.knob(); await say('랩실에서 책상을 뒤지는 소리가 난다.'); await say('“…없네. 옆방인가?”', '하선배');
+    shut(); await card('마지막 고비 · 시약실', '들키지 않고 버텨요', [['걷는 동안', '숨 쉬기', '👣'], ['멈추면', '‘숨 참기’ 꾹 누르기', '🤫']], '숨기', 1); finPlay(false); } catch {}
 }
 function retryFin() { run++; S = fresh(2); S.up = 100; $('#cover').hidden = true; scene(); reset(); finPlay(false); }
-function retryFork() { run++; S = fresh(2); S.up = 100; $('#cover').hidden = true; scene(); reset(); underDesk(); hum(false); W.monOn = false; W.L.em.intensity = .35; W.pose(-.7, -1.5, Math.PI, 0, .4); fork(); }
-function underDesk() { W.door.rotation.y = 1.5; W.setDo(-1); W.L.em.intensity = .6; W.lampFix = .22; W.look.p.set(0, .55, -.25); W.look.t.set(0, .52, -3); }
+function retryFork() { run++; S = fresh(2); S.up = 100; $('#cover').hidden = true; scene(); reset(); underDesk(); hum(false); W.monOn = false; W.L.em.intensity = .35; W.setHa(-1); fork(); }
+function underDesk() { W.door.rotation.y = 1.5; W.setDo(-1); W.L.em.intensity = .6; W.lampFix = .22; W.look.p.set(4.0, .6, .3); W.look.t.set(4.0, .5, -3); }
 /* 경로: [x, z, 바라보는 쪽, 몸을 숙인 정도] */
-const ROUTE = { in: [[.1, -3.5, Math.PI, 0], [-1.25, -1.5, Math.PI - .5, .35], [1.15, -1.45, Math.PI + .5, .55]], tape: [[1.15, -1.45, Math.PI + .5, .55], [-.55, -1.15, Math.PI - .2, .8], [.1, -.98, Math.PI, 1]] };
+const ROUTE = { in: [[3.1, -2.7, Math.PI - .9, 0], [3.5, -1.4, Math.PI - .2, .35], [4.8, -1.35, Math.PI + .4, .55]], tape: [[4.8, -1.35, Math.PI + .4, .55], [3.6, -1.1, Math.PI - .3, .8], [4.1, -.95, Math.PI, 1]] };
 function finPlay(tape) {
   G.classList.add('hide');
   shut(); mode = 'play'; G.classList.add('play'); S.up = 100; S.lung = 100; S.pc = false; underDesk();
@@ -218,10 +228,10 @@ function finale(dt) {
   F.t += dt; const a = F.route[F.n], b = F.route[F.n + 1];
   if (F.walk) {
     const k = Math.min(1, F.t / F.dur), m = (i) => a[i] + (b[i] - a[i]) * k; const st = Math.floor(F.t / .48);
-    if (st !== F.step && k < 1) { F.step = st; const near = clamp(1 - (-m(1) - .9) / 2.6, .15, 1); X.step(.2 + .38 * near, clamp(m(0) / 1.6, -1, 1), 1); jolt(); }
+    if (st !== F.step && k < 1) { F.step = st; const near = clamp(1 - (-m(1) - .9) / 2.2, .15, 1); X.step(.2 + .38 * near, clamp((m(0) - 4) / 1.2, -1, 1), 1); jolt(); }
     const dir = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])); W.pose(m(0), m(1), k < .82 ? dir : b[2], F.t / .48 * Math.PI, k < .82 ? 0 : b[3] * (k - .82) / .18);
     W.look.t.set(m(0), .55, m(1));
-    if (k >= 1) { F.walk = false; F.t = 0; F.miss = 0; F.dur = 3.2 + F.n * .35; }
+    if (k >= 1) { F.walk = false; F.t = 0; F.miss = 0; F.dur = 5 + F.n * .5; }
   } else {
     W.pose(b[0], b[1], b[2], 0, b[3]); W.ha.head.rotation.y = Math.sin(F.t * 1.9) * .45; W.look.t.set(b[0], .6 + b[3] * .12, b[1]);
     if (F.t > .7 && !F.breathed) { F.breathed = 1; X.cloth(); } if (F.t > 1.7 && F.breathed === 1) { F.breathed = 2; X.him(); }
@@ -231,13 +241,13 @@ function finale(dt) {
 }
 /* 갈림길 */
 async function fork() {
-  scene(); World.write({ sur: { ...sur(), fork: true } }); underDesk(); W.pose(-.9, -1.6, Math.PI - .4, 0, .15);
+  scene(); World.write({ sur: { ...sur(), fork: true } }); underDesk(); W.setHa(-1);
   try {
-    X.msg(); await say('하선배 전화가 울린다. 책상에 등을 기대고 받는다.'); X.mutter(); await say('“…네, 교수님. 원본이요? 그런 거 없어요. 오늘 밤에 서버째 지웁니다.”', '하선배');
-    const i = await ask('지금이 기회다. 어떻게 할까?', [['휴대폰으로 녹음한다', '더 가까이에서 숨을 참아야 해요'], ['통화하는 사이에 문으로 기어간다', '말이 끊기면 멈춰야 해요'], ['PC 3 쪽으로 기어간다', '한도윤 선배의 자리로']]);
-    if (i === 0) { S.tape = 1; finPlay(true); mid('녹음 시작', '더 가까이 와요. 발이 멈추면 숨 참기!'); }
+    X.msg(); await say('하선배 전화가 울린다. 교수님이다. 신호가 안 잡히는지 랩실로 나가 문을 닫고 받는다.'); X.knob(); X.mutter(); await say('“…네, 교수님. 원본이요? 그런 거 없어요. 오늘 밤에 서버째 지웁니다.”', '하선배');
+    const i = await ask('지금이 기회다. 어떻게 할까?', [['벽에 붙어 통화를 녹음한다', '증거가 늘지만, 돌아오면 더 가까워요'], ['시약실 복도 문으로 빠져나간다', '벽 너머 말소리에 맞춰 움직여요'], ['그대로 숨어서 벽 너머를 듣는다', 'PC 3 쪽에서 무슨 소리가 나요']]);
+    if (i === 0) { S.tape = 1; finPlay(true); mid('녹음 성공 직전!', '통화를 끝내고 돌아와요. 멈추면 숨 참기!'); }
     else if (i === 1) { crawlPlay(); mid('말할 때만 기어가요', '‘기어가기’를 누르고, 말이 끊기면 바로 손 떼기'); }
-    else { W.look.t.set(.9, .7, 3); X.type(10); await say('기어가는 소리를 타자 소리가 덮어 줬다. PC 3이 대신 소리를 내 주고 있다.'); ending(); }
+    else { X.type(10); await say('벽 너머에서 타자 소리가 난다. 하선배의 말소리가 뚝 끊긴다.'); await say('연결 문 틈으로 랩실을 들여다봤다.'); ending(); }
   } catch {}
 }
 function crawlPlay() {
@@ -248,8 +258,8 @@ function crawlTick(dt) {
   if (F.talk) { F.say -= dt; if (F.say <= 0) { F.say = 1; X.mutter(); } if (F.t <= 0) { F.talk = false; F.t = rnd(1.5, 2.4); F.over = 0; X.cloth(); } }
   else if (F.t <= 0) { F.talk = true; F.t = rnd(1.8, 3.2); F.say = 0; }
   if (F.down) { if (F.talk) F.p += dt / 7.5; else { F.over += dt; if (F.over > .8) return dead('crawl'); } }
-  const turn = F.talk ? Math.PI - .5 : 0; W.pose(-1.2, -1.7, Math.PI + (F.talk ? .9 : .1), 0, F.talk ? 0 : .5);
-  W.look.p.set(F.p * .5, .55 + (F.down && !calm ? Math.sin(S.el * 11) * .025 : 0), -.25 - F.p * 1.3); W.look.t.set(.1 - F.p * .2, .6, -3.4);
+  W.setHa(-1);
+  W.look.p.set(4.0 + F.p * .1, .6 + (F.down && !calm ? Math.sin(S.el * 11) * .025 : 0), .3 - F.p * 2.9); W.look.t.set(4.1, .6, -4.2);
   $('#crawl i').style.transform = `scaleX(${Math.min(1, F.p)})`;
   if (F.p >= 1) { $('#crawl').hidden = true; escaped(); }
 }
@@ -266,8 +276,8 @@ async function escaped() {
   } catch {}
 }
 async function taped() {
-  scene(); underDesk(); W.pose(.1, -.98, Math.PI, 0, 1);
-  try { X.mutter(); await say('“6년 전에도 아무도 몰랐어. 도윤이 형 논문도, 내 이름으로 잘만 나갔고.”', '하선배'); X.type(12); await say('녹음이 저장된 순간, 뒤에서 PC 3이 켜졌다.'); ending(); } catch {}
+  scene(); underDesk(); W.pose(4.1, -.95, Math.PI, 0, 1);
+  try { X.mutter(); await say('“6년 전에도 아무도 몰랐어. 도윤이 형 논문도, 내 이름으로 잘만 나갔고.”', '하선배'); X.type(12); await say('녹음이 저장된 순간, 벽 너머 랩실에서 PC 3이 켜지는 소리가 났다. 하선배가 홀린 듯 그쪽으로 갔다.'); ending(); } catch {}
 }
 async function ending() {
   scene(); W.monOn = false; W.door.rotation.y = 1.5; $('#bp').disabled = $('#bl').disabled = false; $('#lamp').style.display = '';
@@ -327,7 +337,7 @@ async function part1(resume) {
   run++; if (!resume) World.write({ esc: {}, sur: { ...sur(), act: 0, fork: false } }); $('#cover').hidden = true; S = null; scene(); S = fresh(0); reset(); W.setHa(-1); W.setDo(-1); W.room = 1; hum(true); A0();
   try {
     if (!resume) {
-      await fade(false); W.look.t.set(0, 1.3, -3);
+      W.look.t.set(0, 1.3, -3); $('#fl').style.opacity = 0;
       await chatScene();
       await say('하선배는 결과를 바꿔 논문을 쓰고 있다. 증거가 될 원본 데이터는 아직 이 랩실 어딘가에 있을 것이다.');
       await card('1부 · 밤 11시', '증거를 챙겨서 나가요', [['할 일', '랩실을 뒤져 퍼즐을 풀고, 진짜 실험 결과가 담긴 USB를 찾아 문을 열어요.'], ['조작', '화면을 밀어 둘러보고, 동그라미를 눌러 살펴봐요.'], ['막히면', '‘하선배 카톡’에서 물어보면 힌트를 줘요.']], '둘러보기', 1);
