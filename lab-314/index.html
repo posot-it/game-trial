@@ -30,6 +30,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:
 /* PC */
 #pc{position:absolute;left:0;right:0;top:52px;bottom:98px;padding:0 10px;display:none;flex-direction:column;z-index:3}
 #g.pc #pc{display:flex}
+#g.pc #pc.mini{top:auto;height:min(232px,36dvh)}#pc.mini #send{padding:10px 14px;gap:6px}#pc.mini #send h2{font-size:14px}#pc.mini #pct{font-size:42px}#pc.mini #bar{height:12px;flex:none}#pc.mini .to{font-size:13px}#pc.mini #files{font-size:12px;line-height:1.6;min-height:0}
+#g.scare #cv{filter:blur(2px) contrast(1.2)}
 #tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#tabs button{background:#1b2226;border-radius:10px 10px 0 0;font-weight:600;color:var(--dim)}#tabs .on{background:#29333a;color:#fff}
 #win{flex:1;border:6px solid #29333a;border-radius:0 0 12px 12px;min-height:0;display:flex;flex-direction:column;position:relative}
 #send{flex:1;background:#e9edef;color:#14191c;padding:18px 16px;display:flex;flex-direction:column;gap:12px;min-height:0}
@@ -129,8 +131,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:
 <div id="pc"><div id="tabs"><button data-t="send" class="on">원본 전송</button><button data-t="cctv">CCTV</button></div><div id="win">
 <div id="send"><h2>연구윤리위원회 제보함</h2><div id="pct">0%</div><div id="bar"><i></i></div><p class="to">이 창을 보고 있을 때만 전송돼요.</p><div id="files"></div></div>
 <div id="cctv" hidden><div id="hole"><em></em><b></b></div><div id="cams"></div><button id="lure">📢 계단에서 소리 내기</button></div></div></div>
-<button id="lamp">복도등</button><div id="steps" hidden></div>
-<div id="ctl"><button id="bp">📹 CCTV</button><button id="bl">🚪 문 잠그기<small>전력 많이 씀</small></button><button id="bh"><i></i><span>숨 참기<small>꾹 누르기</small></span></button></div>
+<button id="lamp">복도등</button><div id="ctl"><button id="bp">📹 CCTV</button><button id="bl">🚪 문 잠그기<small>전력 많이 씀</small></button><button id="bh"><i></i><span>숨 참기<small>꾹 누르기</small></span></button></div>
 <div id="e"><div id="hs"></div><button class="turn" id="tl" aria-label="왼쪽으로 돌기">‹</button><button class="turn" id="tr" aria-label="오른쪽으로 돌기">›</button><div id="et"><b>23:05</b><span></span><button id="kt">카톡</button></div><div id="bag"></div></div>
 <div id="pan" hidden></div><div id="brk" hidden></div>
 <div id="say" hidden></div><button id="crawl" hidden><i></i><span>기어가기 (누르는 동안)</span></button><div id="card" hidden></div><div id="mid" role="status" hidden></div><div id="phone" hidden></div><div id="fl"></div>
