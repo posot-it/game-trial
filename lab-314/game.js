@@ -174,8 +174,8 @@ async function begin(n, skip) {
   try {
     if (n === 0) {
       if (!skip) {
-        await say('문을 책상으로 막고 버텼다. 휴대폰은 꺼졌고, 하선배는 몇 번이나 문 앞을 왔다 갔다.');
-        await say('새벽 3시. 비상 전원이 들어오면서 PC 한 대가 겨우 켜졌다.');
+        await say('책상으로 문을 막았다. 문을 부수면 경비 아저씨가 올라오니, 하선배도 조용히 열 틈만 노렸다. 나는 배터리가 얼마 없는 휴대폰을 껐다.');
+        await say('새벽 3시. 비상 전원이 들어오면서 PC와 인터넷, CCTV가 겨우 살아났다.');
         await say('원본을 연구윤리위원회(연구 부정을 조사하는 곳)에 보내면 끝이다. 다 보내기 전에 하선배가 들어오면 안 된다.');
       }
       shut(); await card('2부 · 새벽 3시', '원본을 끝까지 보내요', ACTS[0].tip, '시작', 1);
@@ -210,7 +210,7 @@ async function dead(k) {
 /* ---------- 마지막 고비: 책상 밑. 발이 움직이면 숨 쉬고, 멈추면 참는다 ---------- */
 async function startFinale() {
   scene(); World.write({ sur: { ...sur(), act: 2 } });
-  try { X.ok(); await say('100%. 원본이 위원회에 도착했다.'); X.die(); hum(false); W.monOn = false; W.L.em.intensity = .35; await say('비상 전력이 끊겼다. CCTV도 꺼졌다. 하선배는 이제 화면으로 나를 못 본다. 대신 문 잠금도 풀렸다.'); X.keys(); await say('열쇠 소리. 랩실 문이 열리기 직전, 연결된 옆 시약실로 넘어가 선반 뒤에 숨었다.'); underDesk(); W.setHa(-1); X.knob(); await say('랩실에서 책상을 뒤지는 소리가 난다.'); await say('“…없네. 옆방인가?”', '하선배');
+  try { X.ok(); await say('100%. 원본이 위원회에 도착했다. 하선배는 아직 모른다. USB를 뺏으러 올 것이다.'); X.die(); hum(false); W.monOn = false; W.L.em.intensity = .35; await say('비상 전력이 끊겼다. CCTV도 꺼졌다. 하선배는 이제 화면으로 나를 못 본다. 대신 문 잠금도 풀렸다.'); X.keys(); await say('열쇠 소리. 랩실 문이 열리기 직전, 연결된 옆 시약실로 넘어가 선반 뒤에 숨었다.'); underDesk(); W.setHa(-1); X.knob(); await say('랩실에서 책상을 뒤지는 소리가 난다.'); await say('“…없네. 옆방인가?”', '하선배');
     shut(); await card('마지막 고비 · 시약실', '들키지 않고 버텨요', [['걷는 동안', '숨 쉬기', '👣'], ['멈추면', '‘숨 참기’ 꾹 누르기', '🤫']], '숨기', 1); finPlay(false); } catch {}
 }
 function retryFin() { run++; S = fresh(2); S.up = 100; $('#cover').hidden = true; scene(); reset(); finPlay(false); }
@@ -243,7 +243,7 @@ function finale(dt) {
 async function fork() {
   scene(); World.write({ sur: { ...sur(), fork: true } }); underDesk(); W.setHa(-1);
   try {
-    X.msg(); await say('하선배 전화가 울린다. 교수님이다. 신호가 안 잡히는지 랩실로 나가 문을 닫고 받는다.'); X.knob(); X.mutter(); await say('“…네, 교수님. 원본이요? 그런 거 없어요. 오늘 밤에 서버째 지웁니다.”', '하선배');
+    X.msg(); await say('하선배 전화가 울린다. 교수님이다. 위원회에서 벌써 연락이 간 모양이다. 하선배는 랩실로 나가 문을 닫고 받는다.'); X.knob(); X.mutter(); await say('“…네, 교수님. 제보요? 후배가 지어낸 거예요. 원본 같은 건 없어요.”', '하선배');
     const i = await ask('지금이 기회다. 어떻게 할까?', [['벽에 붙어 통화를 녹음한다', '증거가 늘지만, 돌아오면 더 가까워요'], ['시약실 복도 문으로 빠져나간다', '벽 너머 말소리에 맞춰 움직여요'], ['그대로 숨어서 벽 너머를 듣는다', 'PC 3 쪽에서 무슨 소리가 나요']]);
     if (i === 0) { S.tape = 1; finPlay(true); mid('녹음 성공 직전!', '통화를 끝내고 돌아와요. 멈추면 숨 참기!'); }
     else if (i === 1) { crawlPlay(); mid('말할 때만 기어가요', '‘기어가기’를 누르고, 말이 끊기면 바로 손 떼기'); }
@@ -277,7 +277,7 @@ async function escaped() {
 }
 async function taped() {
   scene(); underDesk(); W.pose(4.1, -.95, Math.PI, 0, 1);
-  try { X.mutter(); await say('“6년 전에도 아무도 몰랐어. 도윤이 형 논문도, 내 이름으로 잘만 나갔고.”', '하선배'); X.type(12); await say('녹음이 저장된 순간, 벽 너머 랩실에서 PC 3이 켜지는 소리가 났다. 하선배가 홀린 듯 그쪽으로 갔다.'); ending(); } catch {}
+  try { X.mutter(); await say('통화를 끊은 하선배가 벽 바로 앞에서 중얼거린다.'); await say('“6년 전에도 아무도 몰랐어. 도윤이 형 논문도, 내 이름으로 잘만 나갔고.”', '하선배'); X.type(12); await say('녹음이 저장된 순간, 벽 너머 랩실에서 PC 3이 켜지는 소리가 났다. 하선배가 홀린 듯 그쪽으로 갔다.'); ending(); } catch {}
 }
 async function ending() {
   scene(); W.monOn = false; W.door.rotation.y = 1.5; $('#bp').disabled = $('#bl').disabled = false; $('#lamp').style.display = '';
@@ -289,7 +289,8 @@ async function ending() {
     await say('한도윤. 6년 전 새벽 3시 14분에 들어온 뒤로, 나간 기록이 없다.');
     await say('선배는 이 자리에서 논문을 쓰던 박사과정생이었다. 후배였던 하선배가 그 논문을 빼돌렸고, 이제 자기 이름으로 내려던 참이었다.');
     await say('선배는 아직도 퇴근을 못 하고, 자기 논문 곁에 남아 있는 것 같다.');
-    const t = el('table', 'log'); t.innerHTML = '<thead><tr><th>이름</th><th>입실</th><th>퇴실</th></tr></thead><tbody><tr><td>한도윤</td><td>6년 전 03:14</td><td class="x">없음</td></tr><tr><td>나</td><td>오늘 02:50</td><td class="x">없음</td></tr></tbody>';
+    if (esc().hints) await say('힌트를 보내 주던 ‘알 수 없음’의 번호가 PC 3 옆 명패에 적혀 있었다. ‘박사과정 한도윤’.');
+    const t = el('table', 'log'); t.innerHTML = '<thead><tr><th>이름</th><th>입실</th><th>퇴실</th></tr></thead><tbody><tr><td>한도윤</td><td>6년 전 03:14</td><td class="x">없음</td></tr><tr><td>나</td><td>어제 14:00</td><td class="x">없음</td></tr></tbody>';
     const pick = ask('어떻게 할까?', [['도윤 선배도 같이 퇴실 처리한다', '선배를 이제 보내 준다'], ['나만 퇴실한다', '일단 나부터 나간다'], ...(has('thesis') ? [['선배 논문을 선배 이름으로 보낸다', '논문의 주인을 되찾아 준다']] : [])]); $('#say').prepend(t);
     const i = await pick;
     if (i === 0) { const j = await ask('퇴실 사유는?', [['졸업'], ['제적'], ['자퇴']]); return fin(j ? 'out' : 'grad'); }
@@ -340,7 +341,7 @@ async function part1(resume) {
       W.look.t.set(0, 1.3, -3); $('#fl').style.opacity = 0;
       await chatScene();
       await say('하선배는 결과를 바꿔 논문을 쓰고 있다. 증거가 될 원본 데이터는 아직 이 랩실 어딘가에 있을 것이다.');
-      await card('1부 · 밤 11시', '증거를 챙겨서 나가요', [['할 일', '랩실을 뒤져 퍼즐을 풀고, 진짜 실험 결과가 담긴 USB를 찾아 문을 열어요.'], ['조작', '화면을 밀어 둘러보고, 동그라미를 눌러 살펴봐요.'], ['막히면', '‘하선배 카톡’에서 물어보면 힌트를 줘요.']], '둘러보기', 1);
+      await card('1부 · 밤 11시', '증거를 챙겨서 나가요', [['할 일', '랩실을 뒤져 퍼즐을 풀고, 진짜 실험 결과가 담긴 USB를 찾아 문을 열어요.'], ['조작', '화면을 밀어 둘러보고, 동그라미를 눌러 살펴봐요.'], ['막히면', '‘카톡’의 ‘알 수 없음’에게 물어보면 힌트를 줘요.']], '둘러보기', 1);
     }
     shut(); $('#fl').style.opacity = 0; mode = 'esc'; E.start(resume);
   } catch {}
@@ -353,7 +354,7 @@ async function bridge() {
     W.setHa(3); W.door.rotation.y = 1.5; W.alarm = 0; W.room = 0; W.lampFix = 1; X.boo(); W.look.shake = calm ? 0 : .05; await say('“CCTV 알림 보고 바로 택시 탔지. 가방 좀 볼까?”', '하선배');
     W.door.rotation.y = 0; X.lock(); W.look.shake = calm ? 0 : .03; await say('문을 쾅 닫고 온몸으로 막았다.');
     W.lampFix = 0; W.monOn = false; W.L.em.intensity = 0; X.die(); hum(false); await say('그 순간 건물 전체가 정전됐다. 전자 잠금장치도 꺼진다.');
-    X.away(); await say('발소리가 멀어진다. 전기를 만지러 간 것 같다. 곧 돌아올 거다.'); shut(); begin(0);
+    X.away(); await say('발소리가 멀어진다. 원본을 못 보내게 서버실부터 손보러 가는 것 같다. 곧 돌아올 거다.'); shut(); begin(0);
   } catch {}
 }
 

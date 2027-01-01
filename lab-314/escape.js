@@ -101,13 +101,13 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
   const CLUE = { note: ['실험노트', '1주차 11/04, 2주차 11/11, 3주차 ?, 4주차 11/25. 서랍 번호 = 3주차 날짜 네 자리'], wall: ['칠판', '냉동고 번호 = 위에 놓인 병 순서대로 원자번호. PC 폴더 번호 = 그래프 봉우리 높이, 왼쪽부터'], uv: ['칠판의 형광 글씨', '시약 A 500 / 시약 B 200 / 시약 C 50 (µL)'], frz: ['냉동고 위의 병', 'Na, Cl, Fe (3병)'], board: ['재실 명단', '하선배 퇴근 / 나 재실 / 한도윤 재실'], memo: ['휴지통의 메모', '출입번호: ① 냉동고 위 병의 개수 ② ①의 3배 ③ 재실 명단에서 ‘재실’인 사람 수 ④ 네 숫자를 다 더하면 15'] };
   const clue = (k) => { if (!Q.sv['c_' + k]) { Q.sv['c_' + k] = 1; save(); } };
   const clues = () => Object.keys(CLUE).filter((k) => Q.sv['c_' + k]).map((k) => { const d = el('div', 'item'); d.append(el('b', '', CLUE[k][0]), el('span', '', CLUE[k][1])); return d; });
-  function binF() { clue('memo'); open('휴지통의 구겨진 메모', p('하선배 글씨다. “후배가 못 나가게 출입번호 바꿈.”'), paper([['① 첫째 자리', '냉동고 위 병의 개수'], ['② 둘째 자리', '① × 3'], ['③ 셋째 자리', '명단에서 ‘재실’인 사람 수'], ['④ 넷째 자리', '넷을 더하면 15']]), p('수첩에 적어 뒀다. 가방에서 다시 볼 수 있다.', 'hint')); }
+  function binF() { clue('memo'); open('휴지통의 구겨진 메모', p('하선배 글씨다. “이번 달 출입번호. 그대로 적으면 교수님께 혼나니까, 나만 알아보게.”'), paper([['① 첫째 자리', '냉동고 위 병의 개수'], ['② 둘째 자리', '① × 3'], ['③ 셋째 자리', '명단에서 ‘재실’인 사람 수'], ['④ 넷째 자리', '넷을 더하면 15']]), p('수첩에 적어 뒀다. 가방에서 다시 볼 수 있다.', 'hint')); }
   /* 추리: 누가 결과를 바꿨나 */
   function who(ok) {
     const pick = (t, f, c) => btn(t, f, c || 'b w'), m = p('', 'bad');
     open('누가 바꿨을까 (1/2)', p('하선배는 “후배가 고쳤다”고 우길 거다. 원본의 평균은 0.8. 결과 숫자가 바뀐 기록을 고르자.'), pick('화요일 14:10 · 평균 0.8 → 0.8 (저장만)', () => (m.textContent = '숫자는 그대로예요.')), pick('수요일 23:40 · 평균 0.8 → 2.4', () => open('누가 바꿨을까 (2/2)', p('수요일 랩실 출입 기록이다. 23:40에 안에 있던 사람은?'), paper([['교수님', '09:00 ~ 17:00'], ['나', '13:00 ~ 18:00'], ['하선배', '09:00 ~ 19:00, 23:10 ~ 01:00']]), pick('교수님', () => (m.textContent = '17시에 나가셨어요.')), pick('나', () => (m.textContent = '18시에 나갔어요.')), pick('하선배', () => { X.ok(); ok(); }), m)), pick('금요일 10:00 · 그래프 색 변경', () => (m.textContent = '색만 바꿨어요.')), m);
   }
-  function noteF() { clue('note'); give('note'); open('하선배의 실험노트', p('매주 화요일 랩미팅이 끝나면 샘플링한다.'), paper([['1주차', '11/04'], ['2주차', '11/11'], ['3주차', '(잉크 자국)'], ['4주차', '11/25']]), p('구석에 작은 글씨: 서랍 번호 = 3주차 날짜 네 자리')); }
+  function noteF() { clue('note'); give('note'); open('하선배의 실험노트', p('샘플링은 매주 화요일에 한다.'), paper([['1주차', '11/04'], ['2주차', '11/11'], ['3주차', '(잉크 자국)'], ['4주차', '11/25']]), p('구석에 작은 글씨: 서랍 번호 = 3주차 날짜 네 자리')); }
   function drawerF() {
     if (Q.sv.drawer) return open('서랍', p('비어 있다. UV 손전등과 검은 튜브가 여기 들어 있었다.'));
     open('잠긴 서랍', p(has('note') ? '3주차 날짜를 네 자리로 넣자.' : '네 자리 번호 자물쇠다. 근처에 적어 둔 게 있을 것 같다.'), keypad(4, '1118', () => { solve('drawer'); give('uv'); give('tube'); open('서랍이 열렸다', p('UV 손전등과, 테이프로 칭칭 감은 튜브가 들어 있다.')); }, '서랍은 그대로다. 매주 며칠씩 늘어나는지 보자.'));
@@ -131,7 +131,7 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
   function wallF() {
     clue('wall');
     const uv = el('div', 'uv', '시약 A 500 / 시약 B 200 / 시약 C 50 (µL)'); uv.hidden = true;
-    const wb = el('div', 'wb'); wb.append(p('냉동고 번호: 위에 올려 둔 병 순서대로 원자번호'), p('PC 폴더 번호: 그래프 봉우리 높이, 왼쪽부터'));
+    const wb = el('div', 'wb'); wb.append(p('랩 규칙: 번호는 그대로 적지 말 것', 'hint'), p('냉동고 번호: 위에 올려 둔 병 순서대로 원자번호'), p('PC 폴더 번호: 그래프 봉우리 높이, 왼쪽부터'));
     const b = has('uv') ? btn('UV 손전등 비추기', () => { X.click(); uv.hidden = !uv.hidden; b.textContent = uv.hidden ? 'UV 손전등 비추기' : 'UV 끄기'; if (!Q.sv.uv) solve('uv'); clue('uv'); }) : p('가운데 한 줄은 급하게 지운 자국이다. 형광 잉크 냄새가 난다.');
     open('칠판', wb, uv, b);
   }
@@ -151,7 +151,7 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
     clue('frz');
     if (!Q.sv.frz) return open('초저온 냉동고', p('위에 병이 세 개 놓여 있다. Na, Cl, Fe'), keypad(6, '111726', () => { solve('frz'); freezerF(); }, '열리지 않는다. 원자번호를 두 자리씩 이어 붙이면 여섯 자리다.'));
     const a = has('receipt') ? p('재료 상자: 비어 있다. 바닥에 있던 영수증은 챙겼다.') : btn('이상하게 가벼운 실험 재료 상자 열기', () => { give('receipt'); freezerF(); }, 'b w');
-    const b = has('card') ? p('시료함: 열려 있다.') : btn('잠긴 시료함 보기', () => open('시료함', p('세 자리 다이얼이다.'), keypad(3, '382', () => scrape(() => { give('card'); freezerF(); }), '다르다. 실험대에서 숫자를 만들 수 있을 것 같다.')), 'b w');
+    const b = has('card') ? p('시료함: 열려 있다.') : btn('잠긴 시료함 보기', () => open('시료함', p('라벨에 ‘한도윤’이라고 적혀 있다. 6년 동안 아무도 못 치운 선배의 시료함이다. 세 자리 다이얼이 달렸다.'), keypad(3, '382', () => scrape(() => { give('card'); freezerF(); }), '다르다. 실험대에서 숫자를 만들 수 있을 것 같다.')), 'b w');
     open('냉동고 안', a, b);
   }
   function pcF() {
@@ -168,25 +168,28 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
   function guardF() { open('경비실 인터폰', p('누르면 경비 아저씨가 문을 열어 준다. 야간 잔류 사유서를 쓰고 바로 집에 간다.'), btn('더 찾아본다', close), btn('경비실을 부른다', () => early('guard'), 'b w')); }
   function doorF() {
     if (!has('card')) return open('출입문', p('카드와 번호가 모두 있어야 열린다. 비상 출입카드가 랩실 어딘가에 있을 것이다.'));
-    open('출입문', p(Q.sv.c_memo ? '카드가 읽혔다. 번호 네 자리를 넣자. 휴지통 메모는 가방의 수첩에 있다.' : '카드가 읽혔다. 그런데 번호가 바뀌었다. 하선배가 버린 게 없나 찾아보자.'), keypad(4, '3921', () => { if (!has('usb')) return open('출입문', p('문은 열린다. 그런데 원본이 없으면 아무도 내 말을 안 믿는다. 검은 튜브 안에 든 게 뭔지 확인하자.'), btn('돌아가서 찾는다', close)); if (!Q.sv.pc) return open('출입문', p('원본만으로는 하선배가 발뺌할 수 있다. 분석 PC에 남은 기록까지 확인하고 나가자.'), btn('돌아간다', close)); close(); bridge(); }, '문이 삑 소리를 냈다. 휴지통 메모를 다시 읽어 보자.'));
+    open('출입문', p(Q.sv.c_memo ? '카드가 읽혔다. 번호 네 자리를 넣자. 휴지통 메모는 가방의 수첩에 있다.' : '카드가 읽혔다. 비상 카드와 번호가 있으면 앱 잠금도 풀린다. 그런데 이번 달 번호를 아직 못 외웠다. 누가 적어 둔 게 없을까?'), keypad(4, '3921', () => { if (!has('usb')) return open('출입문', p('문은 열린다. 그런데 원본이 없으면 아무도 내 말을 안 믿는다. 검은 튜브 안에 든 게 뭔지 확인하자.'), btn('돌아가서 찾는다', close)); if (!Q.sv.pc) return open('출입문', p('원본만으로는 하선배가 발뺌할 수 있다. 분석 PC에 남은 기록까지 확인하고 나가자.'), btn('돌아간다', close)); close(); bridge(); }, '문이 삑 소리를 냈다. 휴지통 메모를 다시 읽어 보자.'));
   }
 
-  /* ---------- 카톡 ---------- */
+  /* ---------- 카톡: 하선배 대화, 그리고 힌트를 주는 ‘알 수 없음’ ---------- */
   function hint() {
     const H = [
-      [!has('note'), '저 문 잠겼는데 어떡해요ㅠㅠ', '왼쪽 실험대에 내 노트 있을걸? 거기부터 봐.', '왼쪽으로 돌면 실험대 끝에 초록색 노트. 그거.'],
-      [!Q.sv.drawer, '서랍 번호 뭐예요?', '매주 화요일마다 한댔잖아. 다음 화요일이면 며칠이겠어.', '11/11 다음 주. 1118.'],
-      [!Q.sv.uv, 'UV 손전등은 어디에 써요?', '글쎄, 지워진 데 비춰 보든가. 튜브는 건드리지 마.', '오른쪽 칠판. 됐지?'],
-      [!has('code'), '시약 비율을 모르겠어요', '칠판에 적힌 대로 섞어.', 'A 500, B 200, C 50.'],
-      [!Q.sv.frz, '냉동고 여섯 자리가 뭐예요?', '위에 병 세 개 있지? 주기율표 봐.', 'Na 11, Cl 17, Fe 26. 111726.'],
-      [!has('card'), '시료함 세 자리는요?', '아까 시약에서 나온 숫자.', '382.'],
-      [!has('usb'), '이 검은 튜브 뭐예요?', '…버려. 원심분리기 돌리지 마.', '돌리지 말라고. 1번 맞은편은 4번이고, 아무튼 하지 마.'],
-      [!Q.sv.pc, '분석 PC 폴더 번호가 뭐예요?', '열지 말라고. …그래프는 왜 봐.', '봉우리 높이 왼쪽부터 7, 4, 2, 9.'],
-      [true, '문 번호 바꿨어요?', '휴지통은 왜 뒤져.', '3, 9, 2, 1. 됐어?'],
-      [true, '이제 나가도 돼요?', '어. 문 열고 나와. 기다릴게.', '빨리 나와.'],
-    ], i = H.findIndex((h) => h[0]), n = Q.ask[i] || 0; Q.ask[i] = Math.min(1, n + 1); Q.hints++; save(); chatLog.push([1, H[i][1]], [0, H[i][2 + n]]); X.msg(); chat();
+      [!has('note'), '문이 잠겼어요. 어떡하죠ㅠㅠ', '왼쪽 실험대에 있는 노트부터 봐.', '왼쪽으로 돌면 실험대 끝에 초록색 노트가 있어.'],
+      [!Q.sv.drawer, '서랍 번호가 뭐예요?', '노트를 봐. 매주 화요일이면 다음 날짜는 며칠일까?', '11/11 다음 주야. 1118.'],
+      [!Q.sv.uv, 'UV 손전등은 어디에 써요?', '지워진 글씨를 비춰 봐.', '오른쪽 칠판이야.'],
+      [!has('code'), '시약 비율을 모르겠어요', '내가 칠판에 적어 뒀어. UV로 비춰 봐.', 'A 500, B 200, C 50.'],
+      [!Q.sv.frz, '냉동고 여섯 자리가 뭐예요?', '위에 병 세 개 있지? 주기율표를 봐.', 'Na 11, Cl 17, Fe 26. 111726.'],
+      [!has('card'), '시료함 세 자리는요?', '시약을 섞으면 숫자가 보일 거야.', '382.'],
+      [!has('usb'), '이 검은 튜브는 뭐예요?', '원심분리기에 돌려 봐. 무게를 맞춰서.', '1번 맞은편은 4번이야.'],
+      [!Q.sv.pc, '분석 PC 폴더 번호가 뭐예요?', '그래프 봉우리를 읽어.', '왼쪽부터 7, 4, 2, 9.'],
+      [!Q.sv.c_memo, '문 번호가 바뀌었어요', '그 사람은 메모를 잘 버려. 휴지통을 봐.', '의자 뒤쪽 바닥에 휴지통이 있어.'],
+      [true, '문 번호 메모를 못 풀겠어요', '병은 세 개. 거기서부터 차례로.', '3, 9, 2, 1.'],
+    ], i = H.findIndex((h) => h[0]), n = Q.ask[i] || 0; Q.ask[i] = Math.min(1, n + 1); Q.hints++; save(); helpLog.push([1, H[i][1]], [0, H[i][2 + n]]); X.msg(); helpRoom();
   }
-  function chat() { $('#kt').classList.remove('n'); const k = el('div', 'kk'); [...HISTORY, ...TODAY, [0, '(회식 중) 문 못 열 거야. 궁금한 거 있으면 톡하든가'], ...chatLog].forEach(([m, t]) => k.append(p(t, m === 2 ? 'day' : m ? 'me' : ''))); open('하선배', k, btn('막혔다고 물어보기', hint)); if (Q.sv.pc) pan.append(btn('초기화를 승인하고 2저자가 된다', () => early('deal'), 'b r')); k.scrollTop = 1e6; pan.scrollTop = 1e6; }
+  let helpLog = [];
+  function room(title, log, ...btns) { const k = el('div', 'kk'); log.forEach(([m, t]) => k.append(p(t, m === 2 ? 'day' : m ? 'me' : ''))); open(title, k, ...btns); k.scrollTop = 1e6; pan.scrollTop = 1e6; }
+  function helpRoom() { room('알 수 없음', [[0, '막히면 물어봐. 그 랩실, 나도 오래 썼거든.'], ...helpLog], btn('막혔다고 물어보기', hint), btn('하선배 대화 보기', chat, 'b w')); }
+  function chat() { $('#kt').classList.remove('n'); room('하선배', [...HISTORY, ...TODAY, ...chatLog], btn('‘알 수 없음’에게 톡 하기', helpRoom), Q.sv.pc ? btn('초기화를 승인하고 2저자가 된다', () => early('deal'), 'b r') : null); }
   $('#kt').onclick = () => on && chat();
 
   /* ---------- 경보 ---------- */
@@ -206,7 +209,7 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
     letGo() {},
     start(resume) {
       const s = esc(); Q = Object.assign(fresh(), resume && s.inv ? { inv: s.inv, sv: s.sv, hints: s.hints, sec: s.sec, cd: s.cd, ask: s.ask || {} } : {}); if (Q.cd != null) Q.cd = Math.max(Q.cd, 120);
-      on = true; chatLog = []; yaw = goal = 0; pitch = -.12; W.free = { yaw, pitch }; W.look.p.set(0, 1.5, .5); W.room = Q.cd != null ? .35 : 1; W.alarm = Q.cd != null ? 1 : 0; G.classList.add('esc'); $('#talk').textContent = ''; bag(); save();
+      on = true; chatLog = []; helpLog = []; yaw = goal = 0; pitch = -.12; W.free = { yaw, pitch }; W.look.p.set(0, 1.5, .5); W.room = Q.cd != null ? .35 : 1; W.alarm = Q.cd != null ? 1 : 0; G.classList.add('esc'); $('#talk').textContent = ''; bag(); save();
     },
     stop() { on = false; mg = null; pan.hidden = brk.hidden = true; G.classList.remove('esc'); W.free = null; if (Q) save(); },
     tick(dt) {
