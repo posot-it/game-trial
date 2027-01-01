@@ -217,6 +217,14 @@ const rig = {};
   mesh(boxGeo(0.13, 0.022, 0.022), brass, [-0.06, 0, 0.03], handle);
   g.add(handle);
   rig.handle = handle;
+  // 경첩: 문짝·몰딩·손잡이를 함께 돌림
+  const hinge = new THREE.Group();
+  hinge.position.set(-DOOR.w / 2, 0, 0);
+  g.add(hinge);
+  for (const part of g.children.filter((c) => c !== hinge && Math.abs(c.position.x) < DOOR.w / 2 - 0.01 && c.position.y < DOOR.h)) { part.position.x += DOOR.w / 2; hinge.add(part); }
+  rig.hinge = hinge;
+  rig.hall = mesh(new THREE.PlaneGeometry(DOOR.w, DOOR.h), basic(0xffffff), [0, DOOR.h / 2 + 0.012, -0.027], g, { cast: false, receive: false });
+  rig.hall.visible = false;
   // 문틈 빛줄기
   rig.gapStripMat = basic(0xa8c6ee, { transparent: true, opacity: 0.55 });
   rig.gapStrip = mesh(boxGeo(DOOR.w - 0.04, 0.012, 0.01), rig.gapStripMat, [0, 0.006, 0.04], g, { cast: false, receive: false });
@@ -287,7 +295,32 @@ const rig = {};
     return m;
   });
   rig.window = g;
+  rig.slats = g.children.filter((c) => c.geometry?.parameters?.depth === 0.006);
+  rig.sky = g.children[0];
 }
+
+// 열었을 때 보이는 밖 (그림). 두 번째 장은 무언가 서 있는 모습
+function picture(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function drawHall(x, w, h, who) {
+  x.fillStyle = '#10151d'; x.fillRect(0, 0, w, h);
+  const q = (pts, c) => { x.fillStyle = c; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.fill(); };
+  q([[0, 0], [w, 0], [w * .68, h * .28], [w * .32, h * .28]], '#1b222d'); q([[0, h], [w, h], [w * .68, h * .66], [w * .32, h * .66]], '#3a342c'); q([[0, 0], [w * .32, h * .28], [w * .32, h * .66], [0, h]], '#252e3b'); q([[w, 0], [w * .68, h * .28], [w * .68, h * .66], [w, h]], '#1e2633');
+  const g = x.createRadialGradient(w / 2, h * .3, 2, w / 2, h * .3, w * .7); g.addColorStop(0, 'rgba(255,214,150,.75)'); g.addColorStop(1, 'rgba(255,214,150,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#0d1118'; x.fillRect(w * .42, h * .38, w * .16, h * .28);
+  if (who) { x.fillStyle = '#000'; x.beginPath(); x.ellipse(w * .5, h * .25, w * .1, h * .065, .25, 0, 7); x.fill(); q([[w * .38, h * .32], [w * .62, h * .32], [w * .68, h * .86], [w * .32, h * .86]], '#000'); x.fillStyle = '#e8eefc'; for (const a of [.465, .535]) { x.beginPath(); x.arc(w * a, h * .25, w * .012, 0, 7); x.fill(); } }
+}
+function drawOutside(x, w, h, who) {
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1630'); g.addColorStop(1, '#31507c'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#e8edf7'; x.beginPath(); x.arc(w * .8, h * .2, 16, 0, 7); x.fill();
+  [[0, .62, .2], [.18, .5, .17], [.34, .68, .22], [.55, .55, .18], [.72, .64, .3]].forEach(([a, b, c], i) => { x.fillStyle = '#0a0f1c'; x.fillRect(a * w, b * h, c * w, h); x.fillStyle = '#f4c86a'; for (let r = 0; r < 4; r++) if ((i * 3 + r * 5) % 7 < 2) x.fillRect(a * w + 8 + (r % 2) * 22, b * h + 12 + r * 18, 8, 10); });
+  x.fillStyle = '#f7d98c'; x.fillRect(w * .12, h * .72, 3, h * .28); x.beginPath(); x.arc(w * .125, h * .72, 7, 0, 7); x.fill();
+  if (who) { x.fillStyle = '#05070c'; x.beginPath(); x.ellipse(w * .45, h * .58, w * .16, h * .3, -.15, 0, 7); x.fill(); x.fillRect(w * .22, h * .82, w * .46, h * .18); for (const a of [.4, .5]) { x.fillStyle = '#eef4ff'; x.beginPath(); x.ellipse(w * a, h * .54, 11, 6, 0, 0, 7); x.fill(); x.fillStyle = '#000'; x.beginPath(); x.arc(w * a, h * .54, 3.5, 0, 7); x.fill(); } }
+}
+const VIEWS = {
+  door: [false, true].map((who) => picture(225, 512, (x, w, h) => drawHall(x, w, h, who))),
+  window: [false, true].map((who) => picture(320, 282, (x, w, h) => drawOutside(x, w, h, who))),
+  dawn: picture(320, 282, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9cc3ee'); g.addColorStop(.6, '#ffd9b0'); g.addColorStop(1, '#ff9d6c'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#fff6d8'; x.beginPath(); x.arc(w * .68, h * .72, 30, 0, 7); x.fill(); x.fillStyle = '#5b4a5c'; [[0, .84, .22], [.2, .76, .16], [.35, .88, .25], [.6, .8, .14], [.74, .86, .26]].forEach(([a, b, c]) => x.fillRect(a * w, b * h, c * w, h)); }),
+};
 
 // --- 천장 펜던트 조명 (upstairs_step 때 흔들림) ---
 {
@@ -694,6 +727,14 @@ function gazedTarget() {
   return best;
 }
 
+let help = true;
+try { help = localStorage.getItem('blanket_help') !== 'off'; } catch {}
+function gazeHint(text, danger) {
+  const el = $('gaze-hint');
+  el.hidden = !text || !help || state.mode === 'blackout';
+  el.textContent = text || '';
+  el.classList.toggle('danger', Boolean(danger));
+}
 function updateGaze(dt, viewing) {
   const ring = $('gaze-ring');
   const g = state.gaze;
@@ -703,19 +744,21 @@ function updateGaze(dt, viewing) {
     if (g.id && WATCH.has(g.id) && g.time >= 0.8) confirmTarget(g.id);
     g.id = id; g.time = 0;
   }
-  if (!id) { ring.hidden = true; return false; }
+  if (!id) { ring.hidden = true; gazeHint(''); return false; }
   g.time += dt * (state.gapPeek && state.hiding ? 0.6 : 1);
   ring.hidden = false;
   if (WATCH.has(id)) {
     ring.classList.toggle('danger', g.time >= 0.8);
     ring.style.setProperty('--p', String(Math.min(1, g.time / 3)));
+    gazeHint(g.time < 0.8 ? '눈이 마주쳤다…' : '지금 눈을 돌려요!', g.time >= 0.8);
     state.stare = g.time;
     state.stareId = id === 'presence' ? 'beside_bed' : id;
     if (g.time >= 3) { finishGame('stare'); return true; }
   } else {
     ring.classList.remove('danger');
     ring.style.setProperty('--p', String(Math.min(1, g.time / 1)));
-    if (g.time >= 1) { confirmTarget(id); g.id = null; g.time = 0; ring.hidden = true; }
+    gazeHint('계속 보면 사라져요', false);
+    if (g.time >= 1) { confirmTarget(id); g.id = null; g.time = 0; ring.hidden = true; gazeHint(''); }
   }
   return false;
 }
@@ -821,6 +864,97 @@ function cycleBrightness() {
 function openDoor() {
   if (state.screen !== 'play' || !state.door.offered) return;
   finishGame('door');
+}
+
+const OUTSIDE = { window: ['blind_eyes', 'window_knock', 'cold_draft'], door: ['door_shadow', 'door_handle', 'hall_sensor', 'wet_steps', 'doorlock'] };
+const OPEN_LABEL = { window: ['window-btn', '창문 열어 보기', '창문 닫기'], door: ['open-btn', '문 열어 보기', '문 닫기'] };
+function setOpen(which) {
+  if (state.screen !== 'play' || state.hiding || state.opened) return;
+  state.opened = { which, t: 0, who: false, whoT: 0, checked: false, forced: OUTSIDE[which].some((id) => (id === 'blind_eyes' || id === 'door_shadow') && state.active.has(id)) };
+  state.opened.will = state.opened.forced || (state.clock > (state.nextVisit || 0) && Math.random() < 0.28);
+  const [btn, , close] = OPEN_LABEL[which];
+  $(btn).textContent = close;
+  $(btn).classList.add('on');
+  audio.playCue('creak', which === 'door' ? new THREE.Vector3(DOOR.x, 1, ROOM.back) : new THREE.Vector3(0.25, 1.6, ROOM.back));
+  if (which === 'window') { audio.playCue('draft'); state.draft = 0.8; state.targetYaw = -0.05; state.targetPitch = 0.1; } else { state.targetYaw = 0.34; state.targetPitch = -0.02; }
+}
+function closeOpen(quiet) {
+  const o = state.opened;
+  if (!o) return;
+  state.opened = null;
+  const [btn, open] = OPEN_LABEL[o.which];
+  $(btn).textContent = open;
+  $(btn).classList.remove('on');
+  if (quiet) return;
+  audio.playCue('click');
+  if (o.who) { toast('닫았다!'); state.confirmed++; state.tension = Math.min(100, state.tension + 6); state.nextVisit = state.clock + 12; }
+}
+function toggleOpen(which) { if (state.opened) { const same = state.opened.which === which; closeOpen(); if (same) return; } setOpen(which); }
+function updateOpen(dt) {
+  const o = state.opened;
+  if (!o) return false;
+  o.t += dt;
+  if (!o.checked && o.t > 0.8) {
+    o.checked = true;
+    const found = OUTSIDE[o.which].filter((id) => state.active.has(id));
+    found.forEach((id) => { state.active.delete(id); delete state.ages[id]; });
+    if (found.length) { state.confirmed += found.length; state.tension = Math.max(0, state.tension - 18); toast('확인'); }
+    if (o.will) { o.who = true; audio.playCue('breath', new THREE.Vector3(o.which === 'door' ? DOOR.x : 0.25, 1.5, ROOM.back)); }
+    else if (!found.length) { toast('아무것도 없다'); state.tension = Math.max(0, state.tension - 4); }
+  }
+  if (o.who) {
+    o.whoT += dt;
+    gazeHint('닫아요!', true);
+    if (o.whoT > 2) { closeOpen(true); finishGame('open'); return true; }
+  }
+  return false;
+}
+
+// ---------- 아침: 04:00을 버틴 다음, 학교 갈 준비 ----------
+function morningStep(time, text, choices) {
+  $('morning-time').textContent = time;
+  $('morning-text').textContent = text;
+  return new Promise((done) => {
+    $('morning-choices').replaceChildren(...choices.map((label, i) => {
+      const b = document.createElement('button');
+      b.className = 'serif';
+      b.textContent = label;
+      b.addEventListener('click', () => { audio.playCue('click'); done(i); });
+      return b;
+    }));
+  });
+}
+async function startMorning() {
+  const left = [...state.active].map((id) => ANOMALIES.find((a) => a.id === id)).filter((a) => a && !a.transient);
+  const shadow = state.figureStage > 0;
+  closeOpen(true);
+  toggles.hide = false; toggles.breath = false;
+  state.screen = 'morning'; state.hiding = false; state.holdingBreath = false; state.gapPeek = false;
+  state.active.clear(); state.figureStage = 0; state.dawn = 1; state.torch = false;
+  state.targetYaw = 0; state.targetPitch = 0.05;
+  document.body.classList.remove('is-hiding', 'holding-breath', 'cold', 'gap-peek', 'blackout');
+  $('gaze-ring').hidden = true; $('listen-warning').hidden = true; gazeHint('');
+  audio.setMuffled(false); audio.playCue('birds');
+  showScreen('morning');
+  const run = (state.run = (state.run || 0) + 1);
+
+  await morningStep('04:00 AM', '새 소리가 들립니다. 이번에는 창밖이 정말로 밝아집니다.\n밤이 끝났습니다.', ['이불 밖으로 나간다']);
+  const trace = left.length || shadow
+    ? `밤에 확인하지 못한 것이 있습니다.\n${left.length ? `‘${left[0].title}’의 흔적이 아직 그대로입니다.` : '침대 옆 바닥에 발 모양 물기가 남아 있습니다.'}`
+    : '방은 어젯밤 눕기 전 그대로입니다.\n옷걸이도, 거울도, 문도.';
+  await morningStep('06:50', `알람이 울립니다. 1교시까지 두 시간.\n\n${trace}`, ['씻으러 간다']);
+  state.targetYaw = -0.9; state.targetPitch = -0.05;
+  const mirror = await morningStep('07:05', '세수를 하고 고개를 들면 거울입니다.', ['거울을 보며 머리를 말린다', '거울은 안 보고 대충 말린다']);
+  if (mirror === 0) await morningStep('07:12', '거울 속의 내가 머리를 다 말렸습니다.\n나는 아직 말리는 중인데.', ['못 본 척한다']);
+  state.targetYaw = -0.7; state.targetPitch = -0.08;
+  const coat = await morningStep('07:25', '밖은 영하 8도. 무엇을 입을까요?', ['행거의 롱패딩', '서랍의 얇은 코트']);
+  if (coat === 0) await morningStep('07:28', '지퍼를 올리는데 안감이 따뜻합니다.\n방금까지 누가 입고 있던 것처럼.', ['그냥 입고 간다']);
+  state.targetYaw = 0.55; state.targetPitch = -0.05;
+  const bye = await morningStep('07:40', '신발을 신고 현관문 손잡이를 잡았습니다.\n습관처럼 말이 나오려고 합니다.', ['“다녀오겠습니다.”', '말없이 문을 닫는다']);
+  if (state.screen !== 'morning' || state.run !== run) return;
+
+  state.screen = 'play';
+  finishGame(bye === 0 ? 'seeyou' : (left.length || shadow || (mirror === 0 && coat === 0)) ? 'together' : 'morning');
 }
 
 function setBreath(flag) {
@@ -940,19 +1074,21 @@ function updateGame(dt, nowMs) {
       $('door-btn').hidden = false;
     }
 
-    if (state.minutes >= 60) { finishGame('morning'); return; }
+    if (state.minutes >= 60) { startMorning(); return; }
   } else {
     // 이불 밖: 시간은 거의 멈추고, 기척이 있을수록 긴장도 급상승
     state.minutes = Math.min(60, state.minutes + dt * 0.04);
     state.tension = Math.min(100, state.tension + dt * threatRate());
     if (state.tension >= 100) { finishGame('caught'); return; }
 
+    if (updateOpen(dt)) return;
+
     // 손전등은 배터리를 씀
     if (state.torch && state.battery > 0) {
       state.battery = Math.max(0, state.battery - dt * 0.3);
       if (state.battery <= 0) { finishGame('battery'); return; }
     }
-    if (updateGaze(dt, true)) return;
+    if (!state.opened?.who && updateGaze(dt, true)) return;
 
   }
 
@@ -1011,6 +1147,7 @@ function updatePhoneUI() {
 function setHiding(flag) {
   if (state.screen !== 'play' || state.hiding === flag) return;
   state.hiding = flag;
+  if (flag) { closeOpen(); gazeHint(''); }
   audio.playRustle();
   audio.setMuffled(flag);
   document.body.classList.toggle('is-hiding', flag);
@@ -1041,7 +1178,7 @@ function updateTorchBtn() {
 }
 
 function showScreen(name) {
-  for (const id of ['screen-title', 'screen-play', 'screen-result']) {
+  for (const id of ['screen-title', 'screen-play', 'screen-morning', 'screen-result']) {
     $(id).classList.toggle('ui-hidden', id !== `screen-${name}`);
   }
 }
@@ -1062,8 +1199,10 @@ function startGame(mode = 'normal') {
     freeze: { planned: Math.random() < 0.5, active: 0, done: false },
     door: { eligible: state.codex.size >= ANOMALY_COUNT, offered: false },
     gaze: { id: null, time: 0 }, ages: {}, figureStage: 0, timers: [], gapPeek: false,
-    torch: mode === 'blackout', confirmed: 0, clock: 0,
+    torch: mode === 'blackout', confirmed: 0, clock: 0, dawn: 0, nextVisit: 0,
   });
+  closeOpen(true);
+  gazeHint('');
   document.body.classList.remove('gap-peek');
   $('gap-btn').classList.remove('on');
   $('gaze-ring').hidden = true;
@@ -1097,12 +1236,15 @@ function finishGame(endingId, detail) {
   state.gapPeek = false;
   $('gaze-ring').hidden = true;
   $('listen-warning').hidden = true;
+  gazeHint('');
+  closeOpen(true);
   audio.setMuffled(false);
 
   const ending = ENDING_BY_ID[endingId];
   const isNew = !state.endings.has(endingId);
   state.endings.add(endingId);
-  if (endingId === 'morning') state.cleared = true;
+  const survived = ['morning', 'together', 'seeyou'].includes(endingId);
+  if (survived) state.cleared = true;
   const mins = Math.floor(state.minutes);
   if (mins > state.bestMins) state.bestMins = mins;
   persistSave();
@@ -1124,8 +1266,8 @@ function finishGame(endingId, detail) {
     const a = ANOMALIES.find((x) => x.id === state.stareId);
     if (a) desc = `[${a.title}] — ${ending.desc}`;
   }
-  $('result-kicker').textContent = endingId === 'morning'
-    ? `04:00 AM · 생존${state.mode === 'blackout' ? ' (정전된 날)' : ''}`
+  $('result-kicker').textContent = survived
+    ? `08:50 AM · 등교 성공${state.mode === 'blackout' ? ' (정전된 날)' : ''}`
     : `${fmt(mins)} · ${ending.name}`;
   $('result-ending').textContent = `엔딩 · ${ending.name}${isNew ? ' · NEW' : ''}`;
   $('result-title').textContent = ending.title;
@@ -1241,6 +1383,11 @@ $('gap-btn').addEventListener('click', () => setGap(!state.gapPeek));
 $('torch-btn').addEventListener('click', toggleTorch);
 $('read-btn').addEventListener('click', readMessage);
 $('door-btn').addEventListener('click', openDoor);
+$('window-btn').addEventListener('click', () => toggleOpen('window'));
+$('open-btn').addEventListener('click', () => toggleOpen('door'));
+const helpLabel = () => { $('help-toggle').textContent = help ? '눈 도움말 켜짐' : '눈 도움말 꺼짐'; };
+$('help-toggle').addEventListener('click', () => { help = !help; try { localStorage.setItem('blanket_help', help ? 'on' : 'off'); } catch {} helpLabel(); });
+helpLabel();
 
 window.addEventListener('keydown', (e) => {
   if (state.screen !== 'play') return;
@@ -1261,7 +1408,7 @@ window.addEventListener('keyup', (e) => {
 $('start-btn').addEventListener('click', () => startGame('normal'));
 $('start-hard-btn').addEventListener('click', () => startGame('blackout'));
 $('retry-btn').addEventListener('click', () => startGame(state.mode));
-$('to-title-btn').addEventListener('click', () => { state.screen = 'title'; showScreen('title'); });
+$('to-title-btn').addEventListener('click', () => { state.screen = 'title'; state.dawn = 0; showScreen('title'); });
 
 function toggleSound() {
   audio.init();
@@ -1284,7 +1431,10 @@ function updateMetaUI() {
 // 도감
 const PHASE_LABEL = { explore: '탐색기', pressure: '압박기', climax: '클라이맥스', special: '특수' };
 const ENDING_HINT = {
-  morning: '04:00까지 버티세요.',
+  morning: '04:00까지 버티고, 아침 준비를 조심해서 하세요.',
+  together: '아침에도 흔적이 남아 있다면…',
+  seeyou: '나가면서 인사를 하면…',
+  open: '열어 본 밖에 뭔가 있는데 늦게 닫으면…',
   caught: '이불 밖을 너무 오래 보면…',
   stare: '그것과 오래 눈을 맞추면…',
   breath: '귀를 기울일 때 숨을 참지 못하면…',
@@ -1412,6 +1562,24 @@ function animate() {
   rig.dust.visible = !dark;
 
   applyAnomalies(t, dt);
+  // 아침 빛
+  if (state.dawn) {
+    ambientLight.color.set(0xb9a9a4); ambientLight.intensity = 3.6; hemiLight.intensity = 2.4; nightFill.intensity = 3.2;
+    nightFill.color.set(0xffd9a8); moonLight.color.set(0xffc27a); rig.skyMat.color.setScalar(1);
+    renderer.toneMappingExposure = 2.1; scene.fog.color.set(0x8a7470); scene.fog.density = 0.025;
+  } else { ambientLight.color.set(0x4a5878); nightFill.color.set(0x7088c0); moonLight.color.set(0x8fb0ff); renderer.toneMappingExposure = 1.05; scene.fog.color.set(0x05070c); scene.fog.density = 0.085; }
+
+  // 열어 둔 창문·문
+  const o = state.opened;
+  rig.hinge.rotation.y += ((o?.which === 'door' ? -1.2 : 0) - rig.hinge.rotation.y) * Math.min(1, dt * 6);
+  rig.hall.visible = rig.hinge.rotation.y < -0.03;
+  if (o?.which === 'door') { const v = VIEWS.door[o.who ? 1 : 0]; if (rig.hall.material.map !== v) { rig.hall.material.map = v; rig.hall.material.needsUpdate = true; } }
+  const open = o?.which === 'window';
+  rig.slats.forEach((s) => { s.visible = !open && !state.dawn; });
+  const view = state.dawn ? VIEWS.dawn : open ? VIEWS.window[o.who ? 1 : 0] : rig.skyTex || (rig.skyTex = rig.skyMat.map);
+  document.body.classList.toggle('dawn', Boolean(state.dawn));
+  if (rig.skyMat.map !== view) { rig.skyTex ||= rig.skyMat.map; rig.skyMat.map = view; rig.skyMat.needsUpdate = true; }
+
   camera.getWorldDirection(listenDir);
   audio.setListener(camera.position, listenDir);
   renderer.render(scene, camera);
@@ -1421,4 +1589,4 @@ updateMetaUI();
 animate();
 
 // 테스트용 훅 (콘솔에서 기척·엔딩을 바로 확인할 때)
-window.__blanket = { state, triggerAnomaly, finishGame, startGame, setFigureStage, ANOMALIES };
+window.__blanket = { state, triggerAnomaly, finishGame, startGame, startMorning, setFigureStage, toggleOpen, ANOMALIES };
