@@ -230,3 +230,25 @@ body.gap-peek #blanket-overlay {
 body.gap-peek #phone-card { opacity: 0 !important; }
 .hud-btn.on { border-color: rgba(252,211,77,0.5); color: rgba(254,240,138,0.95); }
 @media (max-width: 560px) { #screen-play .hud-row2 { flex-wrap: wrap; justify-content: center; width: calc(100% - 24px); } }
+
+/* 두 가지 규칙 */
+.rules { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 8px; width: min(420px, 100%); text-align: left; }
+.rules li { border: 1px solid rgba(214,220,229,0.2); border-radius: 8px; padding: 8px 12px; background: rgba(4,6,10,0.65); font-size: 13px; line-height: 1.5; color: rgba(203,213,225,0.92); }
+.rules b { display: block; color: #f1f5f9; font-weight: 500; }
+.rules em { font-style: normal; color: #fde68a; }
+.rules .eye em { color: #fca5a5; }
+#help-toggle.help { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 11px; white-space: nowrap; }
+#gaze-hint { position: fixed; left: 50%; top: calc(50% + 48px); transform: translateX(-50%); z-index: 46; font-size: 15px; white-space: nowrap; padding: 4px 12px; border-radius: 20px; background: rgba(0,0,0,0.75); color: #fde68a; pointer-events: none; }
+#gaze-hint.danger { color: #fff; background: rgba(185,28,28,0.92); font-size: 18px; }
+#screen-play .hud-row3 { position: fixed; bottom: 124px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; white-space: nowrap; }
+body.is-hiding #screen-play .hud-row3 { display: none; }
+.hud-row3 .hud-btn.on { border-color: #fca5a5; color: #fecaca; }
+#screen-morning { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 22px 36px; text-align: center; background: linear-gradient(transparent 35%, rgba(4,6,10,0.9) 70%); }
+#morning-text { font-size: 17px; line-height: 1.8; color: #f1f5f9; white-space: pre-line; max-width: 440px; margin: 10px 0 20px; }
+#morning-choices { display: grid; gap: 10px; width: min(360px, 100%); }
+#morning-choices button { min-height: 50px; border: 1px solid rgba(226,232,240,0.55); border-radius: 10px; background: rgba(4,6,10,0.72); color: #f1f5f9; font-size: 15px; padding: 8px 14px; }
+#screen-result { overflow-y: auto; justify-content: safe center; padding-top: 24px; padding-bottom: 24px; }
+#result-desc { white-space: pre-line; line-height: 1.8; max-width: 460px; }
+@media (max-height: 760px) { #screen-title { overflow-y: auto; justify-content: safe center; padding-bottom: 60px; } #screen-title .lead { margin-bottom: 14px; } .rules { margin-bottom: 16px; font-size: 12px; } }
+body.dawn .cinema-vignette { opacity: 0.18; }
+body.dawn #screen-morning { background: linear-gradient(transparent 55%, rgba(20,12,10,0.88) 78%); }
