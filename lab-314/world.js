@@ -129,13 +129,14 @@ export function makeWorld(canvas) {
     add(new THREE.CylinderGeometry(.045, .055, .14, 12), S, [0, -.13, .01], head);
     add(new THREE.SphereGeometry(.105, 26, 22), S, [0, 0, 0], head).scale.set(.86, 1.18, .98);
     const hr = add(new THREE.SphereGeometry(.116, 26, 18, 0, Math.PI * 2, 0, 1.75), Hm, [0, .016, .018], head); hr.scale.set(.93, 1.16, 1.02); hr.rotation.x = .34;
-    const E = new THREE.MeshBasicMaterial({ color: ghost ? 0x050505 : 0x15181a });
-    for (const s of [-1, 1]) { add(new THREE.SphereGeometry(ghost ? .024 : .011, 12, 10), E, [s * .036, .008, -.088], head, false).scale.z = .5; if (ghost) add(new THREE.SphereGeometry(.0035, 8, 8), new THREE.MeshBasicMaterial({ color: 0xdfe9ff }), [s * .036, .008, -.103], head, false); }
+    const E = new THREE.MeshBasicMaterial({ color: ghost ? 0xf4f7ff : 0x15181a, fog: false });
+    for (const s of [-1, 1]) add(new THREE.SphereGeometry(ghost ? .0065 : .011, 12, 10), E, [s * .033, .012, ghost ? -.118 : -.088], head, false).scale.z = .5;
     if (!ghost) add(new THREE.SphereGeometry(.013, 10, 8), S, [0, -.02, -.1], head, false).scale.set(.8, 1.5, 1);
-    add(box(ghost ? .05 : .036, ghost ? .012 : .005, .006), E, [0, -.066, -.092], head, false);
+    if (!ghost) add(box(.036, .005, .006), E, [0, -.066, -.092], head, false);
     if (ghost) for (let i = 0; i < 54; i++) { const a = -1.7 + i * .064, L = .2 + (i * 13 % 9) * .014, st = add(new THREE.CylinderGeometry(.0055, .0012, L, 5), Hm, [Math.sin(a) * .101, .1 - L / 2, -Math.cos(a) * .112 + .012], head, false); st.rotation.z = (i * 7 % 5 - 2) * .05; st.rotation.x = -.05; if (Math.abs(a - .12) < .2 && i % 3) st.scale.y = .45; }
     else if (!hood) for (const s of [-1, 1]) { const r = add(new THREE.TorusGeometry(.026, .003, 6, 18), M.black, [s * .038, .008, -.1], head, false); const lens = add(new THREE.CircleGeometry(.0245, 20), new THREE.MeshBasicMaterial({ color: 0xb9cbd4 }), [s * .038, .008, -.1005], head, false); lens.rotation.y = Math.PI; }
     if (hood) add(new THREE.SphereGeometry(.14, 20, 16, 0, Math.PI * 2, 0, 2), C, [0, .01, .03], head).rotation.x = .6;
+    if (ghost) { const dark = new THREE.MeshBasicMaterial({ color: 0x010202 }); g.traverse((o) => { if (o.isMesh && o.material !== E) o.material = dark; }); }
     return Object.assign(g, { head, arms, legs });
   }
   const ha = person({ coat: 0xb9bfbd, skin: 0xa98570, hair: 0x14110f }); scene.add(ha);
@@ -167,9 +168,9 @@ export function makeWorld(canvas) {
     R, scene, L, door, look, me, ha, doS, doT, eye,
     // free: 1부에서 방 안을 둘러볼 때 {yaw, pitch}, room: 형광등 밝기, alarm: 붉은 경보
     free: null, room: 0, alarm: 0, seat, kpad,
-    lamp: 0, top: 0, monOn: true, near: false, dim: 1, t: 0,
+    lift: 0, hideFar: false, haAt: -1, lamp: 0, top: 0, monOn: true, near: false, dim: 1, t: 0,
     pose(x, z, r, step = 0, low = 0) { ha.visible = true; ha.position.set(x, -.36 * low + Math.abs(Math.sin(step)) * .03, z); ha.rotation.set(-.42 * low, r, 0); ha.legs.forEach((q, i) => { q.rotation.x = Math.sin(step + i * Math.PI) * .5 + .42 * low; }); ha.head.rotation.set(.25 * low, 0, .18 * low); },
-    setHa(n) { ha.rotation.x = 0; ha.legs.forEach((q) => (q.rotation.x = 0)); ha.visible = n >= 0; if (n >= 0) { ha.position.set(HA[n][0], 0, HA[n][1]); ha.rotation.y = HA[n][2]; ha.head.rotation.set(0, 0, 0); if (n === 3) ha.head.rotation.x = .12; } phone.intensity = n === 3 ? 1.6 : 5; },
+    setHa(n) { api.haAt = n; ha.rotation.x = 0; ha.legs.forEach((q) => (q.rotation.x = 0)); ha.visible = n >= 0; if (n >= 0) { ha.position.set(HA[n][0], 0, HA[n][1]); ha.rotation.y = HA[n][2]; ha.head.rotation.set(0, 0, 0); if (n === 3) ha.head.rotation.x = .12; } phone.intensity = n === 3 ? 1.6 : 5; },
     setDo(n) { doS.visible = n === 0; doT.visible = n > 0; doS.position.set(.9, 0, 2.3); doS.rotation.y = Math.PI; doS.arms.forEach((a) => (a.rotation.x = 1.2)); const p = [[0, 0, 0], [.95, 1.95, .35], [.55, 1.35, .3], [.3, .98, .25]][Math.max(0, n)]; doT.position.set(p[0], 0, p[1]); doT.rotation.y = p[2]; doT.head.rotation.set(-.12, 0, .34); },
     // 화면 가장자리로 들이미는 얼굴
     peek(k) { if (!k) return; doT.visible = true; doT.position.set(.3 - k * .06, -.2, .02); doT.rotation.y = 2.55; doT.head.rotation.set(-.15, 0, .5); },
@@ -197,7 +198,10 @@ export function makeWorld(canvas) {
         P.lerp(look.p, .12); Tt.lerp(look.t, .12);
         eye.position.copy(P); eye.position.y += Math.sin(t * 1.3) * .006; if (api.free) eye.rotation.set(api.free.pitch, api.free.yaw, 0, 'YXZ'); else { eye.lookAt(Tt); eye.rotateY(look.yaw); }
         if (look.shake > 0) { eye.rotation.z += (Math.random() - .5) * look.shake; eye.position.x += (Math.random() - .5) * look.shake * .2; look.shake = Math.max(0, look.shake - dt * .25); }
-        R.setViewport(0, 0, W, Hh); R.toneMappingExposure = 1.5 - api.room * .35; R.render(scene, eye);
+        if (api.lift) eye.setViewOffset(W, Hh, 0, api.lift * Hh, W, Hh); else eye.clearViewOffset();
+        R.setViewport(0, 0, W, Hh); R.toneMappingExposure = 1.5 - api.room * .35;
+        // 방에서는 문 앞에 오기 전까지 하선배가 안 보여요. 위치는 CCTV로만.
+        const hv = ha.visible; if (api.hideFar && api.haAt < 3) ha.visible = false; R.render(scene, eye); ha.visible = hv;
       }
     },
   };

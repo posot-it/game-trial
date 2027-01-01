@@ -15,7 +15,7 @@ const esc = () => World.read().esc || {}, has = (k) => (esc().inv || []).include
 
 /* ---------- 난이도 ---------- */
 const ACTS = [
-  { from: 0, to: 34, h: [3, 0], end: [4, 0], ha: [8, 11], dy: 0, name: '1막', tip: [['원본 100% 보내기', '화면을 켜 두면 올라가요', '📤'], ['👣가 늘면 가까이', 'CCTV에서 소리를 내 돌려보내요', '📹'], ['열쇠 소리 = 문 앞', '문 잠그기 → 발소리가 멀어지면 풀기', '🚪']] },
+  { from: 0, to: 34, h: [3, 0], end: [4, 0], ha: [8, 11], dy: 0, name: '1막', tip: [['원본 100% 보내기', '전송 화면을 켜 두면 올라가요. 계단·복도는 CCTV로만 보여요', '📤'], ['발소리가 또렷해지면 가까이', 'CCTV에서 소리를 내 돌려보내요', '📹'], ['열쇠 소리 = 문 앞', '문 잠그기 → 발소리가 멀어지면 풀기', '🚪']] },
   { from: 34, to: 67, h: [4, 0], end: [5, 0], ha: [9, 13], dy: [8, 11], name: '2막', tip: [] },
   { from: 67, to: 100, h: [5, 0], end: [6, 0], ha: [6.5, 9.5], dy: [6.5, 9], name: '3막', tip: [] },
 ];
@@ -29,7 +29,13 @@ function out(pan) { if (!pan) return mast; const p = ac.createStereoPanner(); p.
 function nz(len, f, q, v, t = 0, ty = 'lowpass', atk = .02, pan = 0) { const a = A0(); if (!a) return; const b = a.createBuffer(1, a.sampleRate * len, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; const s = a.createBufferSource(), l = a.createBiquadFilter(), g = a.createGain(), n = a.currentTime + t; s.buffer = b; l.type = ty; l.frequency.value = f; l.Q.value = q; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + atk); g.gain.linearRampToValueAtTime(0, n + len); s.connect(l).connect(g).connect(out(pan)); s.start(n); }
 function tn(f, len, v, t = 0, ty = 'sine', end = 0, pan = 0) { const a = A0(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + t; o.type = ty; o.frequency.setValueAtTime(f, n); if (end) o.frequency.exponentialRampToValueAtTime(end, n + len); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .006); g.gain.linearRampToValueAtTime(0, n + len); o.connect(g).connect(out(pan)); o.start(n); o.stop(n + len + .02); }
 const X = {
-  step(v = .3, pan = 0, n = 4) { for (let i = 0; i < n; i++) { tn(92, .1, v, i * .42, 'sine', 46, pan); nz(.06, 620, 1, v * .7, i * .42, 'lowpass', .004, pan); } },
+  // 가까울수록 크고 또렷하고 빠르게, 멀면 먹먹하게 울려요
+  step(v = .3, pan = 0, n = 4) { const k = clamp(v / .75, 0, 1), gap = .62 - .24 * k; for (let i = 0; i < n; i++) { const t = i * gap + Math.random() * .03, a = v * (i % 2 ? .82 : 1);
+    nz(.11, 160 + 420 * k, .8, a * 1.5, t, 'lowpass', .004, pan); tn(70, .09, a * .55, t, 'sine', 42, pan);
+    if (k > .15) nz(.035, 1200 + 2600 * k, 1.5, a * k * .7, t + .012, 'bandpass', .002, pan); // 구두 굽
+    if (k > .5) nz(.14, 2600, .7, a * .16, t + .07, 'bandpass', .05, pan); // 바닥 끌림
+    if (k < .3) nz(.22, 300, .7, a * .5, t + .15, 'lowpass', .03, -pan * .5); // 계단 울림
+  } },
   keys() { for (let i = 0; i < 6; i++) tn(2600 + Math.random() * 1800, .05, .05, i * .07, 'triangle'); }, knob() { nz(.06, 1700, 3, .4, 0, 'bandpass', .004); nz(.06, 1400, 3, .4, .13, 'bandpass', .004); },
   knock(n = 3) { for (let i = 0; i < n; i++) { tn(150, .13, .5, i * .36, 'sine', 70); nz(.05, 1300, 2, .25, i * .36, 'bandpass', .004); } }, lock() { nz(.05, 1700, 3, .5, 0, 'bandpass', .004); tn(120, .14, .45, .04, 'triangle', 62); },
   relay() { nz(.04, 2600, 2, .5, 0, 'bandpass', .004); tn(74, .7, .35, .02, 'sine', 40); }, click() { nz(.02, 3200, 2, .22, 0, 'bandpass', .003); }, msg() { tn(880, .09, .07); tn(1174, .15, .07, .09); },
@@ -54,6 +60,7 @@ function ui() {
   G.classList.toggle('pc', S.pc && !S.fin); $('#bp').textContent = S.tab === 'cctv' ? '📤 전송 화면' : '📹 CCTV'; $('#bp').classList.toggle('on', S.tab === 'cctv');
   $('#bl').firstChild.textContent = S.lock ? '🔓 문 풀기' : '🚪 문 잠그기'; $('#bl').classList.toggle('on', S.lock); $('#bl small').textContent = S.lock ? '전력이 빨리 닳는 중' : '전력 많이 씀';
   const cc = S.tab === 'cctv'; $('#send').hidden = cc; $('#cctv').hidden = !cc; document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === S.tab)); document.querySelectorAll('#cams button').forEach((b, i) => b.classList.toggle('on', i === S.cam));
+  $('#pc').classList.toggle('mini', !cc);
   view = S.pc && cc ? S.cam : -1; $('#cv').classList.toggle('cam', view >= 0); $('#noise').hidden = view < 0;
   if (view >= 0) $('#hole b').textContent = ROOMS[S.cam];
 }
@@ -83,10 +90,10 @@ function tick(dt) {
   // 전송
   if (S.pc) S.up += RATE * dt * (S.tab === 'send' ? 1 : .5);
   if (S.lure > 0) S.lure = Math.max(0, S.lure - dt); $('#lure').disabled = S.lure > 0; $('#lure').textContent = S.lure > 0 ? `📢 다시 쓰기까지 ${Math.ceil(S.lure)}초` : '📢 계단에서 소리 내기';
-  if (H.at < 3 && (S.amb -= dt) <= 0) { S.amb = 5; X.step([.07, .18, .42][H.at], [-.8, -.6, .6][H.at], 2); steps(H.at); }
+  if (H.at < 3 && (S.amb -= dt) <= 0) { S.amb = [6, 4.2, 2.6][H.at]; X.step([.1, .26, .6][H.at], [-.8, -.6, .6][H.at], [2, 3, 3][H.at]); if (H.at === 2 && Math.random() < .6) setTimeout(() => X.keys(), 900); }
   // 하선배
   const watched = view === H.at && H.at < 3;
-  if (H.at < 3) { H.seen = watched ? H.seen + dt : 0; if (!watched || H.seen > 5) H.t -= dt; if (H.t <= 0) { H.at++; H.seen = 0; H.t = rnd(...A.ha) * (H.at === 3 ? 1 : .72); W.setHa(H.at); X.step([.07, .18, .42, .75][H.at], [-.8, -.6, .6, 0][H.at], H.at === 3 ? 5 : 3); steps(H.at); S.amb = 5; if (H.at === 3) { H.g = 6.2 + (has('receipt') ? 1.5 : 0) - S.act * .5; H.l = 0; setTimeout(() => X.keys(), 1500); } if (H.at) jolt(); } }
+  if (H.at < 3) { H.seen = watched ? H.seen + dt : 0; if (!watched || H.seen > 5) H.t -= dt; if (H.t <= 0) { H.at++; H.seen = 0; H.t = rnd(...A.ha) * (H.at === 3 ? 1 : .72); W.setHa(H.at); X.step([.1, .26, .6, .8][H.at], [-.8, -.6, .6, 0][H.at], H.at === 3 ? 5 : 3); S.amb = 5; if (H.at === 3) { H.g = 6.2 + (has('receipt') ? 1.5 : 0) - S.act * .5; H.l = 0; setTimeout(() => X.keys(), 1500); } if (H.at) jolt(); } }
   else {
     H.g -= dt; const p = Math.floor(H.g * 1.4); if (S.lock) { H.l += dt; H.g = Math.max(H.g, .8); W.knob(Math.sin(S.el * 34) * .4 * (Math.sin(S.el * 3) > 0 ? 1 : 0)); if (p !== H.p) { H.p = p; } if (Math.floor(H.l * 1.1) !== H.q) { H.q = Math.floor(H.l * 1.1); X.knob(); } if (H.l > 3.4) { H.at = 0; H.t = rnd(...A.ha) * 1.35; W.setHa(0); W.knob(0); X.away(); } }
     else { W.knob(0); if (H.g <= 0) return dead('ha'); }
@@ -108,9 +115,11 @@ function frame(now) {
   W.near = mode === 'play' && S.pc; if (mode === 'play') W.monOn = !S.hold && !S.fin; if (mode === 'esc') { W.near = false; W.monOn = true; } if (mode === 'play' && !S.fin) W.lampFix = 0; W.lamp = W.lampFix || (S && S.lamp ? 1 : 0);
   if (mode === 'play') {
     if (view < 0 && S.dy.st === 3 && !S.pc) { const k = S.hold ? clamp(1 - S.dy.h / 3, 0, 1) : clamp(1 - S.dy.g / 7, .15, 1); W.peek(k); } else if (S.dy.st === 3) W.setDo(3);
-    if (S.fin) { /* 카메라는 finale()이 움직여요 */ } else if (!S.pc) { W.look.p.set(0, 1.4, .62); W.look.t.set(0, 1.12, -3); } else { W.look.p.set(0, 1.15, .1); W.look.t.set(0, 1.0, -1); }
+    if (S.fin) { /* 카메라는 finale()이 움직여요 */ } else if (!S.pc) { W.look.p.set(0, 1.4, .62); W.look.t.set(0, 1.12, -3); } else { W.look.p.set(0, 1.55, .85); W.look.t.set(0, 1.05, -3); } // 전송 창 위로 방과 문이 보이게
     W.me.visible = view === 3;
   }
+  W.lift = mode === 'play' && S.pc && !S.fin && S.tab === 'send' ? .17 : 0;
+  W.hideFar = mode === 'play' && !S.fin;
   noise(); W.draw(view, dt, view >= 0 ? hole() : null);
 }
 
@@ -129,12 +138,9 @@ const play = () => mode === 'play' && !S.fin;
 $('#bp').onclick = () => { if (!play() || S.hold) return; S.tab = S.tab === 'cctv' ? 'send' : 'cctv'; if (S.tab === 'cctv') S.cam = clamp(S.cam, 0, 2); X.click(); ui(); };
 $('#lure').onclick = () => {
   if (!play() || S.lure > 0) return; const H = S.ha; S.lure = 18; S.pw = Math.max(1, S.pw - 3); X.knock(2);
-  if (H.at === 1 || H.at === 2) { H.at = 0; H.t = rnd(...ACTS[S.act].ha) * 1.2; W.setHa(0); X.away(); steps(0); mid('속았다!', '계단 쪽으로 돌아갔어요.', 2200); }
+  if (H.at === 1 || H.at === 2) { H.at = 0; H.t = rnd(...ACTS[S.act].ha) * 1.2; W.setHa(0); X.away(); mid('속았다!', '계단 쪽으로 돌아갔어요.', 2200); }
   else mid(H.at === 3 ? '이미 문 앞이에요' : '원래 계단에 있었어요', H.at === 3 ? '문을 잠그세요.' : 'CCTV로 위치를 보고 눌러요.', 2200);
 };
-/* 발소리 크기: 가까울수록 👣가 많이 */
-let stT;
-function steps(at) { const d = $('#steps'); clearTimeout(stT); d.hidden = false; d.textContent = '👣'.repeat(at + 1) + ['  멀리', '  복도', '  가까이', '  문 앞'][at]; d.classList.toggle('close', at >= 2); stT = setTimeout(() => (d.hidden = true), 1600); }
 $('#bl').onclick = () => play() && setLock(!S.lock);
 $('#bh').addEventListener('pointerdown', (e) => { e.preventDefault(); A0(); holdOn(); }); $('#bh').addEventListener('contextmenu', (e) => e.preventDefault());
 $('#lamp').addEventListener('pointerdown', (e) => { e.preventDefault(); if (play() && !S.hold) lampOn(true); }); $('#lamp').addEventListener('contextmenu', (e) => e.preventDefault());
@@ -167,7 +173,7 @@ function card(kicker, title, items, go, sound) {
   return new Promise((y, n) => { b.onclick = () => { A0(); c.hidden = true; r === run ? y() : n('stop'); }; });
 }
 const shut = () => { const s = $('#say'); s.textContent = ''; s.onclick = null; s.hidden = true; };
-function scene() { mode = 'scene'; G.classList.remove('hide'); $('#ctl').style.display = ''; $('#crawl').hidden = true; $('#card').hidden = true; G.classList.remove('play', 'pc', 'hold', 'esc'); $('#mid').hidden = $('#phone').hidden = $('#steps').hidden = true; muffle(false); $('#hud').hidden = true; $('#talk').textContent = ''; view = -1; $('#cv').classList.remove('cam'); $('#noise').hidden = true; if (S) { S.hold = S.lamp = false; } $('#lamp').classList.remove('on'); W.me.visible = false; }
+function scene() { mode = 'scene'; G.classList.remove('hide'); $('#ctl').style.display = ''; $('#crawl').hidden = true; $('#card').hidden = true; G.classList.remove('play', 'pc', 'hold', 'esc'); $('#mid').hidden = $('#phone').hidden = true; muffle(false); $('#hud').hidden = true; $('#talk').textContent = ''; view = -1; $('#cv').classList.remove('cam'); $('#noise').hidden = true; if (S) { S.hold = S.lamp = false; } $('#lamp').classList.remove('on'); W.me.visible = false; }
 
 async function begin(n, skip) {
   run++; S = fresh(n); $('#cover').hidden = true; hum(true); scene(); reset();
@@ -195,13 +201,13 @@ const DEAD = {
   ha: ['공동저자', '하선배가 USB를 뽑아 갔다. 다음 달 논문에 내 이름이 두 번째로 올라갔다. 축하 인사를 많이 받았다.', '열쇠 소리가 난 뒤 6초쯤 여유가 있어요. 숨어 있을 때는 발소리가 멈추자마자 숨을 참으세요.'],
   crawl: ['조용한 바닥', '말이 끊긴 순간 신발이 바닥을 긁었다. 연결 문이 천천히 열렸다. “거기 있었네.”', '목소리가 끊기면 바로 손을 떼세요.'],
   do: ['야간 관찰 일지', '프린터가 혼자 돌아간다. ‘대상: 학부연구생. 숨소리로 찾았다.’ 그날부터 PC 3 옆에 의자가 하나 더 있다.', '숨소리가 들리면 PC부터 내려가요. 3초쯤 참으면 돌아가요.'],
-  pw: ['정전', '모니터가 꺼졌다. 문이 저절로 풀렸다. 발소리 두 개가 동시에 들어왔다.', '문은 👣가 문 앞일 때만 잠그고, 그 전에는 CCTV에서 소리를 내 돌려보내세요.'],
+  pw: ['정전', '모니터가 꺼졌다. 문이 저절로 풀렸다. 발소리 두 개가 동시에 들어왔다.', '문은 열쇠 소리가 날 때만 잠그고, 그 전에는 CCTV에서 소리를 내 돌려보내세요.'],
 };
 async function dead(k) {
   const act = S.act, fin = !!S.fin; scene(); run++; $('#fl').style.opacity = 0;
   try {
     if (k === 'ha' || k === 'crawl') { X.knob(); W.setHa(3); W.setDo(-1); W.ha.position.set(.12, 0, -1.25); W.ha.rotation.y = Math.PI; W.look.t.set(0, 1.5, -3); W.door.rotation.y = 1.5; W.monOn = false; W.lampFix = 1; W.top = .035; W.look.shake = calm ? 0 : .06; X.boo(); await wait(1700); }
-    if (k === 'do') { W.setHa(-1); W.setDo(1); W.doT.position.set(.02, -.17, calm ? -.5 : -.02); W.doT.rotation.y = Math.PI; W.doT.head.rotation.set(-.1, 0, .3); W.look.p.set(0, 1.4, .62); W.look.t.set(0, 1.42, -3); W.top = .05; W.look.shake = calm ? 0 : .09; X.boo(); await wait(1500); }
+    if (k === 'do') { W.setHa(-1); W.setDo(1); W.doT.position.set(.02, -.17, calm ? -.5 : -.02); W.doT.rotation.y = Math.PI; W.doT.head.rotation.set(-.1, 0, .3); W.look.p.set(0, 1.4, .62); W.look.t.set(0, 1.42, -3); W.top = .05; W.look.shake = calm ? 0 : .09; G.classList.add('scare'); X.boo(); await wait(1500); G.classList.remove('scare'); }
     if (k === 'pw') { X.die(); W.monOn = false; W.L.em.intensity = 0; hum(false); await wait(1900); X.step(.4, 0, 5); await wait(2200); }
     await fade(true); hum(false); X.low(); cover(DEAD[k][0], DEAD[k][1], DEAD[k][2], [...(fin && sur().fork ? [['갈림길부터 다시', retryFork]] : []), [fin ? '마지막 고비부터' : `${ACTS[act].name}부터 다시`, () => (fin ? retryFin() : begin(act, 1))], ['처음 화면', title]]); $('#fl').style.opacity = 0;
   } catch {}
