@@ -121,6 +121,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:
 /* 안내 카드: 불투명한 바탕, 큰 글씨, 짧게 */
 #card{background:#0b0f11;gap:16px}#card h2{font-size:30px}#card ul{gap:12px}#card li{display:grid;grid-template-columns:44px 1fr;align-items:center;column-gap:10px;background:#1c252a;border:0;border-radius:14px;padding:14px}#card li i{grid-row:span 2;font-style:normal;font-size:30px;text-align:center}#card li b{font-size:19px;color:var(--amber)}#card li span{font-size:17px;color:#fff}
 #card .snd{background:none;border:0;padding:0;font-size:16px;color:var(--amber);text-align:center}#card .test{background:none;color:#cfd8d3;text-decoration:underline;font-size:15px;min-height:40px}#card .b{min-height:60px;font-size:19px;flex:none}
+/* 휴대폰 CCTV: 방에서는 왼쪽 아래 작게, 누르면 크게 */
+#pc{top:52px;bottom:178px}#g.pc #pc.mini{height:auto}#win{border-radius:12px}
+#cctv{position:absolute;z-index:4;left:10px;bottom:184px;width:42%;max-width:180px;height:min(172px,28dvh);display:flex;flex:none;flex-direction:column;border:7px solid #0b0e10;border-radius:18px;box-shadow:0 0 0 1px #ffffff40}
+#cctv[hidden]{display:none}#hole{cursor:pointer;backdrop-filter:grayscale(1) contrast(1.15) brightness(1.5);-webkit-backdrop-filter:grayscale(1) contrast(1.15) brightness(1.5)}
+#hole span{position:absolute;left:0;right:0;bottom:0;background:#000a;text-align:center;font-size:12px;padding:3px}
+#cctv:not(.big) #cams,#cctv:not(.big) #lure,#cctv:not(.big) #shut,#cctv:not(.big) em,#cctv.big #hole span{display:none}
+#cctv:not(.big) #hole b{font-size:12px;top:4px;right:6px}
+#cctv.big{left:10px;right:10px;top:72px;width:auto;max-width:none;height:auto;border-width:9px;border-radius:24px;background:none}
+#shut{background:#0b0e10;color:#fff;font-weight:700;min-height:44px}
+#lure{flex:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head><body>
@@ -128,9 +138,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:
 <canvas id="cv" aria-label="비상등만 켜진 새벽 랩실"></canvas><canvas id="noise" width="160" height="200" hidden></canvas><div id="vig"></div><div id="ring"></div>
 <div id="hud" hidden><span id="time">03:14</span><div id="pw"><span>비상 전력 <b>100%</b></span><div><i></i></div></div><button id="mute">🔊 소리 끄기</button></div>
 <div id="talk" role="status"></div>
-<div id="pc"><div id="tabs"><button data-t="send" class="on">원본 전송</button><button data-t="cctv">CCTV</button></div><div id="win">
+<div id="pc"><div id="win">
 <div id="send"><h2>연구윤리위원회 제보함</h2><div id="pct">0%</div><div id="bar"><i></i></div><p class="to">이 창을 보고 있을 때만 전송돼요.</p><div id="files"></div></div>
-<div id="cctv" hidden><div id="hole"><em></em><b></b></div><div id="cams"></div><button id="lure">📢 계단에서 소리 내기</button></div></div></div>
+</div></div>
+<div id="cctv" hidden><button id="shut">닫기 ✕</button><div id="hole"><em></em><b></b><span>눌러서 크게</span></div><div id="cams"></div><button id="lure">📢 계단에서 소리 내기</button></div>
 <button id="lamp">복도등</button><div id="ctl"><button id="bp">📹 CCTV</button><button id="bl">🚪 문 잠그기<small>전력 많이 씀</small></button><button id="bh"><i></i><span>숨 참기<small>꾹 누르기</small></span></button></div>
 <div id="e"><div id="hs"></div><button class="turn" id="tl" aria-label="왼쪽으로 돌기">‹</button><button class="turn" id="tr" aria-label="오른쪽으로 돌기">›</button><div id="et"><b>23:05</b><span></span><button id="kt">카톡</button></div><div id="bag"></div></div>
 <div id="pan" hidden></div><div id="brk" hidden></div>

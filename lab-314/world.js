@@ -187,12 +187,6 @@ export function makeWorld(canvas) {
       L.pc3.intensity = 1.4 + Math.sin(t * 5) * .12; led.visible = t % 3 < 2.8;
       const el = R.domElement, W = el.clientWidth, Hh = el.clientHeight;
       R.setScissorTest(false);
-      if (view >= 0 && rect) {
-        const c = cams[view], x = rect.x, y = Hh - rect.y - rect.h; c.aspect = rect.w / rect.h; c.updateProjectionMatrix();
-        const b = c.rotation.y; c.rotation.y += Math.sin(t * .35) * .035;
-        R.setClearColor(0); R.clear(); R.setScissorTest(true); R.setViewport(x, y, rect.w, rect.h); R.setScissor(x, y, rect.w, rect.h);
-        R.toneMappingExposure = 2.5; R.render(scene, c); c.rotation.y = b; R.setScissorTest(false);
-      } else {
         eye.aspect = W / Hh; eye.fov = W < Hh ? 66 : 52; eye.updateProjectionMatrix();
         if (api.free) eye.fov = W < Hh ? 76 : 58; eye.updateProjectionMatrix();
         P.lerp(look.p, .12); Tt.lerp(look.t, .12);
@@ -202,6 +196,12 @@ export function makeWorld(canvas) {
         R.setViewport(0, 0, W, Hh); R.toneMappingExposure = 1.5 - api.room * .35;
         // 방에서는 문 앞에 오기 전까지 하선배가 안 보여요. 위치는 CCTV로만.
         const hv = ha.visible; if (api.hideFar && api.haAt < 3) ha.visible = false; R.render(scene, eye); ha.visible = hv;
+      // 휴대폰 CCTV 화면은 방 위에 겹쳐 그려요
+      if (view >= 0 && rect) {
+        const c = cams[view], x = rect.x, y = Hh - rect.y - rect.h; c.aspect = rect.w / rect.h; c.updateProjectionMatrix();
+        const b = c.rotation.y; c.rotation.y += Math.sin(t * .35) * .035;
+        R.setScissorTest(true); R.setClearColor(0); R.setViewport(x, y, rect.w, rect.h); R.setScissor(x, y, rect.w, rect.h);
+        R.toneMappingExposure = 2.5; R.render(scene, c); c.rotation.y = b; R.setScissorTest(false);
       }
     },
   };
