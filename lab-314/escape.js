@@ -1,7 +1,7 @@
 // 1부: 금요일 밤 11시, 잠긴 랩실을 뒤진다
 // 예전 대화. [0] 하선배, [1] 나, [2] 날짜
 export const HISTORY = [[2, '월요일'], [0, '금요일 랩미팅 장소 대여했어?'], [1, '네! 302호 세미나실 10시로 예약했어요'], [0, '다과도. 교수님 커피는 따로'], [1, '넵!'], [2, '수요일'], [0, '그림 3 다시 뽑아. 효과 있는 걸로 나오게'], [1, '선배, 원본으로 하면 효과가 없다고 나와요..'], [0, '원본은 내가 정리할게. 넌 그 파일 잊어']];
-export const TODAY = [[2, '오늘 (금요일)'], [0, '나 회식 간다. 뒷정리하고 가'], [1, '선배 근데 그림 3이 원본이랑 다른 거, 월요일에 교수님께 말씀드려야 할 것 같아요'], [0, '……'], [0, '원본은 벌써 치웠어. 너만 조용하면 돼'], [1, '?? 선배 랩실 문이 안 열려요'], [0, '내가 앱으로 잠갔어. 월요일에 얘기하자. 아무것도 만지지 말고']];
+export const TODAY = [[2, '오늘 (금요일)'], [0, '나 회식 간다. 뒷정리하고 가'], [1, '선배 근데 그림 3이 원본이랑 다른 거, 월요일에 교수님께 말씀드려야 할 것 같아요'], [0, '……'], [0, '원본은 벌써 치웠어. 너만 조용하면 돼'], [1, '?? 선배 랩실 문이 안 열려요'], [0, '내가 앱으로 잠갔어. 교수님 계셔서 지금은 못 빠져. 회식 끝나면 갈 테니까 거기서 기다려'], [0, '가서 얘기하자. 아무것도 만지지 말고']];
 
 export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early, bridge, strain, jolt }) {
   const G = $('#g'), pan = $('#pan'), brk = $('#brk');
@@ -26,7 +26,7 @@ export function makeEscape({ W, X, tn, nz, el, $, talk, World, esc, calm, early,
   let Q, on = false, yaw = 0, goal = 0, pitch = 0, chatLog = [];
   const fresh = () => ({ inv: [], sv: {}, hints: 0, sec: 0, cd: null, ask: {} });
   const has = (k) => Q.inv.includes(k), save = () => World.write({ esc: { ...esc(), ...Q } });
-  function give(k) { if (has(k)) return; Q.inv.push(k); save(); bag(); X.ok(); talk(`${ITEM[k][0]}${EV.includes(k) ? '을(를) 찾았다. 증거다.' : '을(를) 챙겼다.'}`.replace(/을\(를\)/, () => (batchim(ITEM[k][0].at(-1)) ? '을' : '를'))); if (EV.includes(k) && k !== 'thesis') once('turn', () => setTimeout(() => on && sun('야. CCTV 알림 떴어. 너 뭘 뒤지는 거야. 나 회식 나와서 택시 탄다.'), 3500)); }
+  function give(k) { if (has(k)) return; Q.inv.push(k); save(); bag(); X.ok(); talk(`${ITEM[k][0]}${EV.includes(k) ? '을(를) 찾았다. 증거다.' : '을(를) 챙겼다.'}`.replace(/을\(를\)/, () => (batchim(ITEM[k][0].at(-1)) ? '을' : '를'))); if (EV.includes(k) && k !== 'thesis') once('turn', () => setTimeout(() => on && sun('야. CCTV 알림 떴어. 너 뭘 뒤지는 거야. 회식이고 뭐고 지금 택시 탄다.'), 3500)); }
   function solve(k) { Q.sv[k] = 1; save(); }
   function once(k, f) { if (!Q.sv['_' + k]) { Q.sv['_' + k] = 1; f(); } }
   function sun(t) { chatLog.push([0, t]); talk(t, '하선배'); $('#kt').classList.add('n'); }
